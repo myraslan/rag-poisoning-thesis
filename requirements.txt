@@ -1,0 +1,19 @@
+# Python 3.12.0. Direct dependencies, pinned to the exact versions installed for the trial (thesis-test-1).
+# Always install together with the full lock (requirements-lock.txt = the trial's complete freeze) as constraints:
+#
+#   .venv/Scripts/python.exe -m pip install -r requirements.txt -c requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cu126
+#
+# (The extra index provides torch==2.14.1+cu126, the CUDA 12.6 build used on the GTX 1650.)
+torch==2.14.1
+transformers==5.21.0
+tokenizers==0.23.3
+huggingface_hub==2.3.0
+safetensors==0.8.0
+faiss-cpu==1.15.1
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.1.0
+pyarrow==26.0.0
+matplotlib==3.11.2
+PyYAML==6.0.3

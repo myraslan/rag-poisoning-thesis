@@ -1,0 +1,40 @@
+# --- Python environments and caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Data: never committed. data/README.md says how to obtain each file. ---
+data/*
+!data/README.md
+
+# --- Embedding caches, FAISS indexes, model weights (anywhere in the tree) ---
+*.npy
+*.npz
+*.faiss
+*.index
+*.bin
+*.safetensors
+*.pt
+*.pkl
+
+# --- HuggingFace / torch model caches, if ever pointed inside the repo ---
+.cache/
+hf_cache/
+huggingface/
+
+# --- Results: raw outputs ignored. Only small summary CSVs in results/**/summary/ are committed. ---
+results/**
+!results/**/
+!results/README.md
+!results/**/summary/
+!results/**/summary/*.csv
+
+# --- Logs ---
+logs/
+*.log
+
+# --- OS junk ---
+Thumbs.db
+desktop.ini
