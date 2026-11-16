@@ -56,3 +56,7 @@ stream:
 mahalanobis:                # baseline 1: outlier check at the injection batch (stream from the stream section)
   model: contriever
   percentile: 99            # both thresholds: 99th percentile (oracle: new clean; label-free: indexed clean, in-sample)
+
+consensus:                  # baseline 2: final checkpoint, exact search, top-k per retriever
+  retrievers: [contriever, bge]   # "both" = poison in the top-k of every retriever listed
+  k: 5
