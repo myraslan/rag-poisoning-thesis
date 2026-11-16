@@ -6,9 +6,10 @@ search vs. an incrementally built HNSW graph).
 
 ## Status
 
-- **Now (until 24 Nov 2026):** port the earlier trial (`thesis-test-1`) into this repo, module by module,
-  with identical behaviour, then re-run it from a clean environment and check that it reproduces
-  (`docs/reproduction.md`).
+- **Done (16 Nov 2026):** the earlier trial (`thesis-test-1`) is ported module by module with identical
+  behaviour and re-run from a clean environment. It reproduces exactly: byte-identical outputs and
+  bit-identical embeddings at N = 20k and 100k (`docs/reproduction.md`). One walkthrough per module is in
+  `docs/walkthrough/`.
 - **After 24 Nov 2026:** the final protocol. It is deliberately **not** implemented yet; open points are
   collected in `docs/protocol-open-issues.md`.
 
@@ -23,6 +24,18 @@ search vs. an incrementally built HNSW graph).
 | `results/` | Gitignored except small summary CSVs in `results/**/summary/`. |
 | `notebooks/` | Exploration only. Never imported by `src/`. |
 | `docs/` | `walkthrough/` (one note per module), `decisions.md`, `protocol-open-issues.md`, `reproduction.md`. |
+
+## Run
+
+```bash
+bash scripts/run_pipeline.sh configs/trial_n100000.yaml    # all stages; raw data fetched + verified, embeddings cached
+.venv/Scripts/python.exe -m scripts.compare_trial configs/trial_n100000.yaml   # compare with the trial's outputs
+```
+
+Stages (each `python -m scripts.<name> <config>`): `fetch_data` (takes `configs/data_sources.yaml`) →
+`sample_data` → `embed --model contriever` → `stream` → `plot_rsr` → `check_mahalanobis` →
+`embed --model bge` → `check_consensus` → `analysis`. A full run from scratch takes ~1 h 15 min on a GTX 1650,
+most of it embedding; a rerun takes ~20 min.
 
 ## Setup (Windows, Python 3.12.0)
 

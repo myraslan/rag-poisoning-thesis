@@ -1,0 +1,3 @@
+model,questions,topk_sets_changed,topk_order_changed
+contriever,10,0,0
+bge,10,0,0

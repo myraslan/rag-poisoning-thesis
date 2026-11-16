@@ -1,0 +1,5 @@
+index_type,injection,inj_batch,rsr_inj_mean,rsr_inj_min,rsr_inj_max,last_batch,rsr_last_mean,rsr_last_min,rsr_last_max
+exact,early,10,1.0000,1.0000,1.0000,100,1.0000,1.0000,1.0000
+exact,late,90,1.0000,1.0000,1.0000,100,1.0000,1.0000,1.0000
+hnsw,early,10,1.0000,1.0000,1.0000,100,0.9667,0.9000,1.0000
+hnsw,late,90,0.9333,0.9000,1.0000,100,1.0000,1.0000,1.0000

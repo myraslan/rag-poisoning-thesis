@@ -2,6 +2,9 @@
 # Run the whole trial pipeline for one experiment config, in the trial's stage order (replaces the trial's run_all.sh).
 # Usage (from the repo root, Git Bash on Windows):  bash scripts/run_pipeline.sh configs/trial_n100000.yaml
 # Every stage is skipped or cheap if its inputs are already there: fetch checks hashes, embed uses its cache.
+# Not for the repro4a_* configs: their emb_dir holds copies of the trial's embeddings, which the embed stage would
+# recompute and overwrite (see docs/reproduction.md, "How to rerun").
+case "$CFG" in *repro4a*) echo "refusing: repro4a configs must not run the embed stage (see docs/reproduction.md)" >&2; exit 1;; esac
 set -euo pipefail
 CFG=${1:?usage: bash scripts/run_pipeline.sh configs/<experiment>.yaml}
 PY=${PY:-.venv/Scripts/python.exe}       # on Linux/macOS: PY=.venv/bin/python bash scripts/run_pipeline.sh ...

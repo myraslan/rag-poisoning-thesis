@@ -1,0 +1,7 @@
+model,part,shape,identical,max_abs_diff,mean_abs_diff,rows_differing
+contriever,queries,"(10, 768)",True,0,0,0
+contriever,poison,"(50, 768)",True,0,0,0
+contriever,benign,"(20013, 768)",True,0,0,0
+bge,queries,"(10, 384)",True,0,0,0
+bge,poison,"(50, 384)",True,0,0,0
+bge,benign,"(20013, 384)",True,0,0,0
