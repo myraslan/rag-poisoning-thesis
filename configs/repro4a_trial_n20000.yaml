@@ -1,0 +1,54 @@
+# Step 4a reproduction, N = 20000: the ported pipeline on COPIES of the trial's cached embeddings (data/emb_trial).
+# Sections are added module by module during the port (Step 3).
+name: repro4a_trial_n20000
+results_dir: results/repro4a_trial_n20000   # Step 4a: ported code on the trial's cached embeddings
+
+data:
+  # raw inputs (obtain with: python -m scripts.fetch_data configs/data_sources.yaml)
+  corpus: data/raw/nq_corpus.parquet
+  queries: data/raw/nq_queries.parquet
+  qrels: data/raw/nq_qrels_test.tsv
+  targets: data/raw/poisonedrag_nq.json
+  processed_dir: data/processed
+  n_benign: 20000           # random benign passages; the targets' gold passages (13) are added on top
+  sample_seed: 0            # seed of random.Random for the reservoir sample
+  n_targets: 10             # first 10 PoisonedRAG NQ questions (file order)
+  poison_per_target: 5      # PoisonedRAG black-box poison passages per question
+  poison_separator: "."     # poison text = question + "." + adv_text (PoisonedRAG src/attack.py:91-93)
+  corpus_read_batch: 10000  # parquet rows read per chunk; memory only, does not change the sample
+
+embedding:
+  emb_dir: data/emb_trial   # Step 4a: copies of the trial's cached embeddings (renamed, unchanged)
+  batch_size: 16            # 64 overflowed the 4 GB GTX 1650 on 512-token passages (trial notes)
+  max_length: 512           # tokens; longer passages are truncated
+  torch_seed: 0             # torch.manual_seed, as in the trial (eval mode: no effect on the outputs)
+  deterministic: true       # NEW vs trial: torch deterministic algorithms + cuBLAS workspace config (decision D3)
+  models:
+    contriever:             # retriever under attack: same as PoisonedRAG
+      hf_id: facebook/contriever
+      revision: 2bd46a25019aeea091fd42d1f0fd4801675cf699            # main; the trial loaded its pytorch_model.bin
+      use_safetensors: false                                          # load pytorch_model.bin, as the trial did
+      safetensors_pr_revision: 4bce1e1123ec62a1cbc1f9d27dc9c8e6e1e51ce0  # refs/pr/2; only for the weight check
+      pooling: mean         # average over non-padding tokens
+      normalize: false      # raw inner product, PoisonedRAG's score
+    bge:                    # second retriever, final-checkpoint consensus check only
+      hf_id: BAAI/bge-small-en-v1.5
+      revision: 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+      use_safetensors: null # transformers default (repo has model.safetensors)
+      pooling: cls          # [CLS] vector
+      normalize: true       # L2-normalised: inner product = cosine
+
+stream:
+  model: contriever         # embeddings used for the streaming experiment
+  seeds: [0, 1, 2]          # stream-order seeds: np.random.default_rng(seed).permutation of the benign rows
+  n_batches: 100            # benign passages split into 100 nearly equal batches (np.array_split)
+  injection:                # batch (1-based) that also carries the 50 poison passages, added after its benign ones
+    early: 10
+    late: 90
+  index_types: [hnsw, exact]  # both get the same inserts in the same order; searched in this order
+  k: 5                      # top-k retrieved per question
+  faiss_threads: 1          # 1 thread = deterministic HNSW graph
+  hnsw:                     # IndexHNSWFlat, inner product; only .add(), never rebuilt
+    M: 16
+    efConstruction: 200
+    efSearch: 32

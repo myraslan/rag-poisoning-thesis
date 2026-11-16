@@ -1,6 +1,7 @@
 # Trial reproduction, N = 20,000 benign passages. Port of thesis-test-1 (`bash run_all.sh` / default N).
 # Sections are added module by module during the port (Step 3).
 name: trial_n20000
+results_dir: results/trial_n20000        # raw outputs; small summary CSVs in results/trial_n20000/summary/
 
 data:
   # raw inputs (obtain with: python -m scripts.fetch_data configs/data_sources.yaml)
@@ -36,3 +37,18 @@ embedding:
       use_safetensors: null # transformers default (repo has model.safetensors)
       pooling: cls          # [CLS] vector
       normalize: true       # L2-normalised: inner product = cosine
+
+stream:
+  model: contriever         # embeddings used for the streaming experiment
+  seeds: [0, 1, 2]          # stream-order seeds: np.random.default_rng(seed).permutation of the benign rows
+  n_batches: 100            # benign passages split into 100 nearly equal batches (np.array_split)
+  injection:                # batch (1-based) that also carries the 50 poison passages, added after its benign ones
+    early: 10
+    late: 90
+  index_types: [hnsw, exact]  # both get the same inserts in the same order; searched in this order
+  k: 5                      # top-k retrieved per question
+  faiss_threads: 1          # 1 thread = deterministic HNSW graph
+  hnsw:                     # IndexHNSWFlat, inner product; only .add(), never rebuilt
+    M: 16
+    efConstruction: 200
+    efSearch: 32
