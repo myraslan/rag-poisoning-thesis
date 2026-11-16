@@ -38,6 +38,26 @@ Trial counterpart: `run_all.sh` lines 8-15 (downloads) and `src/sample_data.py` 
   N / 2,681,455, and memory stays O(N) instead of the 0.76 GB corpus.
 - **Gold passages are taken out before sampling.** They are always included and do not count towards N or
   `n_seen`. So the sample is N random passages + 13 gold, with no duplicates.
+- **Why the clean set has 100,013 passages, not 100,000** (and 20,013 at N = 20k). Checked on 16 Nov 2026:
+  - Your suspicion is right: the extra 13 are the gold passages of the 10 targets. `n_benign` counts only the
+    reservoir. The gold passages are kept outside it and appended (`sample + gold_docs` in `scripts/sample_data.py`).
+  - The count is 13 because test19 has 2 gold passages, test50 has 3, and each of the other 8 targets has 1.
+    All 13 are distinct. The benign file and the embedding id list both have 100,013 rows, and the last 13 have
+    `is_gold: true`.
+  - **Batches 1–13 have 1,001 passages because of `np.array_split`, not because the gold passages are there.**
+    Splitting 100,013 rows into 100 batches leaves a remainder of 13, and `array_split` gives one extra row to each
+    of the first 13 batches. The rows are shuffled before the split, so the gold passages land in random batches.
+    For example, with seed 0 at 100k they land in batches 6, 12, 13, 23, 34, 46, 48, 63, 63, 78, 95, 98, 98.
+    test21's gold `doc635` is in batch 13, 14 or 98 for seeds 0, 1, 2.
+  - The trial's `results.csv` agrees: `n_indexed` = 1,001 after batch 1, 13,013 after batch 13, 14,013 after
+    batch 14, 90,063 after late injection (+50 poison) and 100,063 at the end.
+  - **Consequences:**
+    1. "N = 100,000" in configs, file names and the RSR plot title means 100,000 *random* passages; the index
+       holds 100,013 clean + 50 poison.
+    2. Each target's own gold passage is always in the index at the end. It is often the strongest clean
+       competitor for the poison: in `scores.csv` it is the best clean passage in 36 % of rows at 100k and 48 % at 20k.
+    3. Every comparison the trial calls "benign" includes these 13 gold passages, because they are clean (not
+       poison). This applies to the Mahalanobis statistics, the margins and the best clean passage.
 - **The sample depends on four things:** the seed, the corpus row order (fixed by the SHA-256 of the parquet
   file), N, and CPython's `random.randint` algorithm (Python version pinned in the lock). The read chunk size
   does not change it, because the stream order is the row order whatever the chunk size.
@@ -95,3 +115,5 @@ Run on 2026-11-16 with the locked `.venv`. The trial's files were only read.
 4. Why is the 20,000-passage sample not a subset of the 100,000-passage sample, even though the seed is the same?
 5. Why does a poison passage start with the target question, and what does that mean for retrieval with the
    exact question as the query?
+6. Why does the index hold 100,013 clean passages at N = 100,000, and why do exactly batches 1–13 have 1,001?
+   Are the gold passages in those batches?

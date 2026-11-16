@@ -60,6 +60,7 @@ Outputs in `results/<experiment>/`:
 | No record of which passage got which FAISS id | `insertion/seed{S}_{injection}.csv.gz` | New log only (requirement: log insertion order and seeds) |
 | `make_index` returned HNSW for any kind other than `exact` | Raises on an unknown kind | No for valid configs |
 | Embedding ids not checked | `assert` that the embedding ids match the selection | No. Fails loudly if files don't belong together |
+| — | NEW (16 Nov): optional `detail` / `make_detail` hook for `metrics.DetailLog` (`stream.detail_log`); extra read-only searches per batch | No. results.csv and insertion logs unchanged; adds runtime: 918 s vs 801 s at 100k, 173 s vs 122 s at 20k (`walkthrough/metrics.md`) |
 
 ## Verification against the trial
 

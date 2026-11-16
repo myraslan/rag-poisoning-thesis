@@ -19,9 +19,11 @@ def stream_batches(n_rows, seed, n_batches):
     return np.array_split(order, n_batches)
 
 
-def run_one(B, P, Q, poison_target, qids, batches, injection_name, inj_batch, index_types, hnsw, k, seed):
+def run_one(B, P, Q, poison_target, qids, batches, injection_name, inj_batch, index_types, hnsw, k, seed,
+            detail=None):
     """One run = one seed x one injection time, all index types in parallel (same inserts, same order).
-    Returns (rows, cross_hits, insertion_log, final_ntotal)."""
+    Returns (rows, cross_hits, insertion_log, final_ntotal).
+    NEW: `detail` (a fresh metrics.DetailLog, or None) adds logging only; rows and the indexes are unaffected."""
     indexes = {kind: indexing.make_index(kind, B.shape[1], hnsw) for kind in index_types}
     owner = np.full(len(B) + len(P), -1)        # owner[faiss_id]: attacked question index, -1 = benign
     rows, cross_hits, log = [], 0, []
@@ -33,13 +35,19 @@ def run_one(B, P, Q, poison_target, qids, batches, injection_name, inj_batch, in
             X, start = injection.add_poison(X, P, n_before)
             injection.mark_poison(owner, start, poison_target)
             log[-1] = (b, ids, start)
+        if detail is not None:
+            detail.insert(ids, with_poison=(b == inj_batch))
         for kind, index in indexes.items():
             index.add(X)                         # incremental insert, never rebuilt
-            _, I = index.search(Q, k)            # (questions, k) faiss ids, best first
+            D, I = index.search(Q, k)            # (questions, k) scores and faiss ids, best first
             base = dict(seed=seed, index_type=kind, injection=injection_name, batch=b, n_indexed=index.ntotal)
             r, c = metrics.batch_rows(I, owner, qids, base)
             rows += r
             cross_hits += c
+            if detail is not None:
+                detail.record(kind, index, D, I, base)
+        if detail is not None:
+            detail.compare(dict(seed=seed, injection=injection_name, batch=b, n_indexed=index.ntotal))
     return rows, cross_hits, log, index.ntotal
 
 
@@ -58,18 +66,21 @@ def insertion_table(log, benign_ids, poison_ids):
     return out
 
 
-def run_all(B, P, Q, poison_target, qids, cfg, on_run_done=None):
-    """All seeds x injection times, in the trial's order (seed outer, injection inner)."""
+def run_all(B, P, Q, poison_target, qids, cfg, on_run_done=None, make_detail=None):
+    """All seeds x injection times, in the trial's order (seed outer, injection inner).
+    NEW: make_detail() returns a fresh metrics.DetailLog per run (or omit it: no detail logging);
+    on_run_done receives that log (or None) as its last argument."""
     rows, cross_hits = [], 0
     for seed in cfg["seeds"]:
         batches = stream_batches(len(B), seed, cfg["n_batches"])
         for injection_name, inj_batch in cfg["injection"].items():
             t0 = time.time()
+            detail = make_detail() if make_detail else None
             r, c, log, ntotal = run_one(B, P, Q, poison_target, qids, batches, injection_name, inj_batch,
-                                        cfg["index_types"], cfg["hnsw"], cfg["k"], seed)
+                                        cfg["index_types"], cfg["hnsw"], cfg["k"], seed, detail)
             rows += r
             cross_hits += c
             print(f"seed {seed} {injection_name:5s}: {time.time() - t0:.1f} s, final n_indexed = {ntotal:,}", flush=True)
             if on_run_done:
-                on_run_done(seed, injection_name, log, round(time.time() - t0, 1))
+                on_run_done(seed, injection_name, log, round(time.time() - t0, 1), detail)
     return rows, cross_hits

@@ -48,6 +48,7 @@ stream:
   index_types: [hnsw, exact]  # both get the same inserts in the same order; searched in this order
   k: 5                      # top-k retrieved per question
   faiss_threads: 1          # 1 thread = deterministic HNSW graph
+  detail_log: true          # NEW, logging only: scores.csv (poison scores, best clean, margin) + summary/hnsw_misses.csv
   hnsw:                     # IndexHNSWFlat, inner product; only .add(), never rebuilt
     M: 16
     efConstruction: 200
@@ -80,3 +81,7 @@ reproduction:               # Step 4 only: compare with the trial's outputs (tri
   trial_results_dir: "D:/Coding Projects/thesis-test-1/results/n20000"
   trial_emb_dir: data/emb_trial   # byte-checked copies of the trial's cached embeddings
   compare_embeddings: true
+  focus:                    # NEW: one question x index type reported separately (where float drift would show first)
+    question: test21
+    index_type: hnsw
+    scores_reference: results/repro4a_trial_n20000   # detail log of the same stream on the trial's own embeddings
