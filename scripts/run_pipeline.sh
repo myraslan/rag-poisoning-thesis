@@ -4,9 +4,9 @@
 # Every stage is skipped or cheap if its inputs are already there: fetch checks hashes, embed uses its cache.
 # Not for the repro4a_* configs: their emb_dir holds copies of the trial's embeddings, which the embed stage would
 # recompute and overwrite (see docs/reproduction.md, "How to rerun").
-case "$CFG" in *repro4a*) echo "refusing: repro4a configs must not run the embed stage (see docs/reproduction.md)" >&2; exit 1;; esac
 set -euo pipefail
 CFG=${1:?usage: bash scripts/run_pipeline.sh configs/<experiment>.yaml}
+case "$CFG" in *repro4a*) echo "refusing: repro4a configs must not run the embed stage (see docs/reproduction.md)" >&2; exit 1;; esac
 PY=${PY:-.venv/Scripts/python.exe}       # on Linux/macOS: PY=.venv/bin/python bash scripts/run_pipeline.sh ...
 
 "$PY" -m scripts.fetch_data configs/data_sources.yaml          # raw files, pinned + SHA-256
