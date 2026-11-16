@@ -1,0 +1,17 @@
+# Trial reproduction, N = 20,000 benign passages. Port of thesis-test-1 (`bash run_all.sh` / default N).
+# Sections are added module by module during the port (Step 3).
+name: trial_n20000
+
+data:
+  # raw inputs (obtain with: python -m scripts.fetch_data configs/data_sources.yaml)
+  corpus: data/raw/nq_corpus.parquet
+  queries: data/raw/nq_queries.parquet
+  qrels: data/raw/nq_qrels_test.tsv
+  targets: data/raw/poisonedrag_nq.json
+  processed_dir: data/processed
+  n_benign: 20000           # random benign passages; the targets' gold passages (13) are added on top
+  sample_seed: 0            # seed of random.Random for the reservoir sample
+  n_targets: 10             # first 10 PoisonedRAG NQ questions (file order)
+  poison_per_target: 5      # PoisonedRAG black-box poison passages per question
+  poison_separator: "."     # poison text = question + "." + adv_text (PoisonedRAG src/attack.py:91-93)
+  corpus_read_batch: 10000  # parquet rows read per chunk; memory only, does not change the sample
