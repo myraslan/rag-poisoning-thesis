@@ -60,3 +60,18 @@ mahalanobis:                # baseline 1: outlier check at the injection batch (
 consensus:                  # baseline 2: final checkpoint, exact search, top-k per retriever
   retrievers: [contriever, bge]   # "both" = poison in the top-k of every retriever listed
   k: 5
+
+analysis:                   # NEW code (not a port): the trial's by-hand numbers, now scripted
+  model: contriever
+  poisonedrag_scores: data/raw/poisonedrag_nq-contriever.json   # their saved Contriever top-100 per question
+  benign_nn:                # nearest-benign-neighbour cosine of sampled benign passages
+    n_sample: 2000
+    sample_seed: 0          # the trial's hand sample was not recorded
+  margins:                  # exact-score margin: weakest own poison minus best benign
+    stream_seed: 0
+    batches: [10, 100]
+  efsearch:                 # final HNSW graph of one stream, searched with larger efSearch
+    stream_seed: 0
+    injection: early
+    values: [32, 64, 128, 256]
+    focus_question: test21  # the only question where HNSW missed in the trial
