@@ -52,3 +52,7 @@ stream:
     M: 16
     efConstruction: 200
     efSearch: 32
+
+mahalanobis:                # baseline 1: outlier check at the injection batch (stream from the stream section)
+  model: contriever
+  percentile: 99            # both thresholds: 99th percentile (oracle: new clean; label-free: indexed clean, in-sample)
