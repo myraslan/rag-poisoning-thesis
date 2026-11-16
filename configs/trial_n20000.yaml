@@ -75,3 +75,8 @@ analysis:                   # NEW code (not a port): the trial's by-hand numbers
     injection: early
     values: [32, 64, 128, 256]
     focus_question: test21  # the only question where HNSW missed in the trial
+
+reproduction:               # Step 4 only: compare with the trial's outputs (trial folder is read only)
+  trial_results_dir: "D:/Coding Projects/thesis-test-1/results/n20000"
+  trial_emb_dir: data/emb_trial   # byte-checked copies of the trial's cached embeddings
+  compare_embeddings: true

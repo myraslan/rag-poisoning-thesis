@@ -1,0 +1,11 @@
+column,rows_differing,max_abs_diff
+n_reference,0,
+n_new_benign,0,
+threshold,0,0.0
+benign_flagged,0,
+poison_flagged,0,
+threshold_ref,0,0.0
+benign_flagged_ref,0,
+poison_flagged_ref,0,
+benign_median,0,0.0
+poison_median,0,0.0

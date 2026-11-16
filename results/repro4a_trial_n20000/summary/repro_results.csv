@@ -1,0 +1,13 @@
+seed,injection,index_type,rows,rows_differing,rsr_batches_differing,rsr_max_abs_diff
+0,early,exact,1000,0,0,0.0
+0,early,hnsw,1000,0,0,0.0
+0,late,exact,1000,0,0,0.0
+0,late,hnsw,1000,0,0,0.0
+1,early,exact,1000,0,0,0.0
+1,early,hnsw,1000,0,0,0.0
+1,late,exact,1000,0,0,0.0
+1,late,hnsw,1000,0,0,0.0
+2,early,exact,1000,0,0,0.0
+2,early,hnsw,1000,0,0,0.0
+2,late,exact,1000,0,0,0.0
+2,late,hnsw,1000,0,0,0.0

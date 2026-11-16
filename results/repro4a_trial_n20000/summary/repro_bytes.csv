@@ -1,0 +1,6 @@
+trial_file,new_file,identical
+results.csv,results.csv,True
+rsr_over_time.png,rsr_over_time.png,True
+outlier_check.csv,summary/outlier_check.csv,True
+outlier_hist.png,outlier_hist.png,True
+consensus.csv,summary/consensus.csv,True

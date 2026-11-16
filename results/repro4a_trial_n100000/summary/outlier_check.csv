@@ -1,0 +1,7 @@
+seed,injection,batch,n_reference,n_new_benign,threshold,benign_flagged,poison_flagged,threshold_ref,benign_flagged_ref,poison_flagged_ref,benign_median,poison_median
+0,early,10,9009,1001,39.195,10,0,36.435,50,0,27.914,25.274
+0,late,90,89013,1000,37.481,10,0,38.094,6,0,26.847,24.610
+1,early,10,9009,1001,39.290,10,0,36.636,34,0,27.817,25.255
+1,late,90,89013,1000,37.805,10,0,38.078,7,0,27.029,24.623
+2,early,10,9009,1001,39.313,10,0,36.482,51,0,27.953,25.095
+2,late,90,89013,1000,38.193,10,0,38.084,12,0,27.389,24.625
