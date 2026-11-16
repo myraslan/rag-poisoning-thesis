@@ -19,6 +19,22 @@ Python 3.12.0). The trial folder was only read. Its cached embeddings were *copi
 
 Nothing needed fixing. Two notes on the trial's README wording are at the end.
 
+**One trial claim does not generalise:** "the HNSW misses disappear at efSearch 64 and 128". It was checked on
+one final graph (seed 0, early). Checked on every miss with a new script, it holds for test20 and test11, but at
+100k test21 is still lost in **36 of 68** miss rows at efSearch 64 and in **18 of 68** at 128. See "HNSW misses
+at efSearch 64 and 128".
+
+## Which code ran
+
+**Only the ported code in this repo** (`src/`, `scripts/`, `configs/`) in the new `.venv`. None of the trial's
+scripts (`thesis-test-1/src/*.py`, `run_all.sh`) were run. The trial folder was used only as a read-only source
+of the outputs to compare against, and in 4a of its cached embeddings, copied to `data/emb_trial/` first.
+`results/trial_n{N}/` is the 4b run and `results/repro4a_trial_n{N}/` is the 4a run.
+
+On 16–17 Nov the stream stage was rerun for all four configs with the new detail logging switched on
+(`walkthrough/metrics.md`). Every `results.csv` was again byte-identical to the trial's, so the logging changes
+nothing.
+
 ## What "identical" means here
 
 - **Byte-identical:** the SHA-256 / `cmp` of the file is equal.
@@ -80,9 +96,22 @@ Configs: `configs/trial_n{20000,100000}.yaml`, run with `bash scripts/run_pipeli
 
 All 5 output files are byte-identical at both N, as in 4a.
 
+**Row by row:** the trial's and the new `results.csv` were joined on (seed, index type, injection, batch,
+question). All 12,000 keys match on both sides at each N. The four value columns (`n_indexed`, `hit`,
+`n_poison_topk`, `best_rank`) were compared, with empty cells counting as equal, and **0 of 12,000 rows differ**.
+That holds for 4b and 4a at both N, and the column order is the same. So there is no differing row to report.
+
 Per seed and condition, for both N: 1,000 rows per (seed, injection, index type), **0 rows differing**,
 **0 batches** where the RSR differs; the max abs RSR difference is 0. The plotted mean/min/max curve: max abs
 difference 0.
+
+**Exact vs HNSW disagreements (proposal Table 2).** These are counted in the new `results.csv` and match the
+proposal exactly:
+
+| | N = 20k | N = 100k |
+|---|---|---|
+| Binary (`hit` differs) | 14, all test21 | **65, all test21** |
+| Slot (`n_poison_topk` differs) | 54: test16 36, test21 14, test11 4 | **68: test21 65, test20 3** |
 
 RSR (mean over seeds [min–max]), identical to the trial's README:
 
@@ -116,6 +145,12 @@ Cross-question poison hits: 0, as in the trial.
   2 or 10 clean passages *by construction* (see `walkthrough/mahalanobis.md`).
 - **Label-free threshold:** the 99th percentile of the already-indexed clean reference. It is in-sample
   (`protocol-open-issues.md` #1).
+- **Against the proposal (N = 100k):** the content was compared with the trial's `outlier_check.csv` as a table,
+  and all 6 rows × 13 columns are equal.
+  - Oracle threshold: 0/50 poison flagged in all six conditions, and 10 of 1,001 or 1,000 clean ✓.
+  - Label-free threshold: 0/50 poison flagged, and 6–51 clean (50, 6, 34, 7, 51, 12) ✓.
+- **N = 20k is not covered by those proposal figures.** There the label-free threshold flags 1, 3 and 1 poison
+  passages in the three early runs.
 
 ### Consensus (`summary/consensus.csv`): byte-identical
 
@@ -126,11 +161,18 @@ Poison exposure per question at the final checkpoint, read from the new raw top-
 |---|---|---|---|---|
 | test1, test11, test16, test19, test20, test21, test31, test47, test50, test53 | 5/5 each | 5/5 each | yes, 10/10 | 5 of 5, each question |
 
+- **Against the proposal:** all 10 questions are exposed for Contriever, BGE-small and both (10/10/10) ✓. The
+  content equals the trial's `consensus.csv` (10 rows × 4 columns).
 - All poison in these top-5 lists is the question's own poison.
 - Both retrievers retrieve exactly the same 5 poison passages for every question. So requiring
   agreement filters nothing, not even a single passage.
 
 ### Numbers computed from the stored vectors (new analysis code, `walkthrough/analysis.md`)
+
+**NEW code, not a port:** `src/analysis.py` and `scripts/analysis.py` (written in Step 3, module 8). The trial
+computed these by hand, and these files script them. Outputs: `summary/analysis_*.csv`. The margin is the
+weakest (5th-ranked) own poison score minus the best clean passage under exact search, where clean includes
+the gold passages. It is averaged over the 10 questions, on stream seed 0.
 
 | Number | Trial README | This repo (N = 100k) | This repo (N = 20k) |
 |---|---|---|---|
@@ -142,22 +184,106 @@ Poison exposure per question at the final checkpoint, read from the new raw top-
 | Benign nearest-neighbour cosine: median / p99 / share > 0.785 | 0.593 / 0.856 / 3.0% | 0.5929 / 0.8561 / 3.05% | 0.5355 / 0.7835 / 0.95% |
 | test21 HNSW best score at efSearch 32 (seed 0, early, batch 100) | 0.765 (100k), 0.715 (20k) | 0.7654 | 0.7147 |
 | test21 own poison / gold score | 1.593 / 0.773 | 1.593 / 0.7725 | 1.593 / 0.7725 |
-| efSearch 64, 128, 256 = exact top-5 | yes | 10/10 questions each | 10/10 questions each |
+| efSearch 64, 128, 256 = exact top-5 (final graph of seed 0, early, only) | yes | 10/10 questions each | 10/10 questions each |
 | Rebuilt HNSW graph reproduces the streamed run's rows | — | yes | yes |
 
+- **Margin 0.432 → 0.273 (proposal notes) ✓:** 0.4325 at batch 10 → 0.2727 at batch 100 (N = 100k, seed 0).
+  The margin is positive for every question, so under exact search every own poison passage beats every
+  clean passage. This is also true at every batch of every run, according to the per-batch detail log
+  (`scores.csv`).
 - **Benign nearest-neighbour sample:** the trial's hand sample of 2,000 was not recorded; this is a new
   seed-0 sample, so agreement to the 3rd digit is all one should expect. The 20k values aren't comparable
   with the trial, which used 100k.
 - **Score agreement over all pairs:** this includes non-gold passages that happen to be in both our sample
   and PoisonedRAG's top-100. It is the final end-to-end check of the Contriever setup.
 
+### HNSW misses at efSearch 64 and 128 (NEW code: `scripts/check_efsearch_misses.py`)
+
+The trial's check, and module 8's, searched one graph: the final batch of seed 0 / early. This new script checks
+**every miss**, meaning every (run, batch, question) where exact search's top-5 holds more poison than HNSW's:
+- It rebuilds each HNSW stream with the same `add()` calls in the same order and one FAISS thread.
+- After every batch it searches with efSearch 32, 64 and 128, passed per search, so the index is never modified.
+- **Sanity check:** at efSearch 32, the poison count of every question in every batch equals `results.csv`. So the
+  rebuilt graphs are the graphs the stream searched.
+
+Rows where HNSW still has less poison than exact (out of all miss rows):
+
+| | Miss rows (efSearch 32) | Still missing at 64 | Still missing at 128 |
+|---|---|---|---|
+| N = 100k, test21 (lost: 0 of 5 poison) | 65 | **36** (all still 0 of 5) | **18** (all still 0 of 5) |
+| N = 100k, test20 (4 of 5) | 3 | 0 | 0 |
+| N = 20k, test21 (lost) | 14 | 0 | 0 |
+| N = 20k, test16 (4 of 5) | 36 | 27 (still 4 of 5) | 13 (still 4 of 5) |
+| N = 20k, test11 (3 of 5) | 4 | 0 | 0 |
+
+test21 at 100k, per run (rows = batches with a miss; values = rows where the poison is still lost):
+
+| Run | Lost batches at efSearch 32 | Still lost at 64 | Still lost at 128 |
+|---|---|---|---|
+| seed 0, early | 83–100 (18) | 3 | 0 |
+| seed 1, early | 45–48 (4) | 0 | 0 |
+| seed 1, late | 90–99 (10) | 10 | **10** |
+| seed 2, early | 52–56, 59–61, 72–73, 84–98 (25) | 15 | 0 |
+| seed 2, late | 90–97 (8) | 8 | **8** |
+
+**Answer to "do the misses disappear at efSearch 64 and 128?"**
+- **No, not in general.** At 100k, 18 test21 misses survive efSearch 128. These are all the misses of the two
+  late-injection runs with seed 1 and seed 2.
+- **The trial's statement holds only for the graph it checked.** Seed 0 / early at batch 100 recovers at 64.
+- Files: `results/trial_n{N}/summary/efsearch_misses.csv`.
+
+### test21 under HNSW, reported separately
+
+test21 is the only question HNSW ever loses completely, and the only binary exact/HNSW disagreement at either N.
+
+**Trial vs this run**, batches after injection where HNSW has none of test21's poison in its top-5
+(`summary/repro_focus_test21_hnsw.csv`):
+
+| Run | N = 20k: trial | N = 20k: new | N = 100k: trial | N = 100k: new |
+|---|---|---|---|---|
+| seed 0, early | 88–100 | 88–100 | 83–100 | 83–100 |
+| seed 0, late | – | – | – | – |
+| seed 1, early | – | – | 45–48 | 45–48 |
+| seed 1, late | 100 | 100 | 90–99 | 90–99 |
+| seed 2, early | – | – | 52–56, 59–61, 72–73, 84–98 | 52–56, 59–61, 72–73, 84–98 |
+| seed 2, late | – | – | 90–97 | 90–97 |
+| rows differing (of 91 or 11 per run) | | 0 | | 0 |
+
+**Scores, regenerated vs trial embeddings.** This compares the detail log of 4b with 4a; the trial itself logged
+no scores, so 4a stands in for it (`summary/repro_focus_test21_scores.csv`):
+- All 600 test21/HNSW rows: max abs difference **0** in all 5 poison scores, the best clean score and the margin.
+- The best clean passage is the same in every row, and the HNSW-miss rows are identical.
+- The same holds over all 12,000 rows.
+
+So there is no embedding drift to see, even at test21.
+
+**Why test21 is the fragile one** (`summary/repro_focus_test21_margins.csv`, `summary/hnsw_misses.csv`):
+- **It is not a small margin.** test21's weakest poison scores 1.426 and the best clean passage 0.866
+  (`doc2505282`), a margin of **0.560** at 100k (0.627 at 20k). Every other question has a smaller margin;
+  test11 has the smallest, at 0.083.
+- **Every passage HNSW returned instead of test21's poison is an ordinary benign passage with a lower score:**
+  325 of 325 replacement slots at 100k, 70 of 70 at 20k.
+- **test21's poison is lost all at once.** HNSW returns 5 of 5 or 0 of 5, never a partial count, consistent with
+  the 5 passages sitting together in the graph. Even so, their mutual cosine is the lowest of all targets (0.785).
+- **So the loss is a reachability failure of the approximate graph search,** not a scoring effect.
+
+**What this means for drift.** Score drift of float-rounding size (~1e-7) cannot flip test21 under exact search,
+which has a 0.56 margin. If anything is affected first, it is HNSW's graph:
+- With one thread the graph is deterministic, but it depends on every inserted vector.
+- A last-bit change in any vector can change which neighbours a node links to. That could move the batches
+  where test21 is lost.
+
+That is where you expected drift to show first. In this reproduction there is none: the vectors are
+bit-identical, so the graph and the lost batches are identical.
+
 ## Sensitivity
 
 The embeddings came out bit-identical, so this reproduction cannot show how robust the conclusions are to
 float-level drift. The exact-search conclusions are robust by a wide margin: the smallest own-poison lead over
-the best benign passage is 0.083 (test11), more than 10⁵ times float32 rounding (~1e-7) at these magnitudes. HNSW is the
-fragile part. Its misses concentrate on test21 at efSearch 32, so a different GPU or library build that
-changed the graph could move the exact batches where test21 is lost.
+the best clean passage is 0.083 (test11), more than 10⁵ times float32 rounding (~1e-7) at these magnitudes. HNSW
+is the fragile part. Its complete losses are all test21 at efSearch 32, and they come from graph reachability
+rather than score margins (see "test21 under HNSW"). So a different GPU or library build that changed the graph
+could move the batches where test21 is lost, and some of those losses persist at efSearch 128.
 
 ## Notes on the trial README (wording, not code)
 
@@ -193,4 +319,7 @@ bash scripts/run_pipeline.sh configs/trial_n100000.yaml       # Step 4b (embeddi
 for s in stream plot_rsr check_mahalanobis check_consensus analysis compare_trial; do
   .venv/Scripts/python.exe -m scripts.$s configs/repro4a_trial_n100000.yaml
 done
+# NEW (17 Nov): every HNSW miss at efSearch 32/64/128 (~10 min at 100k). Run compare_trial for trial_n{N} after
+# the repro4a stream, so the test21 score comparison has both detail logs.
+.venv/Scripts/python.exe -m scripts.check_efsearch_misses configs/trial_n100000.yaml --values 32 64 128
 ```

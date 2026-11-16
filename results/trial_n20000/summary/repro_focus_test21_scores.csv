@@ -1,0 +1,3 @@
+scope,rows,poison_0_score_max_abs_diff,poison_1_score_max_abs_diff,poison_2_score_max_abs_diff,poison_3_score_max_abs_diff,poison_4_score_max_abs_diff,poison_min_score_max_abs_diff,best_clean_score_max_abs_diff,margin_max_abs_diff,best_clean_id_differs,hnsw_miss_rows,hnsw_misses_identical
+test21 hnsw,600,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,14,True
+all rows,12000,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,54,True

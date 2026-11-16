@@ -1,0 +1,7 @@
+seed,injection,question_id,index_type,rows_after_injection,rows_differing,lost_batches_old,partial_batches_old,lost_batches_new,partial_batches_new
+0,early,test21,hnsw,91,0,83-100,,83-100,
+0,late,test21,hnsw,11,0,,,,
+1,early,test21,hnsw,91,0,45-48,,45-48,
+1,late,test21,hnsw,11,0,90-99,,90-99,
+2,early,test21,hnsw,91,0,"52-56,59-61,72-73,84-98",,"52-56,59-61,72-73,84-98",
+2,late,test21,hnsw,11,0,90-97,,90-97,

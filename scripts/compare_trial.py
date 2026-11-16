@@ -53,6 +53,46 @@ cc = reproduction.compare_table(pd.read_csv(T / "consensus.csv"), pd.read_csv(ou
 cc.to_csv(out / "repro_consensus.csv", index=False)
 print(cc.to_string(index=False))
 
+if rcfg.get("focus"):
+    # NEW: one question x index type reported separately (test21 under HNSW: the only question HNSW loses).
+    fq, fk = rcfg["focus"]["question"], rcfg["focus"]["index_type"]
+    print(f"--- {fq} under {fk}, per seed x injection, after injection: trial (old) vs this run (new)")
+    ft = reproduction.focus_rows(old, new, fq, fk, scfg["injection"], scfg["k"])
+    ft.to_csv(out / f"repro_focus_{fq}_{fk}.csv", index=False)
+    print(ft.to_string(index=False))
+    ref = rcfg["focus"].get("scores_reference")
+    if ref and (R / "scores.csv").exists() and (Path(ref) / "scores.csv").exists():
+        # The trial has no scores.csv; the same stream run on the trial's own embeddings (Step 4a) stands in for it.
+        print(f"--- scores.csv: this run vs {ref} (same code, the trial's embeddings)")
+        a, b = pd.read_csv(Path(ref) / "scores.csv"), pd.read_csv(R / "scores.csv")
+        f = lambda d: d[(d.question_id == fq) & (d.index_type == fk)]
+        rows = [dict(scope=f"{fq} {fk}", **reproduction.compare_scores(f(a), f(b), reproduction.KEYS)),
+                dict(scope="all rows", **reproduction.compare_scores(a, b, reproduction.KEYS))]
+        ma = pd.read_csv(Path(ref) / "summary" / "hnsw_misses.csv")
+        mb = pd.read_csv(out / "hnsw_misses.csv")
+        for r, (x, y) in zip(rows, ((ma[ma.question_id == fq], mb[mb.question_id == fq]), (ma, mb))):
+            r["hnsw_miss_rows"] = len(y)
+            r["hnsw_misses_identical"] = x.reset_index(drop=True).equals(y.reset_index(drop=True))
+        sc = pd.DataFrame(rows)
+        sc.to_csv(out / f"repro_focus_{fq}_scores.csv", index=False)
+        print(sc.T.to_string(header=False))
+
+        print(f"--- {fq}: margins after injection (this run), and what {fk} returned instead of the poison")
+        d = b[(b.question_id == fq) & b.margin.notna()]
+        desc = []
+        for (seed, inj), g in d.groupby(["seed", "injection"]):
+            e, h = g[g.index_type == "exact"], g[g.index_type == fk]
+            mm = mb[(mb.question_id == fq) & (mb.seed == seed) & (mb.injection == inj)]
+            kinds = pd.Series(";".join(mm.hnsw_instead_kind.dropna()).split(";")).value_counts() if len(mm) else {}
+            desc.append(dict(seed=seed, injection=inj, poison_min_score=g.poison_min_score.iloc[0],
+                             exact_margin_min=e.margin.min(), exact_margin_last=e.margin.iloc[-1],
+                             **{f"{fk}_margin_min": h.margin.min()},
+                             exact_best_clean_last=f"{e.best_clean_id.iloc[-1]} ({e.best_clean_kind.iloc[-1]})",
+                             miss_rows=len(mm), instead_kinds=", ".join(f"{k} {v}" for k, v in dict(kinds).items())))
+        desc = pd.DataFrame(desc)
+        desc.to_csv(out / f"repro_focus_{fq}_margins.csv", index=False)
+        print(desc.to_string(index=False))
+
 if rcfg.get("compare_embeddings"):
     print("--- embeddings vs the trial's (byte-checked copies in reproduction.trial_emb_dir)")
     rows = []

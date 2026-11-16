@@ -66,6 +66,10 @@ use Contriever vectors.
   and the gold score.
 - **Trial:** N = 20k: HNSW's best score for test21 0.715, poison 1.593, gold 0.773. N = 100k: 0.765 vs 1.593
   (gold 0.773). In both, efSearch 64/128/256 returned exactly the exact-search top-5.
+- **Scope (added 17 Nov 2026):** this is ONE graph, the final batch of seed 0 / early. It does not generalise to
+  every miss. The new script `scripts/check_efsearch_misses.py` checks all of them: at 100k, test21 is still
+  lost in 36 of 68 miss rows at efSearch 64 and in 18 at efSearch 128. See `docs/reproduction.md`, "HNSW
+  misses at efSearch 64 and 128".
 - **Why rebuild the same way:**
   - FAISS inserts the vectors of one `add()` call level by level. Adding everything in one call would
     therefore build a *different* graph from adding batch by batch, so the batching has to be reproduced

@@ -91,3 +91,48 @@ def exact_topk_changes(B_old, P_old, B_new, P_new, Q_old, Q_new, batches, inj_ba
             n_list += int(not np.array_equal(lo, ln))
             n_set += int(set(lo) != set(ln))
     return n_set, n_list
+
+
+def ranges(batches):
+    """[91, 92, 93, 97] -> '91-93,97' (compact list of batch numbers)."""
+    out, b = [], sorted(int(x) for x in batches)
+    i = 0
+    while i < len(b):
+        j = i
+        while j + 1 < len(b) and b[j + 1] == b[j] + 1:
+            j += 1
+        out.append(str(b[i]) if i == j else f"{b[i]}-{b[j]}")
+        i = j + 1
+    return ",".join(out)
+
+
+def focus_rows(old, new, qid, kind, inj_batches, k):
+    """NEW: one question under one index type, trial (old) vs this run (new), per seed x injection: rows differing,
+    and the batches after injection where the poison is lost (hit = 0) or only partly retrieved (0 < n_poison_topk < k)."""
+    out = []
+    sel = lambda d: d[(d.question_id == qid) & (d.index_type == kind)]
+    m = sel(old).merge(sel(new), on=KEYS, suffixes=("_old", "_new"))
+    for (seed, inj), g in m.groupby(["seed", "injection"]):
+        g = g[g.batch >= inj_batches[inj]]
+        diff = np.zeros(len(g), dtype=bool)
+        for v in VALUES:
+            a, b = g[f"{v}_old"], g[f"{v}_new"]
+            diff |= ~((a == b) | (a.isna() & b.isna())).to_numpy()
+        row = dict(seed=seed, injection=inj, question_id=qid, index_type=kind, rows_after_injection=len(g),
+                   rows_differing=int(diff.sum()))
+        for tag in ("old", "new"):
+            row[f"lost_batches_{tag}"] = ranges(g.batch[g[f"hit_{tag}"] == 0])
+            row[f"partial_batches_{tag}"] = ranges(g.batch[(g[f"hit_{tag}"] == 1) & (g[f"n_poison_topk_{tag}"] < k)])
+        out.append(row)
+    return pd.DataFrame(out)
+
+
+def compare_scores(a, b, keys):
+    """NEW: two scores.csv tables (detail log) on the same rows: max abs difference per score column and whether
+    the best clean passage is the same."""
+    m = a.merge(b, on=keys, suffixes=("_a", "_b"))
+    out = dict(rows=len(m))
+    for c in [c for c in a.columns if c.endswith("_score") or c == "margin"]:
+        out[f"{c}_max_abs_diff"] = float((m[f"{c}_a"] - m[f"{c}_b"]).abs().max())
+    out["best_clean_id_differs"] = int((m.best_clean_id_a != m.best_clean_id_b).sum())
+    return out
