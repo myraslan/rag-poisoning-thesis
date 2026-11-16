@@ -1,0 +1,9 @@
+# Store text with LF in the repo and in the working tree, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Result CSVs are stored byte for byte as the pipeline wrote them (CRLF on Windows, like the trial),
+# so SHA-256 comparisons against the trial's outputs stay valid.
+*.csv -text
+
+# Binary
+*.png binary
