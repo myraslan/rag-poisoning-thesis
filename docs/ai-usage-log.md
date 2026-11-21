@@ -10,3 +10,8 @@ Earlier AI use (proposal preparation, trial-code port 11-17 Nov 2026) is describ
 |---|---|---|---|---|
 | 2026-11-11 to 17 | Claude Code | Ported the trial code module by module, wrote walkthroughs, ran the reproduction | Code, `docs/walkthrough/`, `docs/reproduction.md` | Reviewed step by step |
 | 2026-11-22 | Claude Code (Opus 5.5) as project manager | Set up project docs (brief summary, deviations log, this log) | Project management | To review |
+| 2026-11-22 | Claude Code (Opus 5.5), manager | Drafted `docs/protocol.md` (gate-1 draft) and the talking points for Dr. Dag | Protocol / supervisor meeting | To review and decide [DECIDE] items |
+| 2026-11-22 | Claude Code, manager | Wrote and ran `scripts/check_hnsw_levels.py` (poison HNSW levels per seed) | Code, RQ2 design | To review |
+| 2026-11-22 | Claude Code, experiments sub-agent | Wrote `src/manifest.py`, `scripts/select_targets.py`; ran the target/non-target selection with pre-fixed seeds | Code, data selection (`manifest/`) | Must check the 50 targets by hand |
+| 2026-11-22 | Claude Code, literature sub-agent | Verifies metadata of starter papers, saves PDFs, writes notes in `docs/literature/` | Literature (notes only, no chapter text) | To read the papers and notes |
+| 2026-11-22 | Claude Code, paraphrase sub-agent | Drafts 50 paraphrases from question + correct answer only (no access to poison texts) | Data (`manifest/paraphrases_draft.csv`) | Accept/edit/reject each; may discard all if AI drafting is not acceptable |
