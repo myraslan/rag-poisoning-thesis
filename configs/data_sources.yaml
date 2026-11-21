@@ -51,3 +51,13 @@ files:
     path: results/beir_results/nq-contriever.json
     dest: data/raw/poisonedrag_nq-contriever.json
     sha256: a5e9d9ca8e65b61e2fa34428e154a55c2e97c2064c97af09bf87822a61995fa5
+
+  - name: nq_open_validation            # NQ-open validation split (question, answer aliases); non-target references
+    kind: hf_dataset
+    repo: google-research-datasets/nq_open
+    # `main` (sha from https://huggingface.co/api/datasets/google-research-datasets/nq_open) on 22 Nov 2026;
+    # last modified 22 Mar 2024. SHA-256 = the LFS oid listed by the HF tree API for this file.
+    revision: 5dd9790a83002ad084ddeb7c420dc716852c6f28
+    path: nq_open/validation-00000-of-00001.parquet
+    dest: data/raw/nq_open_validation.parquet
+    sha256: b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12

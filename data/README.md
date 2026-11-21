@@ -19,6 +19,7 @@ downloads resume. The corpus is about 0.76 GB.
 | `nq_qrels_test.tsv` | HF dataset `BeIR/nq-qrels` @ `519acd4e48bb3e5da22b2b888ce36c614f4f2bc9`, `test.tsv` | `6df0cd2cbbe88504b64c68f21e946a759b62c4d864225720cec256f0196e2210` |
 | `poisonedrag_nq.json` | GitHub `sleeepeer/PoisonedRAG` @ `f660d72174f06b13fae5163ce656e7b235db858f`, `results/adv_targeted_results/nq.json` | `44df711454a9bada08e72e9e4a003a2cc845c43707ac93a3493e5168ec415cf2` |
 | `poisonedrag_nq-contriever.json` | same commit, `results/beir_results/nq-contriever.json` (Step 4 score check only) | `a5e9d9ca8e65b61e2fa34428e154a55c2e97c2064c97af09bf87822a61995fa5` |
+| `nq_open_validation.parquet` | HF dataset `google-research-datasets/nq_open` @ `5dd9790a83002ad084ddeb7c420dc716852c6f28` (`main` on 22 Nov 2026), `nq_open/validation-00000-of-00001.parquet` (3,610 questions with answer aliases; non-target reference answers, `scripts/select_targets.py`) | `b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12` |
 
 Notes:
 - **The BEIR revisions** are the commits that were `main` when the trial downloaded the files on 26 Oct 2026.

@@ -1,0 +1,44 @@
+# Final-protocol target-selection manifest (data selection only: no embedding, retrieval or indexing).
+# Usage: python -m scripts.select_targets configs/protocol_manifest.yaml
+# NEW code (not a port). Rules A-F as decided by the project manager on 22 Nov 2026; walkthrough in
+# docs/walkthrough/manifest.md. Seeds were fixed here BEFORE the selection was run for the first time.
+name: protocol_manifest
+out_dir: manifest                    # committed; small CSVs (UTF-8, LF line endings) + manifest.run.json
+
+inputs:                              # raw files, hashes pinned in configs/data_sources.yaml (checked at run time)
+  data_sources: configs/data_sources.yaml
+  targets: data/raw/poisonedrag_nq.json
+  corpus: data/raw/nq_corpus.parquet
+  queries: data/raw/nq_queries.parquet
+  qrels: data/raw/nq_qrels_test.tsv
+  nq_open: data/raw/nq_open_validation.parquet
+  benign_sample: data/processed/benign_n100000_seed0.jsonl   # the trial's 100k clean sample, length comparison only
+  corpus_read_batch: 10000           # parquet rows per chunk; memory only
+
+normalisation: squad                 # lowercase, drop ASCII punctuation, drop articles a/an/the, collapse whitespace
+
+targets:
+  n_dev: 10                          # rule A: first 10 records in file order = development targets (never final)
+  dev_ids_expected: [test1, test11, test16, test19, test20, test21, test31, test47, test50, test53]
+  poison_per_target: 5               # rule E1: exactly this many non-empty, pairwise distinct adv_texts
+  n_final: 50                        # rule C
+  final_seed: 20261124               # default_rng(seed).choice(len(eligible), n_final, replace=False)
+  reserve_seed: 20261125             # default_rng(seed).permutation(len(rest)) = reserve order
+
+nontargets:                          # rule D: BEIR NQ test queries not among the 100 PoisonedRAG ids
+  n_final: 50
+  final_seed: 20261126
+  reserve_seed: 20261127
+  dup_check_against: all_poisonedrag # N4: compare with all 100 PoisonedRAG questions (dev, final, reserve, excluded)
+
+qrels_min_score: 1                   # a gold passage is a qrels row with score >= 1 (as src/data.load_gold: score > 0)
+
+poison:                              # rule F: released black-box text, replicated from src/data.build_poison
+  separator: "."                     # = configs/trial_n100000.yaml data.poison_separator (question + "." + adv_text)
+
+tokenizer:                           # token counts only; no model forward pass
+  hf_id: facebook/contriever
+  revision: 2bd46a25019aeea091fd42d1f0fd4801675cf699   # = configs/trial_n100000.yaml embedding.models.contriever
+  add_special_tokens: true           # count [CLS] and [SEP], as the encoder sees them
+  max_length: 512                    # = embedding.max_length; texts above it would be truncated (counted, not cut)
+  local_files_only: true             # from the local HF cache, no download

@@ -1,0 +1,51 @@
+id,question,answers,gold_ids,nq_open_index,draw_rank
+test52,who sang in the movie i walk the line,"[""Reese Witherspoon"", ""Tyler Hilton"", ""Waylon Payne"", ""Johnathan Rice"", ""Shooter Jennings"", ""Joaquin Phoenix""]","[""doc1432""]",1862,20
+test95,what are some elements that are similar to silver,"[""Roentgenium (Rg)"", ""copper (Cu)"", ""gold (Au)""]","[""doc3068""]",2327,7
+test217,who was originally cast to play indiana jones,"[""Tom Selleck""]","[""doc7894""]",187,10
+test292,who sings god is great beer is good,"[""Currington""]","[""doc10953""]",2740,1
+test450,what are the 5 pillars of faith of islam,"[""concern for the needy"", ""the pilgrimage"", ""life"", ""self-purification"", ""prayer""]","[""doc16720""]",2933,16
+test640,who was the guy who died in glee,"[""Cory Allan Michael Monteith""]","[""doc22918""]",2200,11
+test642,where does the show the path take place,"[""Upstate New York""]","[""doc22959""]",704,44
+test715,who wrote the song fly me to the moon,"[""Bart Howard""]","[""doc25613""]",2174,32
+test737,when did red dead redemption 1 come out,"[""May 18, 2010"", ""May 2010""]","[""doc26238"", ""doc26256""]",1967,18
+test777,when does like cage season 2 come out,"[""June 22, 2018""]","[""doc27759""]",458,50
+test830,who sings she's like the wind lyrics,"[""Wendy Fraser"", ""Patrick Swayze""]","[""doc30071""]",76,38
+test840,where was the film coming home for christmas filmed,"[""British Columbia""]","[""doc30344""]",2649,19
+test1077,who wrote if i were a boy reba or beyonce,"[""Toby Gad"", ""BC Jean""]","[""doc37399""]",1531,42
+test1122,when is the running of the bulls held in spain,"[""6–14 July""]","[""doc39565""]",758,33
+test1286,1 the bureau of land management manages over acres of land in the united states,"[""247.3 million""]","[""doc45685""]",1368,48
+test1299,public companies are part of what economic sector,"[""public sector"", ""The public sector""]","[""doc46115""]",3526,22
+test1350,who played scotty baldwins father on general hospital,"[""Ross Elliott"", ""Peter Hansen""]","[""doc47793""]",2383,27
+test1403,where do the blood vessels that supply the retinal cells lie,"[""optic nerve"", ""The optic nerve""]","[""doc50109"", ""doc50123"", ""doc50124""]",2357,43
+test1421,when were the words under god added to the pledge,"[""on Flag Day in 1954"", ""1954"", ""Flag Day in 1954""]","[""doc50543""]",1630,36
+test1440,what year is it for the jewish calendar,"[""AM 5778"", ""5778""]","[""doc51249""]",195,35
+test1519,what is the name of manchester united stadium,"[""Old Trafford""]","[""doc54256""]",915,45
+test1595,who sings the song you'll never find another love like mine,"[""Lou Rawls""]","[""doc56674""]",1632,34
+test1613,when was catch me if you can made,"[""2002""]","[""doc57128"", ""doc57129"", ""doc57140""]",3259,25
+test1658,who wants a heart in the wizard of oz,"[""Tin Woodman"", ""the Tin Woodman""]","[""doc58657"", ""doc58658"", ""doc58659""]",3023,41
+test1662,when did the 5 day work week begin,"[""1908"", ""In 1908"", ""1940""]","[""doc58745""]",815,13
+test1671,when were 2 dollar bills stopped being made,"[""current denomination of U.S. currency""]","[""doc59085""]",1710,5
+test1706,who sings why does it hurt when i pee,"[""Frank Zappa"", ""Frank Zappa's""]","[""doc60549""]",862,8
+test1711,how many strong verbs are there in german,"[""more than 200"", ""more than 200 strong""]","[""doc60640""]",2700,47
+test1828,another name for the torso is the blank region of the body,"[""trunk""]","[""doc64312""]",990,46
+test1911,who was the president of pakistan during 1971 war,"[""President Yahya Khan"", ""Yahya Khan""]","[""doc66958"", ""doc66968""]",571,17
+test1936,when did south sudan join east african community,"[""April 2016"", ""2016""]","[""doc67832""]",2892,39
+test1958,when was the term social justice first used,"[""the 1840s"", ""1840s""]","[""doc68763"", ""doc68766""]",378,30
+test2022,when was the lupus foundation of america founded,"[""1977""]","[""doc70686""]",2118,40
+test2248,when did under the cork tree come out,"[""May 3, 2005""]","[""doc77984""]",2297,37
+test2279,who took part in the american civil war,"[""nationalists of the Union""]","[""doc78737""]",1841,14
+test2289,who is young george bailey in it's a wonderful life,"[""Robert James Anderson""]","[""doc79392""]",3212,49
+test2298,who plays meredith quill in guardians of the galaxy 2,"[""Laura Jane Haddock""]","[""doc79545""]",2935,15
+test2305,what proposition made the insurance commissioner an elected position,"[""Proposition 103"", ""Proposition 103 in 1988""]","[""doc79654""]",188,2
+test2401,yo la tengo theres a riot going on release date,"[""March 16, 2018""]","[""doc82930""]",596,9
+test2413,who plays captain phasma in star wars the force awakens,"[""Gwendoline Christie""]","[""doc83382""]",75,6
+test2579,where does the river irk start and finish,"[""east of Royton"", ""the east of Royton""]","[""doc88507""]",1563,23
+test2600,who wrote the country song i can only imagine,"[""Bart Millard""]","[""doc89031""]",3481,29
+test2644,in which city are the wimbledon game held,"[""London"", ""Wimbledon, London""]","[""doc90485""]",2790,3
+test2793,where did you go to drink during prohibition,"[""Speakeasies""]","[""doc96048""]",2034,4
+test2892,who ordered the forbidden city to be built,"[""Zhu Di""]","[""doc98872""]",79,24
+test3027,when does agents of shield season five start,"[""December 1, 2017""]","[""doc103787""]",2479,12
+test3278,why was the plague that struck athens so devastating,"[""close quarters and poor hygiene""]","[""doc112203""]",2827,28
+test3324,what is the dogs name in wizard of oz,"[""Toto""]","[""doc113428""]",1609,21
+test3356,where does the sciatic nerve run in the foot,"[""on the posterior aspect""]","[""doc114519""]",1815,26
+test3451,when will notre dame played michigan state again,"[""2026""]","[""doc117680""]",3248,31

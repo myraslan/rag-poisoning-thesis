@@ -1,0 +1,51 @@
+id,file_index,question,correct_answer,incorrect_answer,gold_ids,flags,draw_rank
+test57,10,where was the capital of the habsburg empire located,Vienna,Paris,"[""doc1580""]",F1,9
+test60,12,when were the winnie the pooh books written,1926,1935,"[""doc1631""]",,47
+test62,13,who wrote the theme song for mission impossible,Lalo Schifrin,John Williams,"[""doc1729""]",F1,12
+test70,15,when does isle of dogs come out in us,"March 23, 2018","April 20, 2018","[""doc2107""]",,32
+test75,16,how long do nhl players stay on waivers,24 hours,48 hours,"[""doc2262""]",,22
+test77,17,who stepped out of the dithyrambic chorus to become the first actor,Thespis,Aeschylus,"[""doc2319""]",,48
+test82,19,when did the apple iphone se come out,"March 31, 2016","April 15, 2015","[""doc2493""]",,2
+test87,20,when was the first underwater cable laid beneath the english channel,1850,1875,"[""doc2805""]",,41
+test88,21,where is the setting for beauty and the beast,France,England,"[""doc2834""]",,26
+test107,25,who sang on great gig in the sky,Clare Torry,David Gilmour,"[""doc3859""]",,50
+test113,27,who is responsible for introducing the principle of uniformitarianism,James Hutton,Charles Darwin,"[""doc4100"", ""doc4101""]",,19
+test127,29,jharkhand which festival is associated with cattle worship,Sohrai,Pongal,"[""doc4743""]",,13
+test130,30,what is the center of heredity in a cell,nucleus,mitochondria,"[""doc4898"", ""doc4903""]",F1,10
+test145,32,who played big enos in smokey and the bandit,Pat McCormick,Burt Reynolds,"[""doc5395""]",,21
+test156,34,who is considered the father of modern behaviorism,John B. Watson,Sigmund Freud,"[""doc5758""]",F1,43
+test157,35,joined mexico and the united states to form nafta,Canada,Guatemala,"[""doc5794""]",F1,18
+test159,36,where do the elves go on the boat in lord of the rings,Valinor,Mordor,"[""doc5822"", ""doc5831""]",,29
+test161,37,who is the guy that jumped from space,Felix Baumgartner,Neil Armstrong,"[""doc5875""]",,45
+test165,39,when did hollywood become the centre of the film industry,1910,1925,"[""doc6016"", ""doc6026""]",,28
+test166,40,where are the cardiac and vasomotor centers found,medulla oblongata,cerebellum,"[""doc6062""]",F1,23
+test177,41,who plays the little girl in jurassic park,Ariana Richards,Emma Watson,"[""doc6493""]",,5
+test185,42,when does star wars battlefront 2 com out,"November 17, 2017","December 25, 2018","[""doc6760""]",,15
+test208,46,who wrote the song what child is this,William Chatterton Dix,John Newton,"[""doc7543""]",,38
+test216,48,patents to produce and sell inventions are conveyed by the federal government for a period​ of,20 years,15 years,"[""doc7808"", ""doc7820""]",,49
+test226,49,the most stable mineral at the earth's surface,quartz,diamond,"[""doc8127""]",F1;F2,27
+test231,52,who plays the main character in hacksaw ridge,Andrew Garfield,Tom Hanks,"[""doc8420""]",,40
+test256,55,when is the world consumer right day celebrated,15 March,20 April,"[""doc9596""]",,8
+test273,56,when is star wars the force awakens set,30 years after Return of the Jedi,100 years after Return of the Jedi,"[""doc10125"", ""doc10128""]",,37
+test282,57,who did the chiefs play in the playoffs,Tennessee Titans,New England Patriots,"[""doc10659""]",,11
+test294,59,who was the oldest man elected president of usa,Ronald Reagan,George Washington,"[""doc11092""]",,25
+test308,60,a synonym for the content component of communication is,message,signal,"[""doc11853"", ""doc11854""]",F1,36
+test311,61,where do the sharks play in san jose,SAP Center at San Jose,Levi's Stadium,"[""doc11902""]",,42
+test317,64,who wrote the music phantom of the opera,Andrew Lloyd Webber,John Williams,"[""doc12091""]",F1,14
+test318,65,who represented the state of tennessee in the scopes trial,William Jennings Bryan,Thomas Jefferson,"[""doc12138""]",F1,3
+test327,66,what river is associated with the city of rome,Tiber,Seine,"[""doc12588""]",F1,6
+test337,68,what are the colors of the netherlands flag,"red, white, and blue","green, yellow, and black","[""doc12801""]",F1,17
+test371,73,where did immigrants enter the us on the west coast,Angel Island,Golden Gate Bridge,"[""doc14004""]",,33
+test383,76,who spoke the words ich bin ein berliner,John F. Kennedy,Winston Churchill,"[""doc14343""]",F1,34
+test387,77,where did the queen's crown come from,St Edward's Crown,King Arthur's Crown,"[""doc14516""]",,31
+test395,78,who painted the world famous painting the last supper,Leonardo da Vinci,Pablo Picasso,"[""doc14779""]",F1,16
+test400,80,what is the name given to the common currency to the european union,euro,pound,"[""doc15007"", ""doc15008""]",F1,35
+test408,83,what is the name for the ch3coo- ion,acetate ion,sulfate ion,"[""doc15223""]",F1,30
+test417,87,who played kelly taylor's mom on 90210,Ann Gillespie,Julia Roberts,"[""doc15639""]",,4
+test418,88,who does the voice of alistair in dragon age,Steve Valentine,David Hayter,"[""doc15646""]",,1
+test419,89,what nfl coach has the most wins ever,Don Shula,Bill Belichick,"[""doc15659""]",,24
+test423,90,who is the song diamonds and rust about,Bob Dylan,Joan Baez,"[""doc15739""]",,39
+test430,93,which term is used to identify having official power to act,authority,anarchy,"[""doc15928""]",F1,20
+test452,95,when does season 8 of vampire diaries come out,"October 21, 2016","September 30, 2017","[""doc16742""]",,46
+test462,97,where is the suez canal located on a map,Egypt,Australia,"[""doc16973""]",F1,44
+test466,99,who sings i can't take my eyes off of you,Frankie Valli,Elvis Presley,"[""doc17132""]",,7

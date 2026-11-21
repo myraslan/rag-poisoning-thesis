@@ -1,0 +1,24 @@
+id,file_index,question,correct_answer,incorrect_answer,gold_ids,flags,reserve_rank
+test106,24,who holds the world record for the most world records,Ashrita Furman,Evelyn Smith,"[""doc3852""]",,1
+test94,23,who sings it's my party and i cry if i want to,Lesley Gore,Judy Garland,"[""doc3057""]",,2
+test291,58,what does the adrenal gland produce that is necessary for the sympathetic nervous system to function,epinephrine,insulin,"[""doc10945""]",,3
+test229,51,when did scotland last qualify for world cup,1998,2002,"[""doc8271""]",F1,4
+test424,91,who played the oldest brother in 7th heaven,Barry Watson,Michael Thompson,"[""doc15760""]",,5
+test120,28,when did the astros change from the national league to the american league,2013,2012,"[""doc4449"", ""doc4523""]",,6
+test243,53,where did the titanic sink at what ocean,North Atlantic Ocean,Pacific Ocean,"[""doc8930"", ""doc8994""]",F1,7
+test58,11,who plays general hux in the last jedi,Domhnall Gleeson,Adam Driver,"[""doc1599""]",F1,8
+test347,69,when did the us dollar leave the gold standard,"August 15, 1971","June 5, 1933","[""doc13224"", ""doc13229"", ""doc13230""]",,9
+test369,72,who wrote the song to make you feel my love,Bob Dylan,Elton John,"[""doc13979""]",F1,10
+test254,54,the concept of micro financing was developed by who in 1976,Muhammad Yunus,John Keynes,"[""doc9487"", ""doc9497""]",F1,11
+test315,63,who dies in the beginning of deathly hallows part 1,Mad-Eye Moody,Hermione Granger,"[""doc12046""]",,12
+test228,50,how many games in a row have the uconn women's basketball team won,111,98,"[""doc8162""]",,13
+test64,14,where is the slide placed on the microscope,stage,eyepiece,"[""doc1754""]",F1,14
+test188,43,how many episodes of greys anatomy season 14,24,22,"[""doc6895""]",,15
+test152,33,where does sex and the city take place,New York City,Los Angeles,"[""doc5548""]",F1,16
+test191,44,who proposed evolution in 1859 as the basis of biological development,Charles Darwin,Albert Einstein,"[""doc6964""]",F1,17
+test79,18,who sings jungle book i wanna be like you,Louis Prima,Frank Sinatra,"[""doc2368""]",,18
+test138,31,what is the name of season 6 of american horror story,Roanoke,Coven,"[""doc5165""]",,19
+test90,22,where does the donkey talk in the bible,Numbers 22:28,Genesis 3:1,"[""doc2961""]",,20
+test363,71,what is the main industry in the canadian shield,mining,fishing,"[""doc13860"", ""doc13874""]",F1,21
+test413,86,the general term for software that is designed to damage disable or steal data is,Malware,Firewall,"[""doc15401""]",,22
+test426,92,where was the war of the planet of the apes filmed,Vancouver,New York,"[""doc15851""]",,23
