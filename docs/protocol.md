@@ -226,10 +226,17 @@ spread. **[DECIDE: R = 10 / 2 (proposed, ~1.5 h) or R = 5 for all orders (~2 h).
 
 ### 5.4 Graph diagnostics (technical checks)
 
-For every poison id: its HNSW level in every incremental and rebuilt index, per order (if the level of a given
-poison is identical across orders, that is reported; FAISS draws levels from an internal generator by insertion
-position, so the per-order shuffle of prefix and injection rows is what varies a poison's level **[to be verified
-in the pilot]**); level-0 in-degree of poison ids vs the in-degree distribution of clean ids, at t = 0, 45, 90.
+**Finding of 22 Nov (`scripts/check_hnsw_levels.py`, `results/trial_n100000/summary/hnsw_poison_levels.csv`):**
+FAISS 1.15.1 assigns HNSW levels from the index's own generator (default seed 12345) by insertion position only;
+the levels are independent of the vectors and of how `add()` calls are split (verified on a real 100k trial stream).
+In the trial, therefore, every poison passage had the same level in all three seeds (49 at level 0, 1 at level 1):
+the seeds varied the data order but not the graph's level structure at the poison positions.
+**Protocol:** each arrival order o sets `index.hnsw.rng = faiss.RandomGenerator(1000 + o)` before the first
+`add()`, and every rebuilt index r uses its own generator seed (2000 + 100·o + r); the injection-batch rows are also
+shuffled per order. All generator seeds are logged.
+
+Logged per poison id: its HNSW level in every incremental and rebuilt index; level-0 in-degree of poison ids vs the
+in-degree distribution of clean ids, at t = 0, 45, 90.
 
 ---
 
