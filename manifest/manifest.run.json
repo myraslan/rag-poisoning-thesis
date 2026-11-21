@@ -59,8 +59,8 @@
   "data/raw/nq_open_validation.parquet": "b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12",
   "data/processed/benign_n100000_seed0.jsonl": "5809cefa8ab5700fb29212a7e0097ff7600288bd13de09696fbeb8736ff93fac"
  },
- "git_commit": "db398afcc6a2cff8eefa19c4c7484770f05051e6",
- "git_dirty": true,
+ "git_commit": "8a3f4c3b5d1e17ca8793b1cdb6fd2b843501074a",
+ "git_dirty": false,
  "date": "2026-11-22",
  "versions": {
   "python": "3.12.0",
@@ -210,5 +210,5 @@
   "targets_final.csv": "59825a491e07b728fd3349d180702403d238d8c2e3d8bc6d87c517361a44774e",
   "targets_reserve.csv": "272c26d5149433a0674729f5f0d514da4a79cc4b2514245be3cec5b5ff3f58d6"
  },
- "runtime_s": 29.3
+ "runtime_s": 19.8
 }
