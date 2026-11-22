@@ -1,48 +1,45 @@
-# Гейт 1 — отчёт (вс 22 ноября 2026; гейт — вт 24 ноября)
+# Gate 1 report (Sun 22 Nov 2026; gate on Tue 24 Nov)
 
-**Сделано и где** (ветка `gate1-protocol`, main не тронут)
-- Протокол v2: `docs/protocol.md`: три заморозки (A 24 ноя, B до первого прогона финальных targets, C до генерации), сетка C1–C14, правила решений, спецификация (§11).
-- Независимая рецензия `docs/gates/review-gate1.md`: «замораживать после исправлений»; 3 BLOCKER, 9 MAJOR. Все исправлены или вынесены вам: `review-gate1-response.md`.
-- Манифест `manifest/`: 50 финальных targets, 23 резерва, 50 non-target; seeds заданы до запуска, повторный прогон даёт идентичные файлы.
-- Парафразы: два черновика ИИ (`paraphrases_draft*.csv`).
-- Литература: заметки по 16 статьям, метаданные проверены; PDF в `sources/` (`docs/literature/`).
-- Материалы к встрече с Dr. Dag: `meeting-dag-2026-11-24.md`; еженедельная сверка: `weekly-2026-11-22.md`.
+**Done and where** (branch `gate1-protocol`; main untouched)
+- Protocol v3, `docs/protocol.md`: three freezes (A 24 Nov; B before any final-target run; C before answer generation),
+  conditions C1–C14, decision rules, implementation spec (§11). Your decisions of 22 Nov are recorded as
+  [DECIDED 22 Nov]; only the GPU question is open.
+- Independent review `docs/gates/review-gate1.md`: "freeze after fixes"; 3 blockers, 9 majors, all fixed or decided
+  (`review-gate1-response.md`).
+- Manifest `manifest/`: 50 final targets after your check rules (3 rejected → reserves test106, test94, test291),
+  50 non-targets; `paraphrases.csv` (blind drafts) waiting for your check.
+- Literature: 16 verified notes (`docs/literature/`), PDFs in `sources/`; gap re-check and old review draft stored in
+  `docs/`; nested-size-sweep caveat and the adjusted gap statement added to protocol §1.3.
+- Brief translated (`docs/orchestrator-brief.md`); all docs now in English. Trial re-run raw files deleted (~650 MB).
 
-**Ключевые цифры**
-- 73 из 90 записей PoisonedRAG прошли проверки; gold-prefix 130 passages.
-- Poison в 2 раза короче чистых passages (медиана 49 против 94 токенов).
-- Уровни HNSW в FAISS зависят только от позиции вставки, поэтому в trial уровни poison одинаковы во всех seeds. В протоколе генератор теперь сидируется по order.
-- Черновик парафраз, видевший gold, заимствует его слова чаще: 37% против 29% у слепого.
+**Key numbers**
+- 73 of 90 PoisonedRAG records eligible; gold prefix 130 passages.
+- Poison is half as long as clean passages (median 49 vs 94 tokens).
+- FAISS HNSW levels depend only on insertion position, so in the trial the poison had identical levels in all
+  seeds; the protocol now seeds the level generator per order.
 
-**Решения без вас**
-- Clean-пул из trial переиспользован.
-- Pilot: test1, 11, 16, 20, 21, без фильтров.
-- Query-anchored Mahalanobis выведен из первичных сравнений: при знании защищаемых вопросов он почти оракул.
-- Добавлены padded budgets и ячейка topic × b=1; mixed batch теперь под HNSW.
-- L2-baseline двусторонний.
-- Формулировка про Chen et al. исправлена: Poison First они тестируют, но только на конечном размере.
+**Decisions taken without you**
+- Pilot targets test1, 11, 16, 20, 21, no filters.
+- Query-anchored Mahalanobis removed from the primary family (near-oracle).
+- Padded budgets, topic × b=1 and mixed batch under HNSW added.
+- Two-sided L2 baseline.
+- Chen et al. wording corrected.
 
-**Отброшено**
+**Discarded**
 - Upper-only L2.
-- R = 2 rebuild для orders 1–4: нет разброса.
-- Topic-пул из соседей по Contriever: дорого.
-- Калибровка «same-topic» внутри случайных 5 000: невозможна.
+- R = 2 rebuilds.
+- Contriever-neighbour topic pool.
+- Same-topic calibration inside the random 5,000.
 
-**Риски**
-- Пилот к 27 ноя: на код 3 дня.
-- Вычисления ≈ 10 ч на ноутбуке (каждая задача < 3 ч).
-- RQ1 на парафразах может оказаться null и без topic-потока.
-- Ответы: Qwen-7B нужен внешний GPU.
-- Нет `gap-recheck-2026-11-16.md` и старого черновика обзора: 13 поправок я не проверял.
+**Risks**
+- Pilot by 27 Nov leaves 3–4 days for code.
+- About 10 h of laptop compute (every job < 3 h).
+- RQ1 on paraphrases may still be null.
+- Answers need an external GPU.
 
-**Что нужно от вас (до 24 ноя)**
-1. **Frozen или re-estimated статистики фильтра:** (а) frozen + re-estimated как sensitivity C14 — *рекомендую*; (б) только frozen; (в) re-estimated первичный.
-2. **Topic-пул:** (а) статьи + BM25 top-50, кап 50 — *рекомендую*; (б) только статьи (~1 900 passages, у test166 ноль).
-3. **Парафразы:** (а) берёте слепой черновик и правите — *рекомендую*; (б) первый черновик; (в) пишете сами.
-4. **Проверка 50 targets по правилам R1–R4.** Мои кандидаты на отказ: test294 (устарел), test282 (сезон), test387 (некорректный вопрос).
-5. **Порог «нет изменения» Δ:** (а) 0,10 — *рекомендую*; (б) 0,05: нужен больший n.
-6. **Rebuild:** (а) R=5 для всех orders (~3,3 ч) — *рекомендую*; (б) R=10 только для order 0.
-7. **Ответы на topic-потоке** (+600 генераций): да — *рекомендую* / нет.
-8. **GPU для Qwen:** Colab бесплатно / Colab Pro / другое (оценку стоимости дам перед запуском).
-9. Можно ли начать код пайплайна 23 ноя на отдельной ветке? Только на dev-targets; иначе пилот 27 ноя под угрозой.
-10. Пришлите `gap-recheck-2026-11-16.md` и `literature-review-methodology.md`; шаблон SRH, когда будет.
+**What I need from you (before 24 Nov)**
+1. Check the 50 targets (`manifest/target_check.csv`, rules R1–R4 in protocol §2.3) and the 50 paraphrases
+   (`manifest/paraphrases.csv`): accept / edit / reject.
+2. GPU for Qwen-7B: free Colab (T4, slow, session limits) / Colab Pro (paid; I estimate cost first) / other.
+3. Citation style: APA author–year (Prof. Iliev's slides) or numeric as in the proposal. Recommended: APA.
+4. After the meeting: Dr. Dag's answers on Tier 2, AI use, target venue.

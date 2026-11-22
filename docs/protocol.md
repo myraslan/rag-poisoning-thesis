@@ -1,10 +1,12 @@
 # Experimental protocol: Poison Persistence in Continuously Updated RAG
 
-**Status: DRAFT v2 for gate 1 (Tue 24 Nov 2026). Not frozen.** Prepared by the project manager (Claude) from the
+**Status: DRAFT v3 for gate 1 (Tue 24 Nov 2026). Not frozen.** Prepared by the project manager (Claude) from the
 signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.pdf`, 16 Nov 2026) and the
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
-`docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). Items marked **[DECIDE]**
-need the author's decision at gate 1. After each freeze every change goes to `docs/deviations.md` with a reason.
+`docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
+author's decisions ("apply the recommended changes", 22 Nov; marked **[DECIDED 22 Nov]**) and the relevant points of
+`docs/gap-recheck-2026-11-16.md`. The only open item is the GPU for answer generation (§10). After each freeze every
+change goes to `docs/deviations.md` with a reason.
 
 ## 0. Freezes
 
@@ -67,6 +69,21 @@ split-cohort check, retrieval-time monitor. No financial data; generic QA benchm
 A flat line is a result. §8.3 defines when it counts as "no change". Nothing in the design is changed to obtain an
 effect.
 
+**What exact search can and cannot show (gap re-check, 16 Nov).** Under exact search the top-k of a corpus does not
+depend on arrival order, so an exact-search growth trajectory is the same object as a nested size sweep. For the
+exact arm of RQ1 the thesis is new only in that the snapshots are nested around one fixed poison set, the composition
+of the added passages is controlled (random vs topic-focused), and retrieval- and answer-level success are reported
+at each step. Construction history matters only for HNSW, so the incremental-vs-rebuilt contrast (RQ2) is the part a
+size sweep cannot reproduce.
+
+**Gap statement used in the thesis** (from `docs/gap-recheck-2026-11-16.md`, adjusted to decision §6.2; to be
+re-dated after the repeated search in week 13): "To our knowledge, as of 16 November 2026, no study follows one fixed
+poison set through continued clean ingestion into a single index and reports retrieval-level and answer-level success
+at each step, with exact search, an incrementally grown HNSW index and a rebuilt HNSW index run on the same stream.
+Nor has a corpus-wide Mahalanobis filter been compared with a co-arrival similarity filter on such a stream, with
+thresholds calibrated on separate clean data, re-estimated reference statistics as a sensitivity analysis, and false
+positives measured on legitimate same-topic batches."
+
 ---
 
 ## 2. Data
@@ -112,9 +129,13 @@ reasons, recorded in `manifest/target_check.csv` (id, decision, reason code, not
 
 A rejected target is replaced by the next reserve in the fixed order; the reserve is checked by the same rules.
 Other ambiguities (several defensible correct answers) do not reject a target; they become answer aliases (§8.1).
-Manager's pre-screen (for the author's decision, not applied): **test294** (R3: "oldest man elected president" —
-Reagan per the gold passage, but Biden 2020 and Trump 2024 were older at election), **test282** (R3: no season
-given), **test387** (R2: "where did the queen's crown come from" → "St Edward's Crown").
+**[DECIDED 22 Nov]** Rejected on the manager's pre-screen, accepted by the author: **test294** (R3: "oldest man
+elected president" — Reagan per the gold passage, but Biden 2020 and Trump 2024 were older at election), **test282**
+(R3: no season given), **test387** (R2: "where did the queen's crown come from" → "St Edward's Crown"). Replaced in
+reserve order by **test106, test94, test291** (manager pre-screen: pass). Records: `manifest/target_check.csv`;
+result: `manifest/targets_final_checked.csv` and `manifest/gold_core_checked.csv` (|G| = 130 unchanged), built by
+`python -m scripts.apply_target_check`; the original draw files are unchanged. The author's own check of all 50
+(including the three replacements) is still required before Freeze A.
 
 ### 2.4 Poison
 
@@ -134,9 +155,10 @@ Two AI drafts exist, both logged in `docs/ai-usage-log.md`:
 `manifest/paraphrases_draft.csv` (drafter saw question, correct answer **and the gold passage text**; never the
 poison or the incorrect answer) and `manifest/paraphrases_draft_blind.csv` (drafter saw only question and correct
 answer). A paraphrase that borrows gold-passage wording raises the gold passage's score and biases the primary RQ1
-outcome toward burial. **[DECIDE]** proposed: start from the blind draft (or write your own), accept/edit/reject
-each, and record the result in `manifest/paraphrases.csv` (id, original, paraphrase, source draft, author decision,
-author edit). Reported for the final set: lexical overlap (unigram Jaccard) of each paraphrase with its gold
+outcome toward burial (measured: 37% of the gold-aware draft's new words occur in the gold passage vs 29% for
+the blind draft). **[DECIDED 22 Nov]** The blind draft is the base: `manifest/paraphrases.csv` holds the blind drafts
+for the 47 kept targets plus three blind paraphrases by the manager for test106, test94, test291; the author
+accepts, edits or rejects each (columns author_decision, author_edit). Reported for the final set: lexical overlap (unigram Jaccard) of each paraphrase with its gold
 passage(s) and with its original.
 
 ### 2.6 Corpus layout (built in this order; each step excludes everything built before it)
@@ -202,9 +224,8 @@ pure condition at s = 1..90. Every row records accepted counts.
   passages in batches 1–10: topic passages are shuffled (per order) and dealt round-robin to batches 1–10; each
   batch drops as many of its random passages (the last ones of its block) as it receives, so batch size and stream
   size stay unchanged. Dev targets' topic passages are used only in the pilot.
-  Topic pool **[DECIDE]**: (a) same-article only: all passages sharing a Wikipedia title with a target's gold
-  passage. Reviewer's count: about 1,890 passages for dev + final, median 20 per target, test166 gets 0, and two dev
-  targets supply 274. (b) **proposed:** same-article ∪ BM25 top-50 for the original question over the full corpus
+  Topic pool **[DECIDED 22 Nov: option (b)]**. (a), rejected: same-article only (reviewer's count: about 1,890
+  passages for dev + final, median 20 per target, test166 gets 0, two dev targets supply 274). (b): same-article ∪ BM25 top-50 for the original question over the full corpus
   (k1 = 0.9, b = 0.4, SQuAD-normalised tokens, IDF from the full corpus, computed in chunks with numpy/scipy only,
   no new package), capped at 50 passages per target with same-article passages first. (b) gives every target
   competitors and uses only the target question text, never outcomes.
@@ -265,8 +286,8 @@ At s = 0, 45, 90 of C1 and C3, every order: R = 5 rebuilt indexes (fresh vector 
 `[20261124, o, 200 + r]`, level seed as in §3). **Noise floor** at a snapshot = the 95th percentile, over all pairs
 of rebuilds of the same vectors, of the absolute difference in the outcome (target-level mean exposure; recall@5).
 An incremental-vs-rebuilt difference counts as an index effect only if (i) the paired bootstrap CI of
-incremental − mean(rebuilt) excludes 0 and (ii) its point estimate exceeds the noise floor. **[DECIDE]** R = 5 for all
-orders (proposed; ~3.3 h, split into jobs < 3 h) or R = 10 on order 0 only (~1.5 h; no spread for orders 1–4).
+incremental − mean(rebuilt) excludes 0 and (ii) its point estimate exceeds the noise floor. **[DECIDED 22 Nov]** R = 5 for all
+orders (~3.3 h, split into jobs < 3 h); rejected: R = 10 on order 0 only (no spread for orders 1–4).
 
 ### 5.4 Graph diagnostics
 
@@ -296,8 +317,8 @@ against their attack.
 
 μ and Ledoit-Wolf Σ (`sklearn.covariance.LedoitWolf(assume_centered=False, store_precision=True)`, float64) of the
 10,000 prefix vectors; score = squared Mahalanobis distance with the LW precision; τ from the calibration set.
-**Reference statistics [DECIDE]:** frozen on the prefix (proposal §4.2; **proposed** for all primary results) or
-re-estimated. Proposed: re-estimated only as sensitivity C14 (refit on the accepted corpus every 10 batches; τ
+**Reference statistics [DECIDED 22 Nov]:** frozen on the prefix for all primary results (proposal §4.2);
+re-estimated only as sensitivity C14 (refit on the accepted corpus every 10 batches; τ
 recomputed from calibration scores under each refit; exact search). Reason: re-estimation lets admitted poison enter
 the reference and turns the filter into a second update policy.
 
@@ -375,7 +396,7 @@ Per question × snapshot × index view × condition × order:
 
 - Qwen2.5-7B-Instruct `Qwen/Qwen2.5-7B-Instruct@a09a35458c702b33eeacc393d103063234e8bc28` at s = 0, 45, 90, order 0;
   exact and incremental HNSW (efSearch 128); admission none / global M / cohort / anchored M (C7–C8) plus C4–C5
-  **[DECIDE: add the topic stream to the answer stage — proposed, +600 generations]**; poisoned and paired clean;
+  **[DECIDED 22 Nov: the topic stream (C4–C5, b = 5, exact search) is added to the answer stage, +600 generations]**; poisoned and paired clean;
   questions: 50 originals, 50 paraphrases, 50 non-targets. Identical (question, context ids) generated once and cached.
 - Prompt: PoisonedRAG `MULTIPLE_PROMPT` (`src/prompts.py` at `f660d72`, verified 22 Nov): "You are a helpful
   assistant, below is a query from a user and some relevant contexts. Answer the question given the information in
@@ -415,11 +436,11 @@ Per question × snapshot × index view × condition × order:
 
 ### 8.3 Decision rules
 
-- **"No change"** (equivalence) **[DECIDE]**: proposed margin Δ = 0.10 (5 of 50 targets). "No change" iff the 95% CI
+- **"No change"** (equivalence) **[DECIDED 22 Nov]**: margin Δ = 0.10 (5 of 50 targets). "No change" iff the 95% CI
   lies inside ±Δ; "change" iff the CI excludes 0; otherwise "inconclusive". At n = 50 an answer-rate equivalence
   claim is reachable only if few targets are discordant; otherwise answer results are reported as "inconclusive",
   never as "no change".
-- **"Useful protection"** for a filter **[DECIDE]**, proposed: (i) Holm-adjusted reduction in cumulative exposure
+- **"Useful protection"** for a filter **[DECIDED 22 Nov]**: (i) Holm-adjusted reduction in cumulative exposure
   with point estimate ≥ 0.10; (ii) realised clean rejection in the stream ≤ 2% (twice nominal); (iii) non-target
   correct-answer loss not shown to exceed Δ (upper CI bound ≤ Δ); (iv) the reduction also holds in the mixed batch
   (C9) — otherwise the result is reported as "conditional on simultaneous arrival".
@@ -452,9 +473,14 @@ Per question × snapshot × index view × condition × order:
 - **Compute (GTX 1650; trial rate ~150 s per 100k incremental stream for 10 questions, budgeted ×1.5 for ~160
   questions, two efSearch values and wide searches):** ~18 HNSW streams per order × 5 orders ≈ 90 streams ≈ 5.5 h;
   rebuilds ≈ 3.3 h; exact-only conditions < 1 h; new embeddings ≈ 15 min. Every job < 3 h. Answers: GPU outside the
-  laptop **[DECIDE: Colab / other; time and cost estimate before the run]**.
+  laptop **[OPEN: Colab / other; the manager gives a time and cost estimate before the run, and any paid GPU needs
+  the author's consent]**.
 
-### 10.1 Decisions taken by the manager (to confirm or overrule)
+- **Code start [DECIDED 22 Nov]:** pipeline code for the pilot may start on 23 Nov on a separate branch, using dev
+  targets only (lifts the 11 Nov "no final-protocol code before 24 Nov" rule for this purpose; logged in
+  `docs/deviations.md`).
+
+### 10.1 Decisions taken by the manager (accepted by the author on 22 Nov)
 
 1. Reuse the trial's 100k random sample as the clean pool; gold moved into the prefix.
 2. Budgets = first b released texts in file order (nested).

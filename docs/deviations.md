@@ -16,3 +16,10 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   inspect evaluation queries". The global Mahalanobis and cohort filters still do not. · Required by the precedent
   (Xian et al., ICML 2025, anchor set of clean documents tied to protected queries) · manager proposes, author decides
   at gate 1 · reported 22 Nov.
+- 2026-11-22 · Author's decisions at gate-1 preparation ("apply the recommended changes"): reference statistics frozen
+  (re-estimated only as sensitivity C14); topic pool = same-article ∪ BM25 top-50; blind paraphrase draft as base;
+  test294, test282, test387 rejected (R3, R3, R2) and replaced by test106, test94, test291; Δ = 0.10; R = 5 rebuilds
+  for all orders; answers also on the topic stream; pilot code may start 23 Nov on a separate branch with dev targets
+  only (relaxes the 11 Nov rule). All pre-freeze; recorded in `docs/protocol.md` v3 · author · 22 Nov.
+- 2026-11-22 · All project documents and reports switched to English (author's request); brief translated in full
+  (`docs/orchestrator-brief.md`) · author · 22 Nov.
