@@ -56,3 +56,9 @@ Newest entries at the bottom. Times are local (Berlin).
   non-targets does not exist yet and unknown condition keys are silently ignored; (M2) protocol §10 compute estimate is
   3–5× too low (~17 h HNSW streams + ~9 h exact + ~2.7 h rebuilds at ~160 questions) unless exact search is made
   incremental (top-k merge per batch, ~50× cheaper). Both go into the Freeze-B engineering task.
+- Main tree switched to new branch `exp-final` (from `gate1-protocol`). Experiments agent started on the Freeze-B
+  engineering: generalise the code for C1–C6 and non-targets (raise on unknown condition keys), incremental exact
+  search (must be bit-identical to full search), review minors (text-hash embedding cache, resumable skip keyed by
+  config+commit, per-poison scores, R = 5 noise floor), final configs (not run), dry-run timing with ~160 stand-in
+  NQ questions (no final question is searched before Freeze B), pilot C1 o0 must reproduce exactly. Filters (C7–C14)
+  stay in week 6 as planned.
