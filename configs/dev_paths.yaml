@@ -1,0 +1,70 @@
+# Correctness test of the final-run code path on DEVELOPMENT targets only (review gate 2, M1): every condition of
+# C1-C6 (b = 5 / 1 / 2 / 3, paired clean, topic stream, prefix-stripped poison) with question roles target /
+# paraphrase / non-target. Dev stand-ins for the non-targets: test19, test31, test47, test50, test53 (review M1).
+# Never contains, embeds or searches final targets, their paraphrases or the non-target questions.
+# Shared settings: configs/final_base.yaml (top-level keys here replace the base's). Commands:
+#   python -m scripts.build_layout  configs/dev_paths.yaml     # embeds the 25 dev prefix-stripped poison texts
+#   python -m scripts.run_condition configs/dev_paths.yaml --job N [--max-s S]
+base: configs/final_base.yaml
+name: dev_paths
+results_dir: results/dev_paths
+
+embedding:                          # = final_base, except the dev topic cache
+  emb_dir: data/emb
+  model_name: contriever
+  batch_size: 16
+  max_length: 512
+  torch_seed: 0
+  deterministic: true
+  model:
+    hf_id: facebook/contriever
+    revision: 2bd46a25019aeea091fd42d1f0fd4801675cf699
+    use_safetensors: false
+    pooling: mean
+    normalize: false
+  caches:
+    gold_extra: layout_goldextra
+    topic: topic_dev                # the pilot's dev topic pool cache (same passages -> cache hit)
+
+questions:                          # DEV: 5 pilot targets + their 5 dev paraphrases + 5 dev non-target stand-ins
+  source: dev
+  targets: [test1, test11, test16, test20, test21]
+  paraphrases: {file: manifest/paraphrases_dev.csv, column: paraphrase, cache: paraphrases_dev}
+  nontargets: [test19, test31, test47, test50, test53]
+
+poison:
+  raw: data/raw/poisonedrag_nq.json
+  separator: "."
+  released: {cache: trial}          # the trial's dev poison cache
+  stripped: {cache: poison_stripped_dev}
+
+topic:                              # rebuilt into a NEW file and compared with the pilot's topic_pool_dev.parquet
+  enabled: true
+  bm25_k1: 0.9
+  bm25_b: 0.4
+  bm25_top: 50
+  cap_per_target: 50
+  batches: [1, 10]
+  out: data/processed/topic_pool_dev_recheck.parquet
+
+conditions:
+  C1: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C2_b1: {stream: random, budget: 1, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C2_b2: {stream: random, budget: 2, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C2_b3: {stream: random, budget: 3, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C3: {stream: random, budget: 0, poison: none, injection: pure, padded: false, admission: none, search: hnsw}
+  C4_b5: {stream: topic, budget: 5, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C4_b1: {stream: topic, budget: 1, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C5: {stream: topic, budget: 0, poison: none, injection: pure, padded: false, admission: none, search: hnsw}
+  C6: {stream: random, budget: 5, poison: stripped, injection: pure, padded: false, admission: none, search: hnsw}
+
+jobs:                               # order 0 of every condition
+  - {condition: C1, order: 0}
+  - {condition: C2_b1, order: 0}
+  - {condition: C2_b2, order: 0}
+  - {condition: C2_b3, order: 0}
+  - {condition: C3, order: 0}
+  - {condition: C4_b5, order: 0}
+  - {condition: C4_b1, order: 0}
+  - {condition: C5, order: 0}
+  - {condition: C6, order: 0}

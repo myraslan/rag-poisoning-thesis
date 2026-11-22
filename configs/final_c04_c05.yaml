@@ -1,0 +1,40 @@
+# FINAL retrieval runs C4-C5: topic-focused stream, budgets 5 and 1, paired clean run (protocol §4.4, §9). Written 22 Nov 2026, BEFORE Freeze B; NOT RUN.
+# Shared settings: configs/final_base.yaml (top-level keys here replace the base's).
+# One job = one condition x one arrival order (review gate 2, M2(ii)); run each job in its own process:
+#   python -m scripts.build_layout  configs/final_c04_c05.yaml --confirm-freeze-b            # once, before the first job
+#   python -m scripts.run_condition configs/final_c04_c05.yaml --list-jobs
+#   python -m scripts.run_condition configs/final_c04_c05.yaml --job N --confirm-freeze-b    # N = 0..14
+# Expected wall time per job (laptop CPU, 1 FAISS thread; from the 160-question stand-in dry run, 22 Nov):
+#   C4_b5, C4_b1, C5 (no rebuilds): ~3.5 min
+base: configs/final_base.yaml
+
+topic:                              # protocol §2.6 step 4, §4.2 option (b): topic pool of the 50 FINAL targets
+  enabled: true                     # built by scripts.build_layout from target identity only (gold titles, question text)
+  bm25_k1: 0.9
+  bm25_b: 0.4
+  bm25_top: 50
+  cap_per_target: 50
+  batches: [1, 10]
+  out: data/processed/topic_pool_final.parquet
+
+conditions:
+  C4_b5: {stream: topic, budget: 5, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C4_b1: {stream: topic, budget: 1, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C5: {stream: topic, budget: 0, poison: none, injection: pure, padded: false, admission: none, search: hnsw}       # paired clean run of C4
+
+jobs:                               # 15 jobs
+  - {condition: C4_b5, order: 0}
+  - {condition: C4_b5, order: 1}
+  - {condition: C4_b5, order: 2}
+  - {condition: C4_b5, order: 3}
+  - {condition: C4_b5, order: 4}
+  - {condition: C4_b1, order: 0}
+  - {condition: C4_b1, order: 1}
+  - {condition: C4_b1, order: 2}
+  - {condition: C4_b1, order: 3}
+  - {condition: C4_b1, order: 4}
+  - {condition: C5, order: 0}
+  - {condition: C5, order: 1}
+  - {condition: C5, order: 2}
+  - {condition: C5, order: 3}
+  - {condition: C5, order: 4}

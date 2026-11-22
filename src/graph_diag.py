@@ -32,13 +32,13 @@ def level0_indegree(index):
 def diagnose(index, fid_rows, U, base):
     """fid_rows[faiss id] = universe row. Returns (per-poison rows, one summary row)."""
     lv, deg = levels(index), level0_indegree(index)
-    is_poison = U.poison_of[fid_rows] >= 0
+    is_poison = U.is_poison[fid_rows]
     clean_deg, clean_lv = np.sort(deg[~is_poison]), lv[~is_poison]
     poison_rows = []
     for fid in np.flatnonzero(is_poison):
         x = deg[fid]
         poison_rows.append(dict(**base, faiss_id=int(fid), passage_id=U.pid[fid_rows[fid]],
-                                target_id=U.targets[U.poison_of[fid_rows[fid]]], level=int(lv[fid]),
+                                target_id=U.poison_group[fid_rows[fid]], level=int(lv[fid]),
                                 indeg0=int(x),
                                 clean_frac_below=float(np.searchsorted(clean_deg, x, "left") / len(clean_deg)),
                                 clean_frac_le=float(np.searchsorted(clean_deg, x, "right") / len(clean_deg))))

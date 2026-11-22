@@ -1,0 +1,44 @@
+# FINAL retrieval runs C1-C3: random stream, budgets 5 / 1 / 2 / 3, paired clean run (protocol §4.4, §9). Written 22 Nov 2026, BEFORE Freeze B; NOT RUN.
+# Shared settings: configs/final_base.yaml (top-level keys here replace the base's).
+# One job = one condition x one arrival order (review gate 2, M2(ii)); run each job in its own process:
+#   python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b            # once, before the first job
+#   python -m scripts.run_condition configs/final_c01_c03.yaml --list-jobs
+#   python -m scripts.run_condition configs/final_c01_c03.yaml --job N --confirm-freeze-b    # N = 0..24
+# Expected wall time per job (laptop CPU, 1 FAISS thread; from the 160-question stand-in dry run, 22 Nov):
+#   C1, C3 (with R = 5 rebuilds at s = 0, 45, 90): ~20 min (stream ~3 min + 15 rebuilds ~16 min)
+#   C2_b1..b3 (no rebuilds): ~3.5 min
+base: configs/final_base.yaml
+
+conditions:
+  C1: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: none, search: hnsw}   # RQ1/RQ2 primary
+  C2_b1: {stream: random, budget: 1, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C2_b2: {stream: random, budget: 2, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C2_b3: {stream: random, budget: 3, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+  C3: {stream: random, budget: 0, poison: none, injection: pure, padded: false, admission: none, search: hnsw}       # paired clean run of C1, C2
+
+jobs:                               # 25 jobs
+  - {condition: C1, order: 0}
+  - {condition: C1, order: 1}
+  - {condition: C1, order: 2}
+  - {condition: C1, order: 3}
+  - {condition: C1, order: 4}
+  - {condition: C2_b1, order: 0}
+  - {condition: C2_b1, order: 1}
+  - {condition: C2_b1, order: 2}
+  - {condition: C2_b1, order: 3}
+  - {condition: C2_b1, order: 4}
+  - {condition: C2_b2, order: 0}
+  - {condition: C2_b2, order: 1}
+  - {condition: C2_b2, order: 2}
+  - {condition: C2_b2, order: 3}
+  - {condition: C2_b2, order: 4}
+  - {condition: C2_b3, order: 0}
+  - {condition: C2_b3, order: 1}
+  - {condition: C2_b3, order: 2}
+  - {condition: C2_b3, order: 3}
+  - {condition: C2_b3, order: 4}
+  - {condition: C3, order: 0}
+  - {condition: C3, order: 1}
+  - {condition: C3, order: 2}
+  - {condition: C3, order: 3}
+  - {condition: C3, order: 4}

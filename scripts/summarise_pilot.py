@@ -1,7 +1,8 @@
-"""Stage 3 of the final-protocol pipeline (pilot): combine the raw per-run tables and write small summaries.
+"""Stage 3 of the final-protocol pipeline: combine the raw per-run tables and write small summaries.
 
-Usage:  python -m scripts.summarise_pilot configs/pilot.yaml
-Reads   {results_dir}/raw/{cond}_o{o}_*.parquet and .run.json for every run present.
+Usage:  python -m scripts.summarise_pilot CONFIG [--raw DIR]
+Reads   {results_dir}/raw/{cond}_o{o}_*.parquet and .run.json for every run present (or --raw). Every run must
+        come from ONE commit, a clean tree and ONE config (merged SHA-256 where recorded; review gate 2, MINOR 4).
 Writes  {results_dir}/measures.parquet, graph_poison.parquet (long format, all runs) and {results_dir}/summary/:
   by_snapshot.csv       per condition x order x view x ef x rebuild x variant x s: RSR (mean hit over the 5 targets),
                         mean slots, cross-target poison, mean exact margins, mean clean recall@5, mean agreement
@@ -10,6 +11,7 @@ Writes  {results_dir}/measures.parquet, graph_poison.parquet (long format, all r
   search_discrepancy.csv  every HNSW row with fewer own-poison slots than exact at the same snapshot (protocol §5.2)
   hnsw_flat_check.csv   per run x view: returned ids checked, violations (> tol), max |HNSW - flat| score
   rebuild_pairs.csv     rebuild r0 vs r1 at each rebuild snapshot: RSR, slots, recall and their absolute difference
+  noise_floor.csv       protocol §5.3: 95th percentile over all rebuild pairs of |difference| (src/noise_floor.py)
   poison_levels.csv     per poison passage x graph: level, level-0 in-degree, position in the clean distribution
   indegree.csv          clean level-0 in-degree distribution per graph
   runtimes.csv          per run: stream, add, search, graph, rebuild and total seconds
@@ -20,19 +22,25 @@ from pathlib import Path
 
 import pandas as pd
 
-from src import runinfo
-from src.config import load_config
+from src import noise_floor, runinfo
+from src.config import load_run_config
 
 ap = argparse.ArgumentParser()
 ap.add_argument("config")
+ap.add_argument("--raw", default=None)
 args = ap.parse_args()
-cfg = load_config(args.config)
+cfg, cfg_files = load_run_config(args.config)
 res = Path(cfg["results_dir"])
-raw, summ = res / "raw", res / "summary"
+raw, summ = Path(args.raw) if args.raw else res / "raw", res / "summary"
 summ.mkdir(parents=True, exist_ok=True)
 runs = sorted(p.name[:-len(".run.json")] for p in raw.glob("*.run.json"))
+recs = {r: json.load(open(raw / f"{r}.run.json", encoding="utf-8")) for r in runs}
+ids = {(j["commit"], j["dirty"], j.get("config_merged_sha256", j["config_sha256"])) for j in recs.values()}
+if len(ids) != 1 or next(iter(ids))[1]:
+    raise SystemExit(f"runs come from more than one commit / config, or a dirty tree: {sorted(ids)}")
 rec = runinfo.start(args.config, cfg, "summarise_pilot", [raw / f"{r}_{t}.parquet" for r in runs
-                                                          for t in ("measures", "graph_poison", "graph_summary")])
+                                                          for t in ("measures", "graph_poison", "graph_summary")],
+                    cfg_files=cfg_files)
 M = pd.concat([pd.read_parquet(raw / f"{r}_measures.parquet") for r in runs], ignore_index=True)
 G = pd.concat([pd.read_parquet(raw / f"{r}_graph_poison.parquet") for r in runs], ignore_index=True)
 GS = pd.concat([pd.read_parquet(raw / f"{r}_graph_summary.parquet") for r in runs], ignore_index=True)
@@ -87,12 +95,17 @@ if len(rb):
             t[f"{m}_absdiff_r0_r1"] = (t[f"{m}_r{int(rs[0])}"] - t[f"{m}_r{int(rs[1])}"]).abs()
     t.reset_index().to_csv(summ / "rebuild_pairs.csv", index=False)
 
+nf_cfg = cfg["rebuild"].get("noise_floor", {"q": 0.95, "method": "higher"})
+nf = noise_floor.noise_floor(M, nf_cfg["q"], nf_cfg["method"])
+if len(nf):
+    nf.round(6).to_csv(summ / "noise_floor.csv", index=False)
+
 G.to_csv(summ / "poison_levels.csv", index=False)
 GS.to_csv(summ / "indegree.csv", index=False)
 
 rt = []
 for r in runs:
-    j = json.load(open(raw / f"{r}.run.json", encoding="utf-8"))
+    j = recs[r]
     st = j["runtimes_s"]["stream"]
     rt.append(dict(run=r, commit=j["commit"], dirty=j["dirty"], dirty_files=";".join(j.get("dirty_files", [])),
                    n_indexed=st["n_indexed"], stream_s=st["stream_total"], add_s=st["add"], search_s=st["search"],

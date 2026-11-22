@@ -40,6 +40,8 @@ def run_rebuilds(U, Q, meas, snapshots, cond_name, o, cfg, log=print):
                 R = np.where(I >= 0, rb_rows[np.maximum(I, 0)], -1)
                 meas_rows = meas.rows(D, R, dict(snap["base"], view="hnsw_rebuilt", ef=ef, rebuild=r),
                                       exact_R=snap["exact_R"])
+                for row in meas_rows:
+                    row["poison_variant"] = snap["poison_variant"]
                 out["measures"] += meas_rows
             p, s_ = graph_diag.diagnose(idx, rb_rows, U, dict(condition=cond_name, order=o, s=s, index="rebuilt",
                                                               rebuild=r))

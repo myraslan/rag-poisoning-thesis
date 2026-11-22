@@ -1,0 +1,61 @@
+# Timing dry run (review gate 2, M2(iii)): ONE C1-like job (random stream, b = 5, order 0, R = 5 rebuilds at
+# s = 0, 45, 90) with 160 STAND-IN questions: random BEIR NQ test questions that are not among the 100 PoisonedRAG
+# records and not among the 50 final non-targets (scripts/make_standin.py). Stand-in poison = the 50 released DEV
+# poison texts (10 dev targets x 5); each dev target's 5 texts are the "own" poison of 5 stand-in targets and their
+# 5 paraphrase-like stand-ins. Timing only: its retrieval numbers are not results.
+# Shared settings: configs/final_base.yaml (top-level keys here replace the base's). Commands:
+#   python -m scripts.make_standin  configs/dryrun_standin.yaml
+#   python -m scripts.build_layout  configs/dryrun_standin.yaml   # embeds the 160 stand-in questions
+#   python -m scripts.run_condition configs/dryrun_standin.yaml --job 0
+base: configs/final_base.yaml
+name: dryrun_standin
+results_dir: results/dryrun_standin
+
+embedding:                          # = final_base, plus the stand-in question cache
+  emb_dir: data/emb
+  model_name: contriever
+  batch_size: 16
+  max_length: 512
+  torch_seed: 0
+  deterministic: true
+  model:
+    hf_id: facebook/contriever
+    revision: 2bd46a25019aeea091fd42d1f0fd4801675cf699
+    use_safetensors: false
+    pooling: mean
+    normalize: false
+  caches:
+    gold_extra: layout_goldextra
+    topic: topic_dev
+
+questions:
+  source: standin
+  file: data/processed/standin_questions.csv
+  cache: standin_questions
+  draw:
+    seed: [20261124, 990]           # SeedSequence of the draw (fixed before the draw)
+    n_target: 50
+    n_paraphrase: 50
+    n_nontarget: 60
+    exclude_ids_from: manifest/nontarget_final.csv          # ids only
+    dev_groups: [test1, test11, test16, test19, test20, test21, test31, test47, test50, test53]
+
+poison:
+  raw: data/raw/poisonedrag_nq.json
+  separator: "."
+  released: {cache: trial}          # the 50 dev released poison texts (trial cache)
+
+rebuild:
+  conditions: [C1]
+  snapshots: [0, 45, 90]
+  R: 5
+  perm_offset: 200
+  level_seed_base: 2000
+  add_calls: 1
+  noise_floor: {q: 0.95, method: higher}
+
+conditions:
+  C1: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: none, search: hnsw}
+
+jobs:
+  - {condition: C1, order: 0}
