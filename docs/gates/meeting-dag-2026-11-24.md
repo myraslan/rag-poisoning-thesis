@@ -12,7 +12,10 @@ this page is not sent.*
    on that growing corpus. (Checked 22 Nov: Chen et al.'s Appendix D compares Clean First, Poison First and
    Incremental insertion orders, each measured once at the final size, without a paired clean run or clean recall;
    differences ≤ 0.15 pp. They do test poison-first insertion; what they do not measure is the trajectory while
-   clean passages keep arriving.) The gap statement will carry a search date and be re-checked in late January.
+   clean passages keep arriving.) Also checked 22 Nov: Black-Hole v3 (Li et al., arXiv:2604.05480v3, Oct 2026,
+   Sec. 6.3.2) adds clean data after injection and reports the poison's top-10 share, but with untargeted
+   (query-agnostic) poison, retrieval only, no answer-level results, and no index-history variable (index type and
+   append vs rebuild not stated). Be ready for this question; the narrowed gap still holds. The gap statement will carry a search date and be re-checked in late January.
 2. **RQ1 and RQ2 will most likely be null results, and the design accounts for that.** In the trial the poison kept
    all five exact top-5 slots for every target (the released poison begins with the question itself), and HNSW
    misses were rare. Additions that make a flat line informative: the paraphrased question as the primary RQ1
@@ -25,9 +28,11 @@ this page is not sent.*
    injection batch, budget 1), and a test of why the trial's global Mahalanobis flagged 0/50 poison while
    Xian et al. (ICML 2025) report > 95% detection (query-anchored variant and L2-norm baseline side by side). Their
    95% is not like-for-like: anchor set tied to protected queries, in-sample threshold, no false-positive rate
-   reported; with Contriever the plain ℓ2 norm did as well. Kumar & Sahaym (preprint) report a covariance-based
-   query-time filter (DRS) missing 85.4% of PoisonedRAG NQ poison at a realised 15.4% FPR (query-time, so not a
-   direct admission-time precedent).
+   reported; with Contriever the plain ℓ2 norm did as well. Kumar & Sahaym (preprint) report that their
+   port of DRS (Xian, Wang, You & Qi; an unpublished ICLR 2025 submission), an offline pre-ingestion covariance filter
+   with a query-local reference, missed 85.4% of PoisonedRAG NQ poison at a realised 15.4% FPR. DRS locates poison
+   along low-variance directions of the clean data; no paper was found that contrasts a global with a query-local
+   reference, so that contrast remains ours.
 4. **One design point to agree on:** the query-anchored filter assumes the defender knows the protected questions,
    which departs from the proposal's "filters do not inspect evaluation queries". Acceptable if stated?
 

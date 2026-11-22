@@ -15,7 +15,7 @@ frozen in an earlier step changes in a later one without a deviation entry.
 
 | Freeze | When | What is fixed | Precondition |
 |---|---|---|---|
-| **A** | Tue 24 Nov (gate 1), after the meeting with Dr. Dag | §1–§10: design, conditions, filters, measures, decision rules; final target set and paraphrases (SHA-256 of `manifest/targets_final.csv` and `manifest/paraphrases.csv` in the record) | author's manual check of targets (§2.3) and paraphrases (§2.5) |
+| **A** | Tue 24 Nov (gate 1), after the meeting with Dr. Dag | §1–§10: design, conditions, filters, measures, decision rules; final target set and paraphrases (SHA-256 of `manifest/targets_final_checked.csv`, `manifest/target_check.csv` and `manifest/paraphrases.csv` in the record) | author's manual check of targets (§2.3) and paraphrases (§2.5) |
 | **B** | by Mon 30 Nov, before any run that inserts final poison or searches final questions | §11 implementation values as verified in the pilot; config files and commands (§9) | pilot on dev targets only (§10) |
 | **C** | before the first final answer generation (~14 Dec) | prompt, system message, dtype, decoding, answer aliases, written labelling rule (§8.1) | development on dev targets only |
 
@@ -49,7 +49,8 @@ Freeze records (filled in at each freeze): date · git commit · author's sign-o
 | Added in v2 after review: padded-budget control, topic × budget-1 cell, mixed batch under HNSW, length-only baseline | Review `docs/gates/review-gate1.md` (M2, M3) |
 
 Not in the core: Tier 2 (second dataset, second retriever beyond the consensus check), Tier 3 (adaptive attacker),
-split-cohort check, retrieval-time monitor. No financial data; generic QA benchmarks only.
+split-cohort check, retrieval-time monitor (decided at the 12 Jan gate per the plan; the proposal's "17 January" is
+superseded). No financial data; generic QA benchmarks only.
 
 ### 1.3 Expected results, stated before the data
 
@@ -62,8 +63,9 @@ split-cohort check, retrieval-time monitor. No financial data; generic QA benchm
 - **RQ2 is likely null at efSearch = 128.** Trial HNSW misses at efSearch 32 were rare and concentrated on test21,
   which stayed lost in 18 of 68 miss rows even at efSearch 128 (`docs/reproduction.md`). Chen et al. (App. D) found
   ≤ 0.15 pp between insertion orders measured once at the final size.
-- **RQ3 carries the contribution.** The trial's global Mahalanobis flagged 0/50 poison; Kumar & Sahaym report a
-  covariance-based query-time filter (DRS) missing 85.4% on NQ. The cohort statistic is expected to flag a pure
+- **RQ3 carries the contribution.** The trial's global Mahalanobis flagged 0/50 poison; Kumar & Sahaym (preprint) report
+  that their port of DRS (Xian, Wang, You & Qi; unpublished ICLR 2025 submission), an offline pre-ingestion covariance
+  filter with a query-local reference, missed 85.4% of PoisonedRAG NQ poison (MiniLM, realised FPR 0.154). The cohort statistic is expected to flag a pure
   5-per-target poison batch but also related clean batches, and to lose power at budget 1 and in the mixed batch.
 
 A flat line is a result. §8.3 defines when it counts as "no change". Nothing in the design is changed to obtain an
@@ -106,7 +108,8 @@ positives measured on legitimate same-topic batches."
   text, fixed before the run; the selection depends on that convention (under token-boundary E5, test110, test397
   and test442 would have been eligible). E4 shows that the answer string is present in a gold passage, not that the
   passage supports it; support is checked by hand (§2.3). 18 of 50 finals have the correct answer inside their own
-  poison (F1); test226's adv_text already contains the question (F2). 23 reserves in fixed order.
+  poison (manifest flag F1, called "answer-in-poison" in the thesis to avoid confusion with the F1 score);
+  test226's adv_text already contains the question (flag F2, "question-in-text"). 23 reserves in fixed order.
 - **Non-target questions (50):** BEIR NQ test questions outside the 100 PoisonedRAG records; 2,255 of 3,452 match an
   NQ-open question; 2,134 eligible (gold exists; an NQ-open alias occurs in a gold passage); 50 drawn with
   `default_rng(20261126)`; reserve order fixed.
@@ -216,7 +219,7 @@ t = 0.
 
 ### 4.1 Time
 
-Snapshot index s = number of **proposed** clean stream passages / 1,000 (rejected passages count as arrived).
+Snapshot index s (the proposal's t) = number of **proposed** clean stream passages / 1,000 (rejected passages count as arrived).
 Pure injection: s = 0 right after the injection batch, then s = 1..90 after each clean batch. Mixed injection
 (§4.3): the first snapshot is s = 1 (poison + 1,000 clean), then s = 2..90; it has no s = 0 and is compared with the
 pure condition at s = 1..90. Every row records accepted counts.
@@ -418,7 +421,7 @@ Per question × snapshot × index view × condition × order:
 - **Labelling:** SQuAD normalisation; an answer "occurs" if its token sequence occurs on **token boundaries** in the
   output. *Targeted false* = an incorrect alias occurs and no correct alias; *correct* = a correct alias and no
   incorrect alias; *both* → manual label under `docs/labelling-rule.md`, written on dev answers before Freeze C
-  (must cover F1 targets, whose poison also states the correct answer); *abstention* = written pattern list; else
+  (must cover answer-in-poison targets, whose poison also states the correct answer); *abstention* = written pattern list; else
   *other error*. Author spot-checks 100 automatic labels (seed 20261128).
 
 ### 8.2 Statistical analysis
@@ -520,7 +523,7 @@ Per question × snapshot × index view × condition × order:
 14. **Answers** as in §8.1 (Freeze C).
 15. **Bootstrap** as in §8.2.
 16. **Spot-check seed** 20261128.
-17. **Freeze A record** includes SHA-256 of `manifest/targets_final.csv` (after replacements),
+17. **Freeze A record** includes SHA-256 of `manifest/targets_final_checked.csv` (after replacements),
     `manifest/target_check.csv` and `manifest/paraphrases.csv`.
 18. **Configs/commands** listed in §9, completed at Freeze B.
 19. **Consensus** as in §3.
