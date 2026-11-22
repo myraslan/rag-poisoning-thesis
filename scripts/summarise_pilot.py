@@ -50,7 +50,7 @@ by = (Mk.groupby(KEY, dropna=False)
            agreement_mean=("agreement", "mean"), n_indexed=("n_indexed", "first"),
            score_violations=("n_score_violations", "sum"))
       .reset_index())
-by.to_csv(summ / "by_snapshot.csv", index=False)
+by.round(6).to_csv(summ / "by_snapshot.csv", index=False)   # summaries rounded; raw parquet keeps full precision
 
 key_s = cfg["rebuild"]["snapshots"]
 pq_ = Mk[Mk.s.isin(key_s)].copy()
