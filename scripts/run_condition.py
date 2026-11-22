@@ -119,7 +119,7 @@ print(f"universe { {k: v for k, v in U.info.items() if k != 'caches'} } loaded i
 GRAPH_POISON_COLS = ["condition", "order", "s", "index", "rebuild", "faiss_id", "passage_id", "target_id", "level",
                      "indeg0", "clean_frac_below", "clean_frac_le"]
 INT_COLS = ["ef", "rebuild", "best_rank", "exact_rank_best_poison", "n_own_inserted", "wide_tie_reorder",
-            "n_own_admitted"]
+            "n_own_admitted", "gold_rank"]
 NA_IF_NONTARGET = ["hit", "slots"]                    # int64 unless a non-target row holds NA, then Int64
 POISON_SCORE_COLS = ["s", "question_id", "poison_id", "j", "poison_variant", "admitted", "score", "n_above",
                      "n_clean_above", "exact_rank"]

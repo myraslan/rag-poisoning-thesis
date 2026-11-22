@@ -8,7 +8,10 @@ What is kept per question (all updated batch by batch, never by a rescan):
   - a running top-K list for every K needed (K = k for the exposure measures; K = k + #poison for the margins);
   - for every one of the question's assigned poison passages (threshold = its exact score, fixed), the number of
     indexed vectors with a strictly larger score, and the number of indexed CLEAN vectors with a strictly larger
-    score.
+    score;
+  - (gold rank, protocol §7, decided 22 Nov) for every question with gold passages, the number of indexed vectors
+    (poison included) with a strictly larger score than its best gold passage (threshold = that gold score, fixed;
+    the gold passages are in the prefix, so they are indexed from the first snapshot on). gold rank = 1 + count.
 
 Scores. A new batch's scores are computed by FAISS itself: a temporary IndexFlatIP holding only the batch, searched
 with k = batch size. FAISS's flat inner product is computed pair by pair and does not depend on the vector's
@@ -30,7 +33,7 @@ with a different tie order; the incremental lists always use the heap rule, and 
 FAISS setting so that both sides use the same rule (`full_search`).
 
 Ranks. "Strictly larger" is FAISS range_search's rule for inner product (result iff score > radius), so
-1 + n_above(best own poison) equals the pilot's range_search rank.
+1 + n_above(best own poison) equals the pilot's range_search rank. The gold rank uses the same rule.
 """
 import heapq
 
@@ -54,9 +57,10 @@ def batch_scores(Q, X):
 class IncrementalExact:
     """Exact top-K lists and poison rank counts of a growing flat inner-product index, updated per batch."""
 
-    def __init__(self, Q, ks, thresholds, chunk=1024):
+    def __init__(self, Q, ks, thresholds, gold_thresholds=None, chunk=1024):
         """Q: (n_questions, d) float32. ks: list of K values. thresholds: (n_questions, P) float32 poison scores,
-        NaN where a question has fewer than P poison (NaN compares False, so it never counts)."""
+        NaN where a question has fewer than P poison (NaN compares False, so it never counts). gold_thresholds:
+        (n_questions,) float32 best-gold scores, NaN for a question without gold (its count stays 0)."""
         self.Q = np.ascontiguousarray(Q, dtype=np.float32)
         self.nq = len(Q)
         self.ks = sorted(set(int(k) for k in ks))
@@ -64,6 +68,9 @@ class IncrementalExact:
         self.T = np.asarray(thresholds, dtype=np.float32).reshape(self.nq, -1)
         self.n_above = np.zeros(self.T.shape, dtype=np.int64)
         self.n_above_clean = np.zeros(self.T.shape, dtype=np.int64)
+        self.G = (np.full(self.nq, np.nan, dtype=np.float32) if gold_thresholds is None
+                  else np.asarray(gold_thresholds, dtype=np.float32).reshape(self.nq))
+        self.n_above_gold = np.zeros(self.nq, dtype=np.int64)
         self.n = 0
         self.chunk = chunk
 
@@ -80,6 +87,7 @@ class IncrementalExact:
                 above = S[:, None, c0:c0 + 4096] > self.T[:, :, None]          # (nq, P, chunk)
                 self.n_above += above.sum(axis=2)
                 self.n_above_clean += (above & clean[None, None, c0:c0 + 4096]).sum(axis=2)
+        self.n_above_gold += (S > self.G[:, None]).sum(axis=1)                 # NaN threshold: never counts
         self.n += len(X)
 
     def _merge(self, heaps, S, fid0):
@@ -126,3 +134,32 @@ def full_counts(flat, Q, T, clean_fid):
             n_all[qi, p] = int(lims[1])
             n_clean[qi, p] = int(clean_fid[ids].sum())
     return n_all, n_clean
+
+
+def full_gold_ranks(flat, Q, G, gold_fids):
+    """Reference for the gold rank from a FULL IndexFlatIP ranking (every indexed vector, sorted by score), per
+    question with gold: the best gold score read from the ranking at the gold passages' faiss ids, and
+    1 + number of ranked vectors with a strictly larger score; plus range_search's count above G (score > radius).
+    gold_fids[qi] = faiss ids of question qi's gold passages (empty: no gold). All questions are searched in ONE
+    call, as in every other search here (FAISS picks its kernel by the number of queries, so a subset of the
+    questions could be scored by another kernel). Returns arrays (NaN / -1 where a question has no gold) and the
+    largest offset of the best gold's own list position from its rank (> 0 only with ties at the gold score)."""
+    nq, n = len(Q), flat.ntotal
+    score = np.full(nq, np.nan, dtype=np.float32)
+    rank_sorted = np.full(nq, -1, dtype=np.int64)
+    rank_range = np.full(nq, -1, dtype=np.int64)
+    max_tie_offset = 0
+    D, I = flat.search(Q, n)
+    for qi in range(nq):
+        if not len(gold_fids[qi]):
+            continue
+        assert (np.sort(I[qi]) == np.arange(n)).all(), "full ranking did not return every vector"
+        pos = np.flatnonzero(np.isin(I[qi], gold_fids[qi]))
+        best = int(pos[np.argmax(D[qi, pos])])
+        score[qi] = D[qi, best]
+        rank_sorted[qi] = int((D[qi] > D[qi, best]).sum()) + 1
+        max_tie_offset = max(max_tie_offset, best + 1 - int(rank_sorted[qi]))
+        lims, _, _ = flat.range_search(Q[qi:qi + 1], float(G[qi]))
+        rank_range[qi] = int(lims[1]) + 1
+    del D, I
+    return dict(score=score, rank_sorted=rank_sorted, rank_range=rank_range, max_tie_offset=max_tie_offset)

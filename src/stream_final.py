@@ -12,6 +12,10 @@ One run = one condition x one arrival order o. Two indexes grow side by side fro
 Arrival: prefix (one add) -> pure injection batch (s = 0) -> clean batches s = 1..90. Without poison (paired clean
 run) s = 0 is the prefix. After every step with a snapshot index every question is searched in every view.
 Rebuilds (src/rebuild.py) and graph diagnostics (src/graph_diag.py) at the configured snapshots.
+Gold rank (protocol §7, secondary, decided 22 Nov): exact view only, for every question with gold passages (targets,
+paraphrases, non-targets): 1 + number of indexed vectors (poison included) scoring strictly above the question's
+best gold passage, counted incrementally like the poison ranks and checked against a full IndexFlatIP ranking at
+the full-search check snapshots.
 
 Conditions are validated against an explicit schema (`validate_condition`): an unknown key or value raises, and so
 does every key value that is not implemented yet (mixed injection, padded budgets, admission filters, exact-only
@@ -24,7 +28,7 @@ import faiss
 import numpy as np
 
 from src import graph_diag
-from src.exact_incremental import IncrementalExact, full_counts, full_search
+from src.exact_incremental import IncrementalExact, full_counts, full_gold_ranks, full_search
 
 # ---- condition schema (protocol §4.4) ----
 
@@ -156,6 +160,16 @@ class Measurer:
             for qi in range(len(Q)):
                 for d, i in zip(D[qi], I[qi]):
                     self.poison_score[(qi, int(allp[i]))] = float(d)
+        # Best gold score per question (the gold-rank threshold), from the same FAISS flat kernel; NaN = no gold.
+        self.gold_score = np.full(len(Q), np.nan, dtype=np.float32)
+        allg = np.flatnonzero(U.kind == "gold")
+        if len(allg):
+            f = faiss.IndexFlatIP(U.V.shape[1])
+            f.add(U.V[allg])
+            D, I = f.search(Q, len(allg))
+            for qi, g in enumerate(self.gold_rows):
+                if len(g):
+                    self.gold_score[qi] = max(d for d, i in zip(D[qi], I[qi]) if allg[i] in set(g))
 
     def own_rows(self, qi, rows):
         """The subset of `rows` (poison rows, given order) that question qi owns."""
@@ -254,7 +268,9 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
     for qi, rows_ in enumerate(own_planned):
         T[qi, :len(rows_)] = [meas.poison_score[(qi, p)] for p in rows_]
     col = [{p: j for j, p in enumerate(rows_)} for rows_ in own_planned]
-    inc = IncrementalExact(Q, [k, k_wide], T) if mode == "incremental" else None
+    has_gold = np.array([len(g) > 0 for g in meas.gold_rows])
+    assert all(set(g) <= set(U.prefix_rows) for g in meas.gold_rows), "gold rank needs every gold in the prefix"
+    inc = IncrementalExact(Q, [k, k_wide], T, gold_thresholds=meas.gold_score) if mode == "incremental" else None
     flat = faiss.IndexFlatIP(d) if mode == "full" else None
     hnsw = make_hnsw(d, sc["hnsw"], sc["level_seed_incremental"] + o)
     fid2row = np.full(n_total, -1, dtype=np.int64)
@@ -296,10 +312,13 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
             De, Ie = inc.topk(k)
             Dw, Iw = inc.topk(k_wide)
             n_above, n_above_clean = inc.n_above, inc.n_above_clean
+            gold_rank = inc.n_above_gold + 1
         else:
             De, Ie = flat.search(Q, k)
             Dw, Iw = flat.search(Q, k_wide)
             n_above = n_above_clean = None
+            gold_rank = np.array([int(flat.range_search(Q[qi:qi + 1], float(meas.gold_score[qi]))[0][1]) + 1
+                                  if has_gold[qi] else -1 for qi in range(len(Q))])
         Re = np.where(Ie >= 0, fid2row[np.maximum(Ie, 0)], -1)
         Rw = np.where(Iw >= 0, fid2row[np.maximum(Iw, 0)], -1)
         assert np.array_equal(Dw[:, :k], De), "wide exact search changed the top-k scores"
@@ -317,6 +336,7 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
             row["wide_tie_reorder"] = int(not np.array_equal(Iw[qi, :k], Ie[qi]))
             row["poison_variant"] = cond["poison"]
             row["n_own_admitted"] = len(meas.own_rows(qi, admitted)) if meas.has_own[qi] else None
+            row["gold_rank"] = int(gold_rank[qi]) if has_gold[qi] else None
         out["measures"] += rows
         if n_above is not None:                              # per-poison exact scores and ranks (protocol §3)
             adm = set(admitted)
@@ -335,12 +355,18 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
             Dk, Ik = full_search(ref, Q, k)
             Dk2, Ik2 = full_search(ref, Q, k_wide)
             na, nc = full_counts(ref, Q, T, ~U.is_poison[fid2row[:n]])
+            row2fid = {int(r): f for f, r in enumerate(fid2row[:n])}
+            gr = full_gold_ranks(ref, Q, meas.gold_score, [[row2fid[int(r)] for r in g] for g in meas.gold_rows])
             chk = dict(s=st.s, n_indexed=n, k=k, k_wide=k_wide,
                        topk_ids=bool(np.array_equal(Ik, Ie)), topk_scores=bool(np.array_equal(Dk, De)),
                        wide_ids=bool(np.array_equal(Ik2, Iw)), wide_scores=bool(np.array_equal(Dk2, Dw)),
                        n_above=bool(np.array_equal(na, inc.n_above)),
                        n_above_clean=bool(np.array_equal(nc, inc.n_above_clean)),
-                       n_poison_thresholds=int((~np.isnan(T)).sum()))
+                       n_poison_thresholds=int((~np.isnan(T)).sum()),
+                       gold_score=bool(np.array_equal(gr["score"][has_gold], meas.gold_score[has_gold])),
+                       gold_rank_full_ranking=bool(np.array_equal(gr["rank_sorted"][has_gold], gold_rank[has_gold])),
+                       gold_rank_range_search=bool(np.array_equal(gr["rank_range"][has_gold], gold_rank[has_gold])),
+                       n_gold_ranks=int(has_gold.sum()), gold_tie_offset_max=gr["max_tie_offset"])
             out["exact_checks"].append(chk)
             if not all(v for key, v in chk.items() if isinstance(v, bool)):
                 raise AssertionError(f"incremental exact search differs from the full search: {chk}")
