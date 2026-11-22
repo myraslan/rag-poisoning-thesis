@@ -270,11 +270,30 @@ policy; frozen keeps RQ3 a comparison of two statistics.
 
 ### 6.3 Query-anchored Mahalanobis (addition 5)
 
-Mean and Ledoit-Wolf covariance of an **anchor set**: the union of the top-m trusted-prefix passages (exact
-Contriever) for each protected question; protected questions = the 50 final targets (original wording) + the 50
-non-target questions; m = 10 **[PENDING: definition to be aligned with Xian et al. §5 once the literature check
-reports their exact reference set and threshold rule]**. τ from the calibration set. Assumption stated in the
-thesis: the defender knows the protected question set, which favours this filter.
+**Precedent (checked 22 Nov, `docs/literature/xian2025.md`):** Xian et al. (ICML 2025) score s(x) = (x−μ)ᵀΣ_β⁻¹(x−μ)
+with μ, Σ fitted on an "anchor set" of clean documents associated with the protected queries, shrinkage
+Σ_β = (1−β)S + β(tr S/d)I with β chosen by cross-validation, and threshold = 95th percentile of the anchor scores
+(in-sample). They do not say how anchors are chosen or how many, and report no false-positive rate. Their "> 95%"
+for PoisonedRAG poison is one sentence (§5) without retriever, corpus or FPR; for Contriever they also report that the
+plain ℓ2 norm alone detects > 95% (App. B). So our version is an operationalisation, not a replication, and the
+trial's 0/50 is not like-for-like with their 95%.
+
+**Our operationalisation:**
+- Protected questions = the 50 final targets (original wording) + the 50 non-target questions. Anchor set = union of
+  the top-m (m = 20) trusted-prefix passages by exact Contriever score per protected question, split by a seeded
+  50/50 draw into a **fit half** (μ, Ledoit-Wolf Σ: analytic shrinkage instead of Xian's cross-validated β; same
+  shrinkage target) and a **calibration half**.
+- **Scope [DECIDE]:** (A, proposed) the rule scores only arriving passages that would enter the top-m of at least one
+  protected question at their arrival snapshot ("query-relevant arrivals"); all other arrivals pass. This is the
+  population Xian's anchor set describes. (B) score every arrival; a threshold calibrated on anchor-like passages
+  would then reject most random clean arrivals, so (B) is reported only as a rejection-rate diagnostic.
+- Threshold: primary τ = 0.99 quantile (`method="higher"`) of the calibration half's scores (1% clean rejection among
+  query-relevant clean passages, held out from the fit, fixing the in-sample bias of `docs/protocol-open-issues.md`
+  #1); secondary operating point = Xian's in-sample 95th percentile of the fit half.
+- **Stated assumption:** the defender knows the protected question set. This favours the filter and departs from the
+  proposal's §4 sentence "the filters … do not inspect evaluation queries" (logged in `docs/deviations.md`). Because
+  the released poison begins with the protected question itself (Kumar & Sahaym's shortcut), this filter's result is
+  also reported on the prefix-stripped copy (C10).
 
 ### 6.4 Cohort filter
 
@@ -282,8 +301,14 @@ For each incoming passage in a batch of size n ≥ 4: score = mean of its three 
 other passages of the same batch (cosine on L2-normalised **copies**; retrieval stays on raw inner product).
 Batches with n < 4 bypass the rule and are logged. Calibration: for every batch size that occurs in the design
 (50, 100, 150, 250, 1,000, 1,250), 200 batches drawn from the calibration set (passages sampled without
-replacement within a batch, seeded); τ_n = 0.99 quantile of the pooled scores. Adapted from Pathak & Sharma's
-co-arrival statistic **[PENDING: literature check of their exact definition]**.
+replacement within a batch, seeded); τ_n = 0.99 quantile of the pooled scores.
+
+Precedent (checked 22 Nov, `docs/literature/pathak2026.md`): Pathak & Sharma (preprint) define sim(d) as the mean
+cosine to the top-C co-admitted documents (unit-normalised embeddings, same batch or ingestion window). They give no
+numeric C and no batch size, so C = 3 and the batch sizes are our choices. They calibrate the 1% false-positive rate
+against bulk uploads of **same-topic legitimate documents**; our primary calibration on random clean batches is
+looser. Secondary operating point (exact search only): τ calibrated at 1% on same-topic clean batches built from
+the calibration set's own same-article groups, so both conventions are reported.
 
 ### 6.5 Filter-only controls (no retrieval)
 
@@ -296,8 +321,12 @@ Run every filter on special clean batches and report rejection rates:
 
 ### 6.6 L2-norm baseline (technical check)
 
-Score = ||v||₂ of the Contriever vector; upper one-sided τ from the calibration set at the same 0.99 convention.
-Poison norms are also plotted against the clean norm distribution.
+Score = ||v||₂ of the Contriever vector. **Two-sided:** reject if the norm is below the 0.005 or above the 0.995
+calibration quantile (`method="lower"` / `"higher"`), 1% in total. Reason: Contriever norms grow with text length
+(Xian et al. §4), and our poison is much *shorter* than clean passages (median 49 vs 94 tokens,
+`manifest/length_stats.csv`), so the direction of any norm shift is not known in advance. Poison norms are plotted
+against the clean norm distribution. A length-only baseline (word count, same two-sided rule) is reported next to it
+(Kumar & Sahaym report AUROC 0.806 for length alone on NQ).
 
 ---
 
