@@ -3,13 +3,48 @@
 Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepared 22 Nov 2026 · full protocol:
 `docs/protocol.md` (v3, to be frozen after this meeting)
 
-## Where the project stands
+## Progress since registration (4 Nov 2026)
 
-- The October trial is reproduced bit for bit in a clean, version-pinned repository.
-- The experimental protocol is written and passed an independent review; the 50 held-out targets and their
-  paraphrases are selected and checked.
-- A pilot on 5 development targets ran end to end (all correctness checks passed, independently reviewed). The code
-  for the main retrieval runs is ready; they take about 5.4 h on the laptop and start once the protocol is frozen.
+**1. Reproducible testbed (11–17 Nov)**
+- New Git repository; Python environment pinned to the trial's exact 55 packages; every dataset pinned to a fixed
+  revision with SHA-256 hashes (BEIR NQ, NQ qrels, PoisonedRAG release, NQ-open).
+- The October trial was ported module by module and re-run from scratch: embeddings bit-identical, all outputs
+  byte-identical at 20,000 and 100,000 passages. A written walkthrough exists for every code module.
+- Re-analysis corrected two trial claims: HNSW misses do *not* all disappear at higher efSearch (test21 is still lost
+  in 18 of 68 cases at efSearch 128), and the trial's three seeds never changed the poison's HNSW graph levels (FAISS
+  assigns levels by insertion position; now fixed by seeding the level generator per arrival order).
+
+**2. Literature and research gap (16–22 Nov)**
+- Gap re-check (16 Nov) and a second search (22 Nov, arXiv, Semantic Scholar "cited by", OpenReview): no work after
+  16 Nov overlaps the thesis; the gap is narrower than in the proposal (table below, row 1).
+- 35+ papers verified against arXiv / publisher pages, with notes and archived PDFs. Corrections to the proposal's
+  references found (e.g. PoisonedRAG reports 0.97, not "about 90%", on NQ; Faiss is now a journal paper; Xian et al.,
+  ICML 2025, was missing).
+
+**3. Experimental protocol (22 Nov)**
+- Full protocol written (data, streams, 14 conditions, filters and calibration, measures, statistics, decision rules
+  for "no change" and "useful protection"), including the two design fixes and five additions planned on 16 Nov.
+- Independent review before freezing: 3 critical and 9 major issues found and fixed.
+
+**4. Data selection (22 Nov)**
+- 50 held-out targets drawn by a fixed seed from the 73 eligible PoisonedRAG records (17 excluded by written checks);
+  6 replaced in fixed reserve order after a written quality check; one paraphrase per target; 50 non-target questions
+  with reference answers. All selections recorded in a manifest with hashes.
+
+**5. Pilot on 5 development targets (22 Nov)**
+- Full pipeline built and run (poisoned and paired clean streams, random and topic-focused, two arrival orders, exact,
+  incremental and rebuilt HNSW). All correctness checks passed; an independent review reproduced the numbers.
+- Results: on the random stream every target kept 5/5 poison in the top 5, even for paraphrased questions (score
+  margin shrank but stayed positive); on the topic stream one target was buried (3/5, negative margin); HNSW losses
+  concentrate on test21 again.
+
+**6. Main runs prepared (22 Nov)**
+- Code for the main retrieval runs (RQ1–RQ2) tested on every condition path; exact search made incremental and
+  verified bit-identical to a full search; 45 jobs, about 5.4 h on the laptop. Runs start after the protocol freeze.
+
+**7. Thesis writing prepared**
+- Chapter skeleton with word budgets (about 30,000 words), outlines for the literature review and methodology
+  chapters, glossary, APA style guide. Drafting of the literature review and methodology starts this week.
 
 ## Problems identified since the proposal, and how the design now handles them
 
