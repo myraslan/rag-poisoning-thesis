@@ -1,6 +1,7 @@
 # Literature notes — index
 
-Prepared 2026-11-22 by the literature agent (Claude Code, Opus 5.5) on branch `gate1-protocol`. Notes only, not thesis text.
+Prepared 2026-11-22 by the literature agent (Claude Code, Opus 5.5) on branch `gate1-protocol`; batch 2 (gap re-check
+reference list) added the same day on branch `lit`. Notes only, not thesis text.
 Every bibliographic field was read from the arXiv abs page, the publisher/proceedings page, or Crossref (DOI content
 negotiation); where that was not possible the note says [UNVERIFIED]. PDFs and hashes: `sources/README.md`.
 
@@ -26,6 +27,58 @@ negotiation); where that was not possible the note says [UNVERIFIED]. PDFs and h
 | thakur2021 | Thakur et al., BEIR | [15] | **Published** NeurIPS 2021 Datasets & Benchmarks, vol. 1; proceedings title spells "Heterogeneous" | y (arXiv v4) | [other-proposal-refs.md](other-proposal-refs.md) |
 
 All 14 arXiv identifiers checked exist (abs pages fetched 2026-11-22). None of the 2026 preprints is missing.
+
+### Batch 2 — gap re-check reference list (added 2026-11-22, branch `lit`)
+
+Status column: as verified against arXiv abs/API, the publisher or proceedings page, and Crossref (doi.org).
+
+| Key | Paper | Bears on | Verified status | File saved | Note |
+|---|---|---|---|---|---|
+| li2026 | Li et al., Black-Hole attack | RQ2, RQ1 | Preprint, arXiv:2604.05480 v3 (20 Oct 2026); "Accepted by VLDB2027" claimed, **no proceedings page** [UNVERIFIED]. **v3 adds a clean-growth-after-injection experiment** | y (v1 + v3) | [li2026.md](li2026.md) |
+| xian2024drs | Xian, Wang, You & Qi, Understanding Data Poisoning Attacks for RAG (DRS) | RQ3 | **Unpublished**, ICLR 2025 rejected submission (OpenReview 2aL6gcFX7q); PDF blocked, abstract + reviews only | JSON only | [xian2024drs.md](xian2024drs.md) |
+| qian2026 | Qian, SilentRetrieval | RQ1 | **Published** KDD '26 V.2, pp. 4012–4023, DOI 10.1145/3770855.3818186 | y | [qian2026.md](qian2026.md) |
+| lu2026 | Lu et al., ToxicRAG | RQ1 | Preprint, arXiv:2609.11082 v1 | y | [lu2026.md](lu2026.md) |
+| kafi2026 | Kafi & Khalil, RAG-NAROK | RQ1 | Preprint, arXiv:2609.25469 v1 | y | [kafi2026.md](kafi2026.md) |
+| zhang2025 | Zhang et al., Benchmarking Poisoning Attacks against RAG | RQ1 | Preprint, arXiv:2505.18543 v1 | y | [zhang2025.md](zhang2025.md) |
+| pathak2026gating | Pathak & Sharma, When Global Gating Is Enough | RQ1/RQ3 | Preprint, arXiv:2606.19692 v1 ("Computers & Security, under revision" per their later paper) | y | [pathak2026gating.md](pathak2026gating.md) |
+| sung2026 | Sung et al., Reliability Stress Testing of RAG Retrieval | gap check | Preprint, arXiv:2611.04264 v1 (full text read: no growth, no HNSW) | y | [sung2026.md](sung2026.md) |
+| tran2026 | Tran et al., Retrieved But Not Reliable (survey) | gap claim | **Published** Findings of EMNLP 2026, pp. 26832–26855 | y (arXiv v2) | [tran2026.md](tran2026.md) |
+| xu2026survey | Xu et al., A Survey of Secure RAG (SLOT taxonomy) | gap claim | **Published** Findings of EMNLP 2026, pp. 5072–5095 (title changed from v1) | y (v1 + v5) | [xu2026survey.md](xu2026survey.md) |
+| mu2026 | Mu et al., Towards Secure RAG (review) | gap claim | Preprint, arXiv:2603.21654 v1 | y | [mu2026.md](mu2026.md) |
+| elliott2024 | Elliott & Clark, HNSW recall vs ordering/LID | RQ2 | **Published** ICTIR '24, pp. 25–33, DOI 10.1145/3664190.3672512 | y (arXiv v1) | [elliott2024.md](elliott2024.md) |
+| xiao2024 | Xiao et al., HNSW real-time updates / unreachable points | RQ2 | Preprint, arXiv:2407.07871 v2; venue not found | y | [xiao2024.md](xiao2024.md) |
+| singh2021 | Singh et al., FreshDiskANN | RQ2 | Preprint, arXiv:2105.09613 v1; later venue not checked | y | [singh2021.md](singh2021.md) |
+| morozov2018 | Morozov & Babenko, ip-NSW | RQ2 | **Published** NeurIPS 2018 (Adv. NeurIPS 31); no pages on the proceedings page | y (publisher PDF) | [morozov2018.md](morozov2018.md) |
+| jung2026 | Jung et al., CamoDocs | RQ3 | **Published** EMNLP 2026 main, pp. 10954–10979, DOI 10.18653/2026.emnlp-main.477 | y (ACL + arXiv) | [jung2026.md](jung2026.md) |
+| chen2026dnd | Chen et al. (Duke), Divide and Doubt | RQ3 | Preprint, arXiv:2609.27090 v1 | y | [chen2026dnd.md](chen2026dnd.md) |
+| zhou2025 | Zhou et al., TrustRAG | RQ3 | Preprint, arXiv:2501.00879 v3; workshop venue [UNVERIFIED] | y | [zhou2025.md](zhou2025.md) |
+| lee2026 | Lee & Kim, polymorphic sybil benchmark | RQ3 | Preprint, arXiv:2607.03739 v1 (ID confirmed) | y | [lee2026.md](lee2026.md) |
+
+All 17 batch-2 arXiv identifiers exist (arXiv API, 2026-11-22; ip-NSW has none). Also in this folder: [corrections.md](corrections.md)
+(the 13 gap re-check corrections plus 14 found in batch 2) and [gap-search-log.md](gap-search-log.md) (run 1, 22 Nov).
+
+## Reading priority (before writing the literature review)
+
+Read in full (text, figures, appendices), in this order:
+
+1. **Chen, Wang & Zhang 2026** (2610.21464) — closest work: size snapshots, exact vs HNSW, App. D insertion orders.
+2. **Li et al. 2026, Black-Hole v3** (2604.05480) — Flat vs HNSW and the only clean-growth-after-injection experiment
+   (Sec. 6.3.2, Fig. 8b); check index type and rebuild vs append in Fig. 8b.
+3. **Xian et al. 2025** (ICML) — Mahalanobis precedent; anchor set, threshold, ℓ2 baseline (Sec. 5, App. B).
+4. **Xian, Wang, You & Qi 2024 (DRS)** — after a manual PDF download: the low-variance-direction claim and its
+   reference set are the closest published material to the thesis's Mahalanobis explanation.
+5. **Pathak & Sharma 2026** (2608.16044) — the cohort/burst statistic and its limit (Sec. V–IX).
+6. **Kumar & Sahaym 2026** (2610.33849) — prefix shortcut, realised vs nominal FPR, DRS on NQ (incl. appendices).
+7. **Xu et al. 2026** (2610.05826) — the other "continuous ingestion" paper; Sec. VII–IX.
+8. **Zou et al. 2025, PoisonedRAG** (USENIX) — the attack and its released construction.
+
+Skim (cited sections only, as given in each note): Zhang et al. 2025 (Table 2, Table 39), Divide and Doubt
+(Table 7, Sec. 5.2), CamoDocs (Table 1, App. A.3), Pathak & Sharma 2606.19692 (Sec. 5, 9, 13), Elliott & Clark
+(Sec. 5.2.2, Table 5), SilentRetrieval (Sec. 6.6, Table 8), TrustRAG (Sec. 3, App. B.2, E), Tran et al. (Sec. 7,
+App. E), Xu et al. survey (Sec. 6–7), Morozov & Babenko (Sec. 3.3, Table 2), Xiao et al. (Sec. III), FreshDiskANN
+(Fig. 1, App. A), ToxicRAG (Sec. 5.3.1, Fig. 3), RAG-NAROK (Sec. VI-B.3, Fig. 4), polymorphic sybil (Sec. 3.3),
+Mu et al. (Sec. 4.1.3), Sung et al. (abstract, Sec. III, VII), Nie et al., RobustRAG, Lee et al. 2018, background
+papers (RAG, HNSW, Contriever, FAISS, NQ, BEIR).
 
 ## Facts the protocol depends on
 
@@ -110,3 +163,21 @@ All 14 arXiv identifiers checked exist (abs pages fetched 2026-11-22). None of t
 8. Accurate as written (checked): Chen [7] (incl. Table 1 row), Nie [8], RobustRAG [9] (DOI resolves; pages 392–410 can be
    added), Pathak & Sharma [10] (all four statements), Xu et al. [11] ("deadlines on provisional visibility" — accurate; keep as
    preprint), Lee [13], Lewis [1], Malkov [2] (vol/issue/pages correct), Contriever [17], Greshake [4].
+
+### (f) Batch 2 facts that touch the protocol or the gate-1 materials (22 Nov 2026)
+
+1. **DRS is not a query-time filter.** `docs/protocol.md` §1 and `docs/gates/meeting-dag-2026-11-24.md` (statement 3)
+   call it "a covariance-based query-time filter … (query-time, so not a direct admission-time precedent)". Its own
+   paper (as quoted by an ICLR reviewer) scores "a new test document … proposed for injection into the clean
+   corpus", and Kumar & Sahaym's Table I classes it as offline. Its clean reference is query-local (pre-selected
+   protected queries; Kumar's port: clean top-50 of 20 calibration queries). Unpublished (ICLR 2025 rejected).
+   (`xian2024drs.md`)
+2. **Black-Hole v3 (20 Oct 2026) has a growth-after-injection experiment** (Sec. 6.3.2: clean additions 0–50% of the
+   corpus after the attack, MO@10). The narrowed gap statement still holds (no answer level, no index-history
+   variable, query-agnostic poison), but the review must cite it and must not call Black-Hole a static snapshot.
+   (`li2026.md`)
+3. **Closest published configuration to the thesis:** Benchmarking paper Table 39 — black-box PoisonedRAG on NQ with
+   Contriever under dot product, ASR 0.63 → 0.18 → 0.01 as 5 or 30 query-prefixed correct-answer texts per target are
+   added. (`zhang2025.md`)
+4. **Published PoisonedRAG within-bundle Contriever cosine on NQ (black-box): S_mean 0.8457** (Divide and Doubt,
+   Table 7; mapping to check visually) — close to the trial's 0.840. (`chen2026dnd.md`)
