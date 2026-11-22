@@ -473,8 +473,9 @@ Per question × snapshot × index view × condition × order:
 - **Compute (GTX 1650; trial rate ~150 s per 100k incremental stream for 10 questions, budgeted ×1.5 for ~160
   questions, two efSearch values and wide searches):** ~18 HNSW streams per order × 5 orders ≈ 90 streams ≈ 5.5 h;
   rebuilds ≈ 3.3 h; exact-only conditions < 1 h; new embeddings ≈ 15 min. Every job < 3 h. Answers: GPU outside the
-  laptop **[OPEN: Colab / other; the manager gives a time and cost estimate before the run, and any paid GPU needs
-  the author's consent]**.
+  laptop: **[DECIDED 22 Nov] Google Colab** (free T4, 16 GB; Qwen2.5-7B at fp16). The laptop (GTX 1650 4 GB, 8 GB RAM)
+  cannot hold the 7B model. Answers are cached so interrupted sessions resume; any paid tier needs the author's
+  consent with a cost estimate first.
 
 - **Code start [DECIDED 22 Nov]:** pipeline code for the pilot may start on 23 Nov on a separate branch, using dev
   targets only (lifts the 11 Nov "no final-protocol code before 24 Nov" rule for this purpose; logged in

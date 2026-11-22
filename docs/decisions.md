@@ -61,3 +61,4 @@ One line per decision: date · decision — reason. Newest at the bottom.
 - 2026-11-22 · Target check applied by `scripts/apply_target_check.py` (new): writes `manifest/targets_final_checked.csv` and `manifest/gold_core_checked.csv` from `manifest/target_check.csv`, replacing rejected targets strictly in reserve order; the original draw files stay unchanged.
 - 2026-11-22 · Citation style: APA author–year (author's decision; Prof. Iliev's slides allow APA in Word). AI use and target venue are not raised with Dr. Dag (author: AI use already clear; venue not relevant yet).
 - 2026-11-22 · New `scripts/make_review_sheet.py` → `manifest/review_sheet.md`: question, answers, gold passage(s) and draft paraphrase per final target, for the author's manual check (no poison texts shown).
+- 2026-11-22 · Answer generation on Google Colab (free T4); laptop cannot hold Qwen2.5-7B (author's decision).
