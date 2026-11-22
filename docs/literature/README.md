@@ -66,8 +66,9 @@ All 14 arXiv identifiers checked exist (abs pages fetched 2026-11-22). None of t
 - Compared: Clean First rebuild, Poison First rebuild, and Incremental = **poison added to an existing benign index**. Own
   Hub–Satellite attack, m = 40/60, 500K/1M/2M, default HNSW M=16, efC=200, efSearch=128, top-5, 3 seeds (Table 5).
 - Result: RSR differences ≤ 0.15 pp (m = 40) and ≤ 0.12 pp (m = 60); e.g. m = 40, 1M: 78.03 / 77.89 / 78.04.
-- Not tested: clean arrivals after poison, multiple time points, clean recall, exact-vs-HNSW agreement. The thesis's order
-  (poison first, then clean incrementally) is the case Chen does not test.
+- Not tested: multiple time points while clean passages keep arriving, a paired clean run, clean recall, exact-vs-HNSW
+  agreement. Poison-first insertion itself IS tested (Poison First rebuild), but only measured once at the final size.
+  (Corrected 22 Nov after the gate-1 review, M1.)
 - Figure 2b: PoisonedRAG (adapted) keeps **100% RSR on its own training queries under HNSW at 10K, 100K and 500K**, but unseen-
   query RSR falls 90.8 → 9.6 → 5.6% (m = 40). Figure 2c: Topic-FlipRAG training RSR under HNSW 8.6 and 17.4 pp below exact at
   500K and 1M.

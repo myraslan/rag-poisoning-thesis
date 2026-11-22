@@ -9,9 +9,10 @@ this page is not sent.*
    attack success at several separately built corpus sizes, and Chen et al. (preprint, arXiv:2610.21464, App. D)
    already compare incremental with rebuilt HNSW. What remains new is the *process*: one index, poison in first,
    clean passages arriving afterwards, measured at every step, plus a matched comparison of two admission filters
-   on that growing corpus. (Checked 22 Nov: Chen et al.'s "incremental" condition adds the poison to an existing
-   benign index, at one time point, without clean recall; poison first and clean arrivals afterwards is exactly the
-   order they do not test.) The gap statement will carry a search date and be re-checked in late January.
+   on that growing corpus. (Checked 22 Nov: Chen et al.'s Appendix D compares Clean First, Poison First and
+   Incremental insertion orders, each measured once at the final size, without a paired clean run or clean recall;
+   differences ≤ 0.15 pp. They do test poison-first insertion; what they do not measure is the trajectory while
+   clean passages keep arriving.) The gap statement will carry a search date and be re-checked in late January.
 2. **RQ1 and RQ2 will most likely be null results, and the design accounts for that.** In the trial the poison kept
    all five exact top-5 slots for every target (the released poison begins with the question itself), and HNSW
    misses were rare. Additions that make a flat line informative: the paraphrased question as the primary RQ1
@@ -24,8 +25,9 @@ this page is not sent.*
    injection batch, budget 1), and a test of why the trial's global Mahalanobis flagged 0/50 poison while
    Xian et al. (ICML 2025) report > 95% detection (query-anchored variant and L2-norm baseline side by side). Their
    95% is not like-for-like: anchor set tied to protected queries, in-sample threshold, no false-positive rate
-   reported; with Contriever the plain ℓ2 norm did as well. Kumar & Sahaym (preprint) report a second
-   covariance-based filter failing on PoisonedRAG NQ poison.
+   reported; with Contriever the plain ℓ2 norm did as well. Kumar & Sahaym (preprint) report a covariance-based
+   query-time filter (DRS) missing 85.4% of PoisonedRAG NQ poison at a realised 15.4% FPR (query-time, so not a
+   direct admission-time precedent).
 4. **One design point to agree on:** the query-anchored filter assumes the defender knows the protected questions,
    which departs from the proposal's "filters do not inspect evaluation queries". Acceptable if stated?
 

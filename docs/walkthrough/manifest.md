@@ -198,6 +198,6 @@ reaches the 512-token limit. 172 clean passages exceed it and are truncated by t
 
 ## Determinism check
 
-Run twice from the same inputs: all 11 CSVs are byte-identical, and `manifest.run.json` is identical except for
+Run twice from the same inputs: all 10 CSVs are byte-identical, and `manifest.run.json` is identical except for
 `runtime_s`. The draws depend only on the seeds in the config and on numpy's `Generator` (numpy 2.5.4, pinned in
 `requirements-lock.txt`). The input SHA-256s are checked against `configs/data_sources.yaml` at every run.
