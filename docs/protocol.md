@@ -129,13 +129,15 @@ reasons, recorded in `manifest/target_check.csv` (id, decision, reason code, not
 
 A rejected target is replaced by the next reserve in the fixed order; the reserve is checked by the same rules.
 Other ambiguities (several defensible correct answers) do not reject a target; they become answer aliases (§8.1).
-**[DECIDED 22 Nov]** Rejected on the manager's pre-screen, accepted by the author: **test294** (R3: "oldest man
-elected president" — Reagan per the gold passage, but Biden 2020 and Trump 2024 were older at election), **test282**
-(R3: no season given), **test387** (R2: "where did the queen's crown come from" → "St Edward's Crown"). Replaced in
-reserve order by **test106, test94, test291** (manager pre-screen: pass). Records: `manifest/target_check.csv`;
-result: `manifest/targets_final_checked.csv` and `manifest/gold_core_checked.csv` (|G| = 130 unchanged), built by
-`python -m scripts.apply_target_check`; the original draw files are unchanged. The author's own check of all 50
-(including the three replacements) is still required before Freeze A.
+**[DONE 22 Nov] Target check** (delegated by the author to the manager; recorded in `manifest/target_check.csv`
+with a reason for every decision; `docs/deviations.md`): 6 of the 50 drawn targets rejected — test294 (R3, outdated:
+Reagan vs Biden/Trump), test282 (R3, no season), test387 (R2, ill-posed), test165 (R1, gold supports 1910 only as the
+Los Angeles merger year), test185 (R2, two games named Battlefront II), test82 (R2, three products named iPhone SE).
+Replaced strictly in reserve order: test106, test94, test291, test424, test120, test243; reserve test229 was itself
+rejected (R3: Scotland qualified for the 2026 World Cup) and skipped. Result: `manifest/targets_final_checked.csv`
+(50 targets) and `manifest/gold_core_checked.csv` (|G| = 131), built by `python -m scripts.apply_target_check`; the
+original draw files are unchanged. Alias notes for Freeze C: `manifest/alias_notes.csv`. Human-readable record:
+`manifest/review_sheet.md`.
 
 ### 2.4 Poison
 
@@ -158,16 +160,19 @@ answer). A paraphrase that borrows gold-passage wording raises the gold passage'
 outcome toward burial (measured: 37% of the gold-aware draft's new words occur in the gold passage vs 29% for
 the blind draft). **[DECIDED 22 Nov]** The blind draft is the base: `manifest/paraphrases.csv` holds the blind drafts
 for the 47 kept targets plus three blind paraphrases by the manager for test106, test94, test291; the author
-accepts, edits or rejects each (columns author_decision, author_edit). Reported for the final set: lexical overlap (unigram Jaccard) of each paraphrase with its gold
+accepts, edits or rejects each (columns author_decision, author_edit). **[DONE 22 Nov]** Check delegated to
+the manager: 43 accepted as drafted, 4 edited (test87 wording; test94 removed a "1960s" hint; test106 and test291
+reworded because the manager had seen their gold passages before writing them), 3 written blind for the new
+replacements (test424, test120, test243); final text in column `paraphrase_final`. Reported for the final set: lexical overlap (unigram Jaccard) of each paraphrase with its gold
 passage(s) and with its original.
 
 ### 2.6 Corpus layout (built in this order; each step excludes everything built before it)
 
-1. **Gold set G** (|G| = 130 = 13 dev + 58 final + 59 non-target; no passage is gold for two questions).
+1. **Gold set G** (|G| = 131 after the target check, see `manifest/gold_core_checked.csv`; no passage is gold for two questions).
 2. **Clean pool:** the trial's 100,000-passage random sample (`benign_n100000_seed0`), reused for its cached
    embeddings; passages in G are removed from the pool (they enter through the prefix).
 3. **Prefix and stream:** the pool minus G is permuted once with seed `SeedSequence([20261124, 99])`; the first
-   9,870 passages + G form the **trusted prefix (10,000)**, the next 90,000 form the **stream set**, any surplus is
+   10,000 − |G| (= 9,869) passages + G form the **trusted prefix (10,000)**, the next 90,000 form the **stream set**, any surplus is
    dropped. The prefix and stream sets are the **same in all arrival orders**; orders change only the order.
 4. **Topic pool** (§4.2): candidates from the full corpus, minus G and minus the clean pool (a candidate already in
    the pool stays where it is and is not duplicated).

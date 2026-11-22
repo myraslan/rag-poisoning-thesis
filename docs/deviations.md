@@ -23,3 +23,8 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   only (relaxes the 11 Nov rule). All pre-freeze; recorded in `docs/protocol.md` v3 · author · 22 Nov.
 - 2026-11-22 · All project documents and reports switched to English (author's request); brief translated in full
   (`docs/orchestrator-brief.md`) · author · 22 Nov.
+- 2026-11-22 · The manual target and paraphrase check (brief: "I check them by hand") was delegated by the author to
+  the manager ("Can you do it yourself… choose the most suitable solution for each case"). Done with written reasons
+  per item (`manifest/target_check.csv`, `manifest/paraphrases.csv`, `manifest/review_sheet.md`): 6 targets rejected
+  and replaced in reserve order, 1 reserve rejected, 4 paraphrases edited, 3 written. Must be declared as AI
+  assistance; the author may still spot-check · author · 22 Nov.

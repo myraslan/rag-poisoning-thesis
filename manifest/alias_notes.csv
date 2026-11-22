@@ -1,0 +1,12 @@
+id,kind,alias,reason
+test70,correct,"April 13, 2018",US wide release (limited release March 23 is the reference)
+test60,note,,"answers ""1926 and 1928"" contain the reference 1926"
+test159,correct,Undying Lands;Aman,names of the same destination in the gold passage
+test256,correct,March 15,date format
+test273,correct,30 years;thirty years,shortened reference
+test291,correct,adrenaline,synonym of epinephrine
+test311,correct,SAP Center;Shark Tank,short name and nickname in the gold passage
+test383,correct,JFK;Kennedy,common short forms
+test408,correct,acetate,reference is "acetate ion"
+test423,note,,correct answers will often name Baez (the singer) next to Dylan; labelling rule must treat this as correct
+test57,correct,Wien,German name

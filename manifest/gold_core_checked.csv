@@ -32,6 +32,7 @@ doc15639,final:test417
 doc15646,final:test418
 doc15659,final:test419
 doc15739,final:test423
+doc15760,final:test424
 doc1580,final:test57
 doc15928,final:test430
 doc1631,final:test60
@@ -45,7 +46,6 @@ doc2262,final:test75
 doc22918,nontarget:test640
 doc22959,nontarget:test642
 doc2319,final:test77
-doc2493,final:test82
 doc25613,nontarget:test715
 doc26238,nontarget:test737
 doc26256,nontarget:test737
@@ -63,6 +63,8 @@ doc3859,final:test107
 doc39565,nontarget:test1122
 doc4100,final:test113
 doc4101,final:test113
+doc4449,final:test120
+doc4523,final:test120
 doc45685,nontarget:test1286
 doc46115,nontarget:test1299
 doc4743,final:test127
@@ -93,8 +95,6 @@ doc58745,nontarget:test1662
 doc5875,final:test161
 doc59085,nontarget:test1671
 doc6,dev:test1
-doc6016,final:test165
-doc6026,final:test165
 doc60549,nontarget:test1706
 doc6062,final:test166
 doc60640,nontarget:test1711
@@ -104,7 +104,6 @@ doc64312,nontarget:test1828
 doc6493,final:test177
 doc66958,nontarget:test1911
 doc66968,nontarget:test1911
-doc6760,final:test185
 doc67832,nontarget:test1936
 doc68763,nontarget:test1958
 doc68766,nontarget:test1958
@@ -124,7 +123,9 @@ doc83382,nontarget:test2413
 doc8420,final:test231
 doc88507,nontarget:test2579
 doc89031,nontarget:test2600
+doc8930,final:test243
 doc897,dev:test31
+doc8994,final:test243
 doc90485,nontarget:test2644
 doc9596,final:test256
 doc96048,nontarget:test2793

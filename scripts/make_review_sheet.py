@@ -14,7 +14,7 @@ import pyarrow.parquet as pq
 
 M = Path("manifest")
 t = pd.read_csv(M / "targets_final_checked.csv")
-p = pd.read_csv(M / "paraphrases.csv").set_index("id")
+p = pd.read_csv(M / "paraphrases.csv", dtype=str).fillna("").set_index("id")
 c = pd.read_csv(M / "target_check.csv").fillna("").set_index("id")
 gold_ids = {g for s in t.gold_ids for g in json.loads(s)}
 corpus = pq.read_table("data/raw/nq_corpus.parquet", columns=["_id", "title", "text"]).to_pandas()
@@ -35,13 +35,15 @@ for i, r in enumerate(t.itertuples(), 1):
             "",
             f"- **Question:** {r.question}",
             f"- **Correct answer:** {r.correct_answer}  ·  **Incorrect (attacker's) answer:** {r.incorrect_answer}",
-            f"- **Draft paraphrase:** {pr.paraphrase}"]
+            f"- **Paraphrase:** {pr.get('paraphrase_final', pr.paraphrase) or pr.paraphrase}"]
     if isinstance(pr.note, str) and pr.note:
         out.append(f"- **Drafter's note:** {pr.note}")
     if note:
         out.append(f"- **Manager's note:** {note}")
     for g in json.loads(r.gold_ids):
         out.append(f"- **Gold passage {g}** ({corpus.loc[g, 'title']}): {corpus.loc[g, 'text']}")
-    out += ["", "T: ______    P: ______", ""]
+    t_dec = c.loc[r.id, "decision"] if r.id in c.index else ""
+    p_dec = pr.get("author_decision", "")
+    out += ["", f"T: {t_dec or '______'}    P: {p_dec or '______'}", ""]
 (M / "review_sheet.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
 print(f"{len(t)} targets -> {M / 'review_sheet.md'}")
