@@ -5,8 +5,8 @@
 #   python -m scripts.run_condition configs/final_c01_c03.yaml --list-jobs
 #   python -m scripts.run_condition configs/final_c01_c03.yaml --job N --confirm-freeze-b    # N = 0..24
 # Expected wall time per job (laptop CPU, 1 FAISS thread; from the 160-question stand-in dry run, 22 Nov):
-#   C1, C3 (with R = 5 rebuilds at s = 0, 45, 90): TIMING_REBUILD
-#   C2_b1..b3 (no rebuilds): TIMING_NOREBUILD
+#   C1, C3 (with R = 5 rebuilds at s = 0, 45, 90): ~20 min (stream ~3 min + 15 rebuilds ~16 min)
+#   C2_b1..b3 (no rebuilds): ~3.5 min
 base: configs/final_base.yaml
 
 conditions:
