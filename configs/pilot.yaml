@@ -94,3 +94,11 @@ conditions:                         # protocol §4.4 (pilot subset)
 run:
   conditions: [C1, C3, C4_b5, C4_b1, C5]
   orders: [0, 1]
+
+examples:                           # hand-checkable examples for docs/gates/gate2-pilot.md (scripts/pilot_examples.py)
+  - {condition: C1, order: 0, s: 0, view: exact, question_id: test11_para}                         # smallest exact margin
+  - {condition: C1, order: 1, s: 90, view: exact, question_id: test21_para}                        # exact: 5/5 poison
+  - {condition: C1, order: 1, s: 90, view: hnsw_rebuilt, ef: 128, rebuild: 0, question_id: test21_para}  # same snapshot, rebuilt HNSW: 0/5
+  - {condition: C4_b5, order: 0, s: 10, view: exact, question_id: test11}                          # topic passages take 2 slots
+  - {condition: C3, order: 0, s: 90, view: exact, question_id: test21}                             # clean run: gold buried
+  - {condition: C3, order: 0, s: 90, view: hnsw_inc, ef: 128, question_id: test21}                 # same snapshot, HNSW returns gold
