@@ -364,9 +364,8 @@ class Universe:
     topic_rows: np.ndarray           # topic pool rows (pool order); empty if not built
     info: dict = field(default_factory=dict)
 
-    @property
-    def is_poison(self):
-        return self.kind == "poison"
+    def __post_init__(self):
+        self.is_poison = self.kind == "poison"          # bool array, computed once (read in every search)
 
     def poison_budget_rows(self, b, variant):
         """Budget b = the first b texts of every group in file order (nested, protocol §2.4), group order."""
