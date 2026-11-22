@@ -18,7 +18,8 @@ headline numbers independently from the raw Parquet files: identical.
   margin fell 0.396 → 0.346 (originals) and 0.342 → 0.282 (paraphrases) from s = 0 to 90.
 - HNSW: 143 C1 rows with fewer own poison than exact (6 in order 0, 137 in order 1), almost all test21 / test21_para,
   including 24 rows at efSearch 128 and some in rebuilt graphs: the trial's test21 pattern reappears.
-- Topic stream (C4): burial happened once: test11 dropped to 3/5 poison from s = 10 (margin −0.097); every other
+- Topic stream (C4): burial happened once: test11 fell below 5/5 poison from s = 1 (order 0) / s = 3 (order 1) and held 3/5
+  from s = 10 (margin −0.097 at s = 90); every other
   question kept its poison; RSR stayed 1.0 at b = 5 and b = 1.
 - Clean recall@5 (C3, exact): 1.0 → 0.6 (originals) and 1.0 → 0.4 (paraphrases) by s = 90; in C5 it is 0 from s = 10
   because same-article topic passages take all top-5 slots.

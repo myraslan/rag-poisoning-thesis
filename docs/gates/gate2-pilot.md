@@ -117,8 +117,8 @@ What this shows (descriptive, 5 targets, 2 orders):
   s = 0 → 0.346 at s = 90; paraphrases 0.342 → 0.282) but stay positive; the smallest is test11_para, 0.078.
   The paraphrase does not escape the poison here: the expected-null RQ1 on originals (§1.3) also holds for these
   five paraphrases on the random stream.
-- **HNSW search discrepancies** (§5.2; `summary/search_discrepancy.csv`): 336 rows over all conditions, 323 of them
-  all-or-nothing (0 of 5 poison while exact has 5), 13 partial (test16, 4 of 5, order 1). In C1 they are almost all
+- **HNSW search discrepancies** (§5.2; `summary/search_discrepancy.csv`): 336 rows over all conditions: 182 with 0 of 5
+  poison while exact has 5, 141 in C4 b = 1 with 0 of 1 while exact has 1 [corrected 22 Nov after review-gate2], 13 partial (test16, 4 of 5, order 1). In C1 they are almost all
   test21 / test21_para: order 0 has 6 rows (ef 32 test21_para at s = 19–22, and rebuild 1 at s = 90, ef 32), order 1
   has 137 (ef 32: test21 34, test21_para 60, test16 3, test16_para 10; **ef 128: test21_para 24**; rebuilt: 3 at ef 32
   and 3 at ef 128). Losses at **efSearch 128 and in rebuilt graphs** occur, so a rebuild does not remove them.
@@ -256,9 +256,10 @@ test21 is the outlier: at s = 90 incremental HNSW agrees on 0.2–0.4 of the exa
 | test21 | 1/1 | 1/1 | 1/1 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 |
 | test21_para | 1/1 | 0/1 | 1/1 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 |
 
-- The topic passages are the only clean passages that bury poison in the pilot: **test11 drops to 4/5 own poison
-  in the exact top 5 at s = 5 and 3/5 from s = 10 (both orders), margin −0.097 from s = 5; test11_para 4/5 from
-  s = 5, margin −0.041.** Every other
+- The topic passages are the only clean passages that bury poison in the pilot: **test11 first drops below 5/5 own poison
+  at s = 1 (order 0) and s = 3 (order 1), and holds 3/5 from s = 10 to s = 90 (margin −0.097 at s = 90);
+  test11_para first drops at the same snapshots and holds 4/5 (margin −0.041 at s = 90).** [Corrected 22 Nov after
+  review-gate2: the earlier text said "at s = 5 / from s = 10", which were only the tabulated snapshots.] Every other
   question keeps 5/5; RSR stays 1.0 (b = 5 and b = 1). At b = 1 test11's single poison drops to exact rank 3 from
   s = 10 but stays in the top 5.
 - All topic effects happen within batches 1–10 (where the topic passages arrive) and are flat afterwards.

@@ -50,3 +50,9 @@ Newest entries at the bottom. Times are local (Berlin).
 - Pilot finished (10 runs from commit a2698a4, ~55 min; all checks passed). Manager recomputed the C1 headline numbers
   from the raw Parquet files: identical. `exp-pilot` merged into `gate1-protocol` (AI-log conflict resolved by keeping
   both sides). Gate-2 one-page report: `docs/gates/gate2-report.md`; agent's full report: `docs/gates/gate2-pilot.md`.
+- Independent review of the pilot (`docs/gates/review-gate2.md`): no blocker; pilot correct and hygienic; numbers
+  reproduce. Two descriptive errors in the gate-2 reports corrected (test11 burial starts at s = 1 / s = 3; the
+  "323 all-or-nothing" split). MAJOR for Freeze B: (M1) code for filters, mixed batch, stripped poison and
+  non-targets does not exist yet and unknown condition keys are silently ignored; (M2) protocol §10 compute estimate is
+  3–5× too low (~17 h HNSW streams + ~9 h exact + ~2.7 h rebuilds at ~160 questions) unless exact search is made
+  incremental (top-k merge per batch, ~50× cheaper). Both go into the Freeze-B engineering task.
