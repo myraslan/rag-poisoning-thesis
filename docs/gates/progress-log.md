@@ -1,0 +1,41 @@
+# Progress log (manager)
+
+Newest entries at the bottom. Times are local (Berlin).
+
+## Sun 22 Nov 2026
+
+- Gate-1 package finished on branch `gate1-protocol` (protocol v3, review + response, manifest, literature notes,
+  meeting notes, English brief). See `docs/gates/gate1-report.md`.
+- Target and paraphrase check done by the manager on the author's instruction (6 targets replaced in reserve order;
+  4 paraphrases edited, 3 written). Record: `manifest/review_sheet.md`.
+- Author's instruction (evening): continue autonomously while the author sleeps; record changes and progress.
+- Started branch `exp-pilot` (from `gate1-protocol`): experiments agent building the final-protocol pipeline and
+  running the pilot on dev targets test1/11/16/20/21 (C1 + C3, orders 0–1; topic stream if time allows).
+- Started branch `lit` (separate worktree in `.claude/worktrees/`, hidden from the main tree via `.git/info/exclude`):
+  literature agent writing notes for the gap re-check's "what to add" papers, searching for the DRS paper, a quick
+  gap-risk pass, and `docs/literature/corrections.md` (the 13 corrections).
+- Started branch `text` (worktree `.claude/worktrees/text`): text agent writing outlines only (thesis skeleton with
+  word budgets, literature-review and methodology outlines, glossary, style guide). No chapter prose: the author
+  writes first drafts.
+- Text agent done (branch `text`): `docs/thesis/` skeleton (30,000 words: Intro 2,000; Background 2,500; Lit review
+  4,500; Methodology 6,500; Results 8,000; Discussion 5,000; Conclusion 1,500), outlines for literature review and
+  methodology, glossary (~120 terms), style guide. Defaults set by the manager for the author's style questions (the
+  author can overrule): British spelling (as in the proposal); impersonal voice ("this thesis"); sequential numbering
+  of figures, tables and code snippets (Iliev: "Code snippet 1, 2, 3"); trial described in Methodology §4.11;
+  abbreviations expanded again at first use in the main text (the abstract does not count); abstract outside the
+  word count (to confirm against the SRH template).
+- Pending protocol fixes from the text agent's report (to apply when the pilot agent is done, to avoid git collisions
+  in the main tree): Freeze A record must hash `manifest/targets_final_checked.csv` (not `targets_final.csv`);
+  rename flags F1/F2 (clash with F1 score); note t (proposal) = s (protocol) and avoid G for both gold set and graph;
+  the retrieval-time-monitor deadline is the 12 Jan gate (plan), not 17 Jan (proposal).
+- Literature agent done (branch `lit`, merged into `gate1-protocol`): 19 new notes; DRS found (Xian, Wang, You & Qi,
+  unpublished ICLR 2025 submission; offline pre-ingestion covariance filter with a query-local reference; PDF needs a
+  manual browser download); gap-risk search found no new overlapping work after 16 Nov; Black-Hole v3 (Oct 2026)
+  has a clean-growth-after-injection experiment (untargeted poison, retrieval only) that the 16 Nov re-check missed;
+  `docs/literature/corrections.md` (13 + 14 corrections); reading priority in `docs/literature/README.md`.
+- Fixed in protocol and meeting notes: DRS wording (was wrongly "query-time"); Black-Hole v3 added to the gap
+  statement's caveats; Freeze A hashes `targets_final_checked.csv`; flag names, s = t, monitor decided 12 Jan.
+- `text` branch merged into `gate1-protocol` (`docs/thesis/`).
+- Pilot agent (branch `exp-pilot`) progress so far: pipeline modules, pilot config and 5 blind dev paraphrases, pre-run
+  checks (determinism, injection position, numpy exact top-5, level seeds) all passed; run in progress.
+- Progress log moved from the main tree to `gate1-protocol` to keep the pilot branch clean.
