@@ -76,7 +76,7 @@ diff = np.abs(Xr - B[[pool_ids.index(g) for g in g_in_pool]])
 checks["pool_recheck"] = dict(**info, n=len(g_in_pool), max_abs_diff=float(diff.max()),
                               note="same texts embedded in other batches than in the cached pool; "
                                    "measures the size of batch-composition drift")
-print("re-embedding drift on G ∩ pool: max abs diff", float(diff.max()), flush=True)
+print("re-embedding drift on G and pool: max abs diff", float(diff.max()), flush=True)
 del B
 
 # ---- dev paraphrases: 3-gram rule (protocol §2.5) and embedding ----
