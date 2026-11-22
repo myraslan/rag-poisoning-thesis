@@ -5,7 +5,7 @@ signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.p
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
 `docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
 author's decisions ("apply the recommended changes", 22 Nov; marked **[DECIDED 22 Nov]**) and the relevant points of
-`docs/gap-recheck-2026-11-16.md`. The only open item is the GPU for answer generation (§10). After each freeze every
+`docs/gap-recheck-2026-11-16.md`. No open items remain. After each freeze every
 change goes to `docs/deviations.md` with a reason.
 
 ## 0. Freezes
