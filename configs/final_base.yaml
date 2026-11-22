@@ -95,5 +95,6 @@ topic:                              # protocol §2.6 step 4, §4.2 option (b) (p
   bm25_b: 0.4
   bm25_top: 50
   cap_per_target: 50
+  exclude_before_cap: true          # G / pool / earlier targets' passages removed BEFORE the cap (decided 22 Nov)
   batches: [1, 10]
   out: data/processed/topic_pool_final.parquet

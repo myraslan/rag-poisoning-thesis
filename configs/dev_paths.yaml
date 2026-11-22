@@ -3,7 +3,8 @@
 # paraphrase / non-target. Dev stand-ins for the non-targets: test19, test31, test47, test50, test53 (review M1).
 # Never contains, embeds or searches final targets, their paraphrases or the non-target questions.
 # Shared settings: configs/final_base.yaml (top-level keys here replace the base's). Commands:
-#   python -m scripts.build_layout  configs/dev_paths.yaml     # embeds the 25 dev prefix-stripped poison texts
+#   python -m scripts.build_layout  configs/dev_paths.yaml     # embeds the 25 dev prefix-stripped poison texts and
+#                                                              # the dev topic pool (exclusions before the cap)
 #   python -m scripts.run_condition configs/dev_paths.yaml --job N [--max-s S]
 base: configs/final_base.yaml
 name: dev_paths
@@ -24,7 +25,7 @@ embedding:                          # = final_base, except the dev topic cache
     normalize: false
   caches:
     gold_extra: layout_goldextra
-    topic: topic_dev                # the pilot's dev topic pool cache (same passages -> cache hit)
+    topic: topic_dev_cap50          # dev topic pool with the cap AFTER the exclusions (decided 22 Nov; new passages)
 
 questions:                          # DEV: 5 pilot targets + their 5 dev paraphrases + 5 dev non-target stand-ins
   source: dev
@@ -38,14 +39,16 @@ poison:
   released: {cache: trial}          # the trial's dev poison cache
   stripped: {cache: poison_stripped_dev}
 
-topic:                              # rebuilt into a NEW file and compared with the pilot's topic_pool_dev.parquet
+topic:                              # dev topic pool, built with the final rule (exclusions before the cap, decided 22 Nov);
+                                    # a NEW file: the pilot's topic_pool_dev.parquet (cap first) is kept unchanged
   enabled: true
   bm25_k1: 0.9
   bm25_b: 0.4
   bm25_top: 50
   cap_per_target: 50
+  exclude_before_cap: true
   batches: [1, 10]
-  out: data/processed/topic_pool_dev_recheck.parquet
+  out: data/processed/topic_pool_dev_cap50.parquet
 
 conditions:
   C1: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: none, search: hnsw}

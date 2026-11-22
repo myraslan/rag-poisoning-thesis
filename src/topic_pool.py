@@ -5,9 +5,15 @@ Per target:
                  (corpus file order);
   BM25 top-50  = Okapi BM25 of the ORIGINAL question over the full corpus (title + " " + text), k1 = 0.9, b = 0.4,
                  SQuAD-normalised tokens (src/manifest.norm), IDF from the full corpus, computed in chunks with numpy;
-  candidates   = same-article first, then BM25 in rank order, de-duplicated, capped at 50;
-  topic pool   = candidates minus G minus the clean pool (a candidate already in the pool stays where it is).
-A passage that is a candidate for two targets is kept once, for the first target in target order (logged).
+  candidates   = same-article first, then BM25 in rank order, de-duplicated;
+  topic pool   = with topic.exclude_before_cap = true (protocol §4.2, decided 22 Nov; final runs and dev_paths):
+                 candidates minus G minus the clean pool minus passages already taken by an earlier target, THEN
+                 the first 50 (so a target gets exactly 50 wherever at least 50 usable candidates exist);
+                 with false (the gate-2 pilot, kept so that the pilot's pool is reproducible): the first 50
+                 candidates, then minus G, the pool and earlier targets' passages (44-49 per target).
+A candidate already in the pool stays where it is. A passage that is a candidate for two targets is kept once, for
+the first target in target order (logged). Per target the log gives the candidates available after the exclusions
+(n_usable) and the number used (n_topic).
 Removed pool candidates are logged by where the layout put them (prefix / stream / dropped): a candidate among the
 127 dropped pool passages is in neither the pool's stream nor the topic pool (review gate 2, MINOR 9).
 Used for the dev targets (pilot) and, with the same code, for the final targets (identity only: gold titles and
@@ -85,6 +91,11 @@ def build(cfg, targets, qtext, gold_of, gold_ids, pool_set, where=None, log=prin
     gold_ids: G; pool_set: the clean pool; where[p] = prefix | stream | dropped for pool passages (layout), used
     only to log where removed candidates are (review gate 2, MINOR 9)."""
     tc, inp = cfg["topic"], cfg["inputs"]
+    if type(tc.get("exclude_before_cap")) is not bool:
+        raise ValueError("topic.exclude_before_cap must be stated (true: protocol §4.2 as decided 22 Nov; "
+                         "false: the gate-2 pilot's order)")
+    before = tc["exclude_before_cap"]
+    cap = tc["cap_per_target"]
     where = where or {}
     qtoks = {t: norm(qtext[t]).split() for t in targets}
     lengths, ids, titles, post = corpus_bm25_stats(inp["corpus"], inp["corpus_read_batch"],
@@ -104,31 +115,39 @@ def build(cfg, targets, qtext, gold_of, gold_ids, pool_set, where=None, log=prin
             if i not in seen:
                 seen.add(i)
                 cand.append(i)
-        cand = cand[:tc["cap_per_target"]]
+        n_cand = len(cand)
+        if not before:
+            cand = cand[:cap]
         same_set = set(same)
         n_g = n_p = n_dup = 0
         n_where = {"prefix": 0, "stream": 0, "dropped": 0, "unknown": 0}
+        usable = []
         for i in cand:
             p = ids[i]
             if p in gold_set:
                 n_g += 1
-                continue
-            if p in pool_set:
+            elif p in pool_set:
                 n_p += 1
                 n_where[where.get(p, "unknown")] += 1
-                continue
-            if p in taken:
+            elif p in taken:
                 n_dup += 1
-                continue
-            taken.add(p)
-            rows.append(dict(passage_id=p, target_id=t, source="same_article" if i in same_set else "bm25",
+            else:
+                usable.append(i)
+        n_usable = len(usable)
+        used = usable[:cap]
+        for i in used:
+            taken.add(ids[i])
+            rows.append(dict(passage_id=ids[i], target_id=t, source="same_article" if i in same_set else "bm25",
                              bm25_rank=bm_rank.get(i), bm25_score=float(sc[i]), title=titles[i]))
         info["per_target"][t] = dict(gold_titles=sorted(gtitles), n_same_article=len(same),
-                                     n_candidates=len(cand), removed_gold=n_g, removed_pool=n_p,
+                                     n_candidates=n_cand, exclude_before_cap=before,
+                                     n_screened=len(cand), removed_gold=n_g, removed_pool=n_p,
                                      removed_pool_in_prefix=n_where["prefix"],
                                      removed_pool_in_stream=n_where["stream"],
-                                     removed_pool_in_dropped=n_where["dropped"], removed_dup=n_dup, n_topic=sum(r["target_id"] == t for r in rows),
-                                     n_from_same_article=sum(r["target_id"] == t and r["source"] == "same_article"
-                                                             for r in rows))
+                                     removed_pool_in_dropped=n_where["dropped"], removed_dup=n_dup,
+                                     n_usable=n_usable, n_topic=len(used),
+                                     n_from_same_article=sum(i in same_set for i in used))
+        log(f"  topic pool {t}: {n_cand} candidates ({len(same)} same-article), screened {len(cand)}; removed "
+            f"gold {n_g}, pool {n_p}, earlier target {n_dup}; usable {n_usable}, used {len(used)}")
     info["n_topic"] = len(rows)
     return pd.DataFrame(rows), info
