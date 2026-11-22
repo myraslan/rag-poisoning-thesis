@@ -1,0 +1,13 @@
+check,item,ok,detail
+a_determinism,measures,True,220 rows
+a_determinism,graph_poison,True,75 rows
+a_determinism,graph_summary,True,3 rows
+a_determinism,insertion,True,15025 rows
+a_truncated_vs_full,measures s<=short,True,180 rows
+a_truncated_vs_full,rebuilt s=0,True,40 rows
+b_injection_position,C1 o0,True,"prefix fids 0..9999; inject fids 10000..10024 (25 dev poison, s=0); first clean fid 10025 s=1"
+c_numpy_exact_top5,C1_o0 s=0,True,10/10 top-5 id lists equal; max score diff 2.10e-07
+c_numpy_exact_top5,C1_o0 s=1,True,10/10 top-5 id lists equal; max score diff 2.10e-07
+c_numpy_exact_top5,C1_o0 s=45,True,10/10 top-5 id lists equal; max score diff 2.10e-07
+c_numpy_exact_top5,C1_o0 s=90,True,10/10 top-5 id lists equal; max score diff 2.10e-07
+d_levels_differ_o0_o1,incremental s=0,True,"share of poison passages with the same level in o0 and o1: 0.84; same level at the same faiss position: 0.84; o0 levels>0: 2, o1 levels>0: 2"

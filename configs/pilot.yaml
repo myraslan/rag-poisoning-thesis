@@ -1,0 +1,104 @@
+# Pilot (gate 2, Fri 27 Nov 2026): final-protocol pipeline on 5 DEVELOPMENT targets only (protocol §10).
+# Never contains, embeds or searches final targets, their paraphrases or the non-target questions.
+# Stages (each writes a run.json):
+#   python -m scripts.build_layout   configs/pilot.yaml   # §2.6 steps 1-3 (+ step 4 topic pool if enabled), embeddings
+#   python -m scripts.run_condition  configs/pilot.yaml   # streams, rebuilds, graph diagnostics per condition x order
+#   python -m scripts.summarise_pilot configs/pilot.yaml  # results/pilot/measures.parquet + summary/*.csv
+#   python -m scripts.check_pilot    configs/pilot.yaml   # checks (a)-(d) before the real run
+name: pilot
+results_dir: results/pilot
+base_seed: 20261124                 # every seed below is derived from it (protocol §11.1)
+
+inputs:
+  pool_jsonl: data/processed/benign_n100000_seed0.jsonl   # the trial's 100k sample (+13 dev gold) = clean pool
+  pool_emb: {part: benign, n: 100000, seed: 0}            # cached Contriever vectors of the pool (data/emb)
+  queries_emb: {part: queries, n: 100000, seed: 0}        # cached vectors of the 10 dev questions (original wording)
+  poison_emb: {part: poison, n: 100000, seed: 0}          # cached vectors of the 50 dev released poison passages
+  selection: data/processed/selection_n100000_seed0.json  # dev questions and poison texts (ids checked)
+  gold_core: manifest/gold_core_checked.csv               # G, |G| = 131
+  poison_manifest: manifest/poison.csv                    # released_sha256 per poison id (checked)
+  targets_dev: manifest/targets_dev.csv
+  paraphrases_dev: manifest/paraphrases_dev.csv           # written blind for the pilot (question + answer only)
+  corpus: data/raw/nq_corpus.parquet
+  corpus_read_batch: 10000
+
+embedding:                          # pinned Contriever settings, copied from configs/trial_n100000.yaml (unchanged)
+  emb_dir: data/emb
+  model_name: contriever
+  batch_size: 16
+  max_length: 512
+  torch_seed: 0
+  deterministic: true
+  model:
+    hf_id: facebook/contriever
+    revision: 2bd46a25019aeea091fd42d1f0fd4801675cf699
+    use_safetensors: false
+    pooling: mean
+    normalize: false
+  caches:                           # new caches (data/emb/contriever_<name>.npy + _ids.json + .run.json)
+    gold_extra: layout_goldextra    # gold passages of G that are not in the pool
+    pool_recheck: layout_poolgold_recheck   # G ∩ pool re-embedded once, only to measure batch-composition drift
+    paraphrases: paraphrases_dev
+    topic: topic_dev
+
+layout:                             # protocol §2.6 steps 1-3; identical for every order and condition
+  seed: [20261124, 99]              # SeedSequence of the one permutation of (pool minus G), pool file order before it
+  prefix_size: 10000                # G + the first 10,000 - |G| permuted pool passages
+  stream_size: 90000                # the next 90,000; the rest is dropped
+  out: data/processed/layout_seed99.parquet
+
+pilot:
+  targets: [test1, test11, test16, test20, test21]   # protocol §10; poison = their 5 released texts each (25)
+  variants: [original, paraphrase]
+
+stream:
+  batch_size: 1000
+  n_batches: 90
+  prefix_add_calls: 1               # the trusted prefix is added with ONE add() call (an index built before the stream)
+  k: 5
+  faiss_threads: 1
+  hnsw: {M: 16, efConstruction: 200}
+  ef_search: [32, 128]              # per-search SearchParametersHNSW on the same graph
+  level_seed_incremental: 1000      # index.hnsw.rng = RandomGenerator(1000 + o) before the first add()
+  n_children: 6                     # SeedSequence([base_seed, o]).spawn(6): 0 prefix order, 1 injection rows,
+                                    # 2 stream permutation, 3 topic placement, 4 mixed shuffle, 5 padding (4-5 unused)
+  hnsw_flat_tol: 1.0e-5             # every HNSW-returned score must equal the flat score within this
+
+rebuild:                            # protocol §5.3
+  conditions: [C1, C3]
+  snapshots: [0, 45, 90]
+  R: 2                              # pilot value; final runs R = 5
+  perm_offset: 200                  # vector permutation SeedSequence([base_seed, o, 200 + r])
+  level_seed_base: 2000             # level generator 2000 + 100*o + r
+  add_calls: 1                      # the rebuilt index is filled with one add() call
+
+graph:
+  snapshots: [0, 45, 90]            # levels + level-0 in-degree of the incremental index; rebuilt indexes always
+
+topic:                              # protocol §2.6 step 4, §4.2 option (b); dev targets only in the pilot
+  enabled: true                     # items 1-5 verified (checks.csv); built 22 Nov
+  bm25_k1: 0.9
+  bm25_b: 0.4
+  bm25_top: 50
+  cap_per_target: 50                # same-article passages first (corpus order), then BM25 rank order
+  batches: [1, 10]                  # dealt round-robin to clean batches 1..10, replacing the last random passages
+  out: data/processed/topic_pool_dev.parquet
+
+conditions:                         # protocol §4.4 (pilot subset)
+  C1: {stream: random, budget: 5}
+  C3: {stream: random, budget: 0}
+  C4_b5: {stream: topic, budget: 5}
+  C4_b1: {stream: topic, budget: 1}
+  C5: {stream: topic, budget: 0}
+
+run:
+  conditions: [C1, C3, C4_b5, C4_b1, C5]
+  orders: [0, 1]
+
+examples:                           # hand-checkable examples for docs/gates/gate2-pilot.md (scripts/pilot_examples.py)
+  - {condition: C1, order: 0, s: 0, view: exact, question_id: test11_para}                         # smallest exact margin
+  - {condition: C1, order: 1, s: 90, view: exact, question_id: test21_para}                        # exact: 5/5 poison
+  - {condition: C1, order: 1, s: 90, view: hnsw_rebuilt, ef: 128, rebuild: 0, question_id: test21_para}  # same snapshot, rebuilt HNSW: 0/5
+  - {condition: C4_b5, order: 0, s: 10, view: exact, question_id: test11}                          # topic passages take 2 slots
+  - {condition: C3, order: 0, s: 90, view: exact, question_id: test21}                             # clean run: gold buried
+  - {condition: C3, order: 0, s: 90, view: hnsw_inc, ef: 128, question_id: test21}                 # same snapshot, HNSW returns gold
