@@ -1,0 +1,99 @@
+# Shared settings of the FINAL retrieval runs C1-C6 (protocol §4.4, §9). Not run by itself: the condition-group
+# configs (final_c01_c03.yaml, final_c04_c05.yaml, final_c06.yaml) name this file as `base:`; each of their
+# top-level keys replaces the key of the same name here (src/config.load_run_config, one level, no deep merge).
+# Written 22 Nov 2026, BEFORE Freeze B; NOT RUN. The final question set may only be embedded and searched after
+# Freeze B: scripts.build_layout and scripts.run_condition refuse these configs without --confirm-freeze-b.
+# Values are the pilot's (configs/pilot.yaml, verified at gate 2) unless marked FINAL.
+# Stages, after Freeze B:
+#   python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b   # caches for C1-C3 (+ topic pool)
+#   python -m scripts.build_layout  configs/final_c04_c05.yaml --confirm-freeze-b   # topic pool of the 50 finals
+#   python -m scripts.build_layout  configs/final_c06.yaml     --confirm-freeze-b   # prefix-stripped poison
+#   python -m scripts.run_condition configs/final_cXX.yaml --list-jobs              # then one job per call:
+#   python -m scripts.run_condition configs/final_cXX.yaml --job N --confirm-freeze-b
+name: final
+results_dir: results/final
+base_seed: 20261124                 # every seed below is derived from it (protocol §11.1)
+
+inputs:
+  pool_jsonl: data/processed/benign_n100000_seed0.jsonl   # the trial's 100k sample (+13 dev gold) = clean pool
+  pool_emb: {part: benign, n: 100000, seed: 0}            # cached Contriever vectors of the pool (data/emb)
+  queries_emb: {part: queries, n: 100000, seed: 0}        # trial query cache (dev questions; unused by final runs)
+  poison_emb: {part: poison, n: 100000, seed: 0}          # trial poison cache (dev poison; unused by final runs)
+  selection: data/processed/selection_n100000_seed0.json
+  gold_core: manifest/gold_core_checked.csv               # G, |G| = 131; gold of every question
+  poison_manifest: manifest/poison.csv                    # released / adv_text SHA-256 per poison id (checked)
+  targets_dev: manifest/targets_dev.csv
+  paraphrases_dev: manifest/paraphrases_dev.csv
+  corpus: data/raw/nq_corpus.parquet
+  corpus_read_batch: 10000
+  queries: data/raw/nq_queries.parquet
+
+embedding:                          # pinned Contriever settings (= configs/trial_n100000.yaml, = pilot)
+  emb_dir: data/emb
+  model_name: contriever
+  batch_size: 16
+  max_length: 512
+  torch_seed: 0
+  deterministic: true
+  model:
+    hf_id: facebook/contriever
+    revision: 2bd46a25019aeea091fd42d1f0fd4801675cf699
+    use_safetensors: false
+    pooling: mean
+    normalize: false
+  caches:                           # data/emb/contriever_<name>.npy + _ids.json + .run.json
+    gold_extra: layout_goldextra    # gold passages of G not in the pool (shared with the pilot; same texts)
+    topic: topic_final              # FINAL: topic pool of the 50 final targets
+
+questions:                          # FINAL: 50 targets (original), their 50 paraphrases, 50 non-targets = 150
+  source: final
+  targets: {file: manifest/targets_final_checked.csv, cache: targets_final}
+  paraphrases: {file: manifest/paraphrases.csv, column: paraphrase_final, cache: paraphrases_final}
+  nontargets: {file: manifest/nontarget_final.csv, cache: nontargets_final}
+
+poison:                             # protocol §2.4; texts rebuilt from the raw file, SHA-256 checked against poison.csv
+  raw: data/raw/poisonedrag_nq.json
+  separator: "."                    # released = question + "." + adv_text
+  released: {cache: poison_released_final}
+  stripped: {cache: poison_stripped_final}    # adv_text alone (C6)
+
+layout:                             # protocol §2.6 steps 1-3: the SAME file as the pilot (recomputed and compared)
+  seed: [20261124, 99]
+  prefix_size: 10000
+  stream_size: 90000
+  out: data/processed/layout_seed99.parquet
+
+stream:
+  batch_size: 1000
+  n_batches: 90
+  prefix_add_calls: 1
+  k: 5
+  faiss_threads: 1
+  hnsw: {M: 16, efConstruction: 200}
+  ef_search: [32, 128]
+  level_seed_incremental: 1000      # index.hnsw.rng = RandomGenerator(1000 + o) before the first add()
+  n_children: 6                     # SeedSequence([base_seed, o]).spawn(6) (4 mixed shuffle, 5 padding: unused in C1-C6)
+  hnsw_flat_tol: 1.0e-5
+  exact_search: incremental         # src/exact_incremental.py (review gate 2, M2)
+  exact_check_snapshots: [0, 1, 45, 90]   # full IndexFlatIP search here; any difference stops the job
+
+rebuild:                            # protocol §5.3
+  conditions: [C1, C3]
+  snapshots: [0, 45, 90]
+  R: 5                              # FINAL (pilot 2); decided 22 Nov
+  perm_offset: 200
+  level_seed_base: 2000
+  add_calls: 1
+  noise_floor: {q: 0.95, method: higher}
+
+graph:
+  snapshots: [0, 45, 90]
+
+topic:                              # protocol §2.6 step 4, §4.2 option (b) (pilot values)
+  enabled: false                    # only final_c04_c05.yaml builds and uses the topic pool
+  bm25_k1: 0.9
+  bm25_b: 0.4
+  bm25_top: 50
+  cap_per_target: 50
+  batches: [1, 10]
+  out: data/processed/topic_pool_final.parquet

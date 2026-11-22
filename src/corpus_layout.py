@@ -306,6 +306,9 @@ def poison_texts(cfg, groups, variant):
     pc = cfg["poison"]
     raw = json.load(open(pc["raw"], encoding="utf-8"))
     pm = {r["poison_id"]: r for r in csv.DictReader(open(cfg["inputs"]["poison_manifest"], encoding="utf-8"))}
+    roles = {pm[f"poison_{g}_0"]["role"] for g in groups}
+    if len(roles) > 1:                                       # protocol §4.3: dev poison never with final poison
+        raise ValueError(f"poison groups mix manifest roles {sorted(roles)}")
     ids, texts = [], []
     for g in groups:
         rec = raw[g]

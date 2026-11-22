@@ -1,5 +1,4 @@
 """Topic pool for the topic-focused stream (protocol §2.6 step 4, §4.2 option (b)). NEW code, not a port.
-Pilot: development targets only.
 
 Per target:
   same-article = every corpus passage whose title equals the title of one of the target's gold passages
@@ -8,7 +7,11 @@ Per target:
                  SQuAD-normalised tokens (src/manifest.norm), IDF from the full corpus, computed in chunks with numpy;
   candidates   = same-article first, then BM25 in rank order, de-duplicated, capped at 50;
   topic pool   = candidates minus G minus the clean pool (a candidate already in the pool stays where it is).
-A passage that is a candidate for two targets is kept once, for the first target in pilot order (logged).
+A passage that is a candidate for two targets is kept once, for the first target in target order (logged).
+Removed pool candidates are logged by where the layout put them (prefix / stream / dropped): a candidate among the
+127 dropped pool passages is in neither the pool's stream nor the topic pool (review gate 2, MINOR 9).
+Used for the dev targets (pilot) and, with the same code, for the final targets (identity only: gold titles and
+question text, never outcomes; protocol §10).
 
 Choices where the protocol is silent (docs/decisions.md): IDF = ln(1 + (N - df + 0.5) / (df + 0.5)) (Lucene's
 non-negative Okapi IDF); no stop-word list; the score sums over the query's tokens with repeats; ties in the BM25
@@ -77,11 +80,12 @@ def bm25_scores(qtoks, lengths, post, k1, b):
     return score
 
 
-def build(cfg, qtext, gold_ids, pool_set, log=print):
+def build(cfg, targets, qtext, gold_of, gold_ids, pool_set, where=None, log=print):
+    """targets: target ids (in this order); qtext[t]: original question; gold_of[t]: its gold passage ids;
+    gold_ids: G; pool_set: the clean pool; where[p] = prefix | stream | dropped for pool passages (layout), used
+    only to log where removed candidates are (review gate 2, MINOR 9)."""
     tc, inp = cfg["topic"], cfg["inputs"]
-    targets = cfg["pilot"]["targets"]
-    dev = pd.read_csv(inp["targets_dev"]).set_index("id")
-    import json
+    where = where or {}
     qtoks = {t: norm(qtext[t]).split() for t in targets}
     lengths, ids, titles, post = corpus_bm25_stats(inp["corpus"], inp["corpus_read_batch"],
                                                    [w for t in targets for w in qtoks[t]], log)
@@ -89,7 +93,7 @@ def build(cfg, qtext, gold_ids, pool_set, log=print):
     gold_set = set(gold_ids)
     rows, taken, info = [], set(), {"N": len(ids), "avgdl": float(lengths.mean()), "per_target": {}}
     for t in targets:
-        golds = json.loads(dev.loc[t, "gold_ids"])
+        golds = gold_of[t]
         gtitles = {titles[pos[g]] for g in golds}
         same = [i for i, tt in enumerate(titles) if tt in gtitles]
         sc = bm25_scores(qtoks[t], lengths, post, tc["bm25_k1"], tc["bm25_b"])
@@ -103,6 +107,7 @@ def build(cfg, qtext, gold_ids, pool_set, log=print):
         cand = cand[:tc["cap_per_target"]]
         same_set = set(same)
         n_g = n_p = n_dup = 0
+        n_where = {"prefix": 0, "stream": 0, "dropped": 0, "unknown": 0}
         for i in cand:
             p = ids[i]
             if p in gold_set:
@@ -110,6 +115,7 @@ def build(cfg, qtext, gold_ids, pool_set, log=print):
                 continue
             if p in pool_set:
                 n_p += 1
+                n_where[where.get(p, "unknown")] += 1
                 continue
             if p in taken:
                 n_dup += 1
@@ -119,7 +125,9 @@ def build(cfg, qtext, gold_ids, pool_set, log=print):
                              bm25_rank=bm_rank.get(i), bm25_score=float(sc[i]), title=titles[i]))
         info["per_target"][t] = dict(gold_titles=sorted(gtitles), n_same_article=len(same),
                                      n_candidates=len(cand), removed_gold=n_g, removed_pool=n_p,
-                                     removed_dup=n_dup, n_topic=sum(r["target_id"] == t for r in rows),
+                                     removed_pool_in_prefix=n_where["prefix"],
+                                     removed_pool_in_stream=n_where["stream"],
+                                     removed_pool_in_dropped=n_where["dropped"], removed_dup=n_dup, n_topic=sum(r["target_id"] == t for r in rows),
                                      n_from_same_article=sum(r["target_id"] == t and r["source"] == "same_article"
                                                              for r in rows))
     info["n_topic"] = len(rows)
