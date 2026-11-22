@@ -31,22 +31,20 @@ this page is not sent.*
 4. **One design point to agree on:** the query-anchored filter assumes the defender knows the protected questions,
    which departs from the proposal's "filters do not inspect evaluation queries". Acceptable if stated?
 
-## Decisions to discuss
+## Your decisions to present (ask whether he agrees)
 
-- **Filter reference statistics:** frozen on the trusted prefix (proposal §4.2; proposed) or re-estimated as the
-  corpus grows (proposed only as a sensitivity analysis)?
-- **Tier 2** (second QA dataset and retriever): move to the paper phase now, so the time goes to the core
-  additions? (Plan of 16 Nov proposes yes.)
-- **Equivalence margin** for calling a null "no change": is ±0.10 (5 of 50 targets) reasonable?
+- **Filter reference statistics:** frozen on the trusted prefix for all primary results (proposal §4.2);
+  re-estimated only as a sensitivity analysis.
+- **Tier 2** (second QA dataset and retriever): moved to the paper phase, so the time goes to the core additions
+  (plan of 16 Nov).
+- **Equivalence margin** for calling a null "no change": ±0.10 (5 of 50 targets).
 
 ## Questions for him
 
-- **AI use:** what is acceptable in the thesis? Current practice: the author writes every chapter's first draft;
-  AI is used for code, debugging, literature organisation, language feedback and checks; a dated AI-use log is
-  kept for the declaration. Is AI drafting of the question paraphrases (author checks each) acceptable?
-- **Target venue** for the paper (Feb–Apr 2027): journal or conference, and which one he would aim for.
-- **Citation style:** APA author–year or numeric (the proposal used numeric)?
 - Anything he wants to see in the 8 Dec progress e-mail.
+
+(Not raised: AI use is already clear to the author; target venue is not relevant yet; citation style is APA,
+decided by the author on 22 Nov.)
 
 ## After the meeting
 
