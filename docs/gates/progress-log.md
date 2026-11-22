@@ -69,3 +69,10 @@ Newest entries at the bottom. Times are local (Berlin).
   job 19.4 min (rebuilds 16 min of it); projection for all of C1–C6 ≈ 5.4 h of laptop time, longest job ≈ 20 min
   (the review's ~20 h estimate was for the old full-rescan exact search). Dev-target runs of the new code paths
   (budgets, stripped poison, topic stream, non-target handling) were still running.
+- Freeze-B engineering finished (`exp-final`, 9 commits, merged into `gate1-protocol`). Manager re-ran the checks:
+  condition schema 28/28, dev paths 42/42 (every C1–C6 path on dev targets, dev non-target stand-ins), incremental
+  exact search 4,731 comparisons bit-identical. Protocol §10 compute updated (C1–C6 ≈ 5.4 h, 45 jobs, longest ≈ 20 min);
+  paired-clean HNSW level-shift caveat added to §5. Final configs written, not run: they refuse to run on final
+  questions without `--confirm-freeze-b`. Not built yet (week 6, raise NotImplementedError): filters, mixed injection,
+  padded budgets, calibration sets.
+- NEXT (needs the author): meeting with Dr. Dag and Freeze A sign-off (24 Nov) → Freeze B → final runs C1–C6.

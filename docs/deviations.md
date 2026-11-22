@@ -28,3 +28,6 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   per item (`manifest/target_check.csv`, `manifest/paraphrases.csv`, `manifest/review_sheet.md`): 6 targets rejected
   and replaced in reserve order, 1 reserve rejected, 4 paraphrases edited, 3 written. Must be declared as AI
   assistance; the author may still spot-check · author · 22 Nov.
+- 2026-11-22 · Final-protocol code (pilot and Freeze-B engineering) was written on 22 Nov rather than from 23 Nov:
+  the author asked the manager to continue autonomously overnight. Dev targets and stand-in questions only; no final
+  target, paraphrase or non-target question was embedded or searched · author's instruction · reported 22 Nov.

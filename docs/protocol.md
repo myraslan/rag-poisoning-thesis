@@ -297,6 +297,12 @@ An incremental-vs-rebuilt difference counts as an index effect only if (i) the p
 incremental − mean(rebuilt) excludes 0 and (ii) its point estimate exceeds the noise floor. **[DECIDED 22 Nov]** R = 5 for all
 orders (~3.3 h, split into jobs < 3 h); rejected: R = 10 on order 0 only (no spread for orders 1–4).
 
+**Caveat (paired clean runs).** FAISS draws HNSW levels by insertion position, so the 250 poison passages (and,
+later, filter rejections) shift the levels of every later clean node relative to the paired clean run. Exact search is
+unaffected; HNSW differences between a poisoned run and its clean pair therefore include this level shift. Stated as a
+limitation in the thesis. (Rebuilds run inside the C1/C3 jobs; noise-floor percentile =
+`numpy.quantile(..., 0.95, method="higher")`.)
+
 ### 5.4 Graph diagnostics
 
 Per poison id: HNSW level in every incremental and rebuilt index; level-0 in-degree vs the clean in-degree
@@ -458,7 +464,7 @@ Per question × snapshot × index view × condition × order:
 ## 9. Outputs and reproducibility
 
 - One config per condition group, committed before its run: `configs/final_c01_c03.yaml`, `final_c04_c05.yaml`,
-  `final_c06.yaml`, `final_c07_c09.yaml`, `final_exact_c10_c14.yaml`, `final_rebuild.yaml`, `final_consensus.yaml`,
+  `final_c06.yaml`, `final_c07_c09.yaml`, `final_exact_c10_c14.yaml`, `final_consensus.yaml`,
   `final_answers.yaml`; command for each `python -m scripts.run_condition <config>`; full list in §11 at Freeze B.
 - Every run writes `run.json` (date, commit, dirty flag, config, seeds, input SHA-256s, `faiss.__version__`,
   package versions, runtimes).
@@ -478,9 +484,10 @@ Per question × snapshot × index view × condition × order:
   elements that use final-target **identity** (never outcomes) are: the topic pool (their titles / question text),
   the anchored filter (protected questions), and the answer aliases. Thresholds come only from calibration data.
   The reviewer agent checks for leakage before each gate.
-- **Compute (GTX 1650; trial rate ~150 s per 100k incremental stream for 10 questions, budgeted ×1.5 for ~160
-  questions, two efSearch values and wide searches):** ~18 HNSW streams per order × 5 orders ≈ 90 streams ≈ 5.5 h;
-  rebuilds ≈ 3.3 h; exact-only conditions < 1 h; new embeddings ≈ 15 min. Every job < 3 h. Answers: GPU outside the
+- **Compute (measured 22 Nov, dry run with 160 stand-in questions, `docs/walkthrough/final_pipeline.md` §8):**
+  C1–C6 = 45 jobs (one condition × order): ≈ 3.5 min each, ≈ 20 min for C1/C3 with R = 5 rebuilds; ≈ 5.4 h in
+  total, rebuilds ≈ 2.7 h; exact search is incremental (~5 s per stream + ~33 s of full-search checks; bit-identical
+  to a full IndexFlatIP search). C7–C14 to be timed when the filters are built (week 6). Every job < 3 h. Answers: GPU outside the
   laptop: **[DECIDED 22 Nov] Google Colab** (free T4, 16 GB; Qwen2.5-7B at fp16). The laptop (GTX 1650 4 GB, 8 GB RAM)
   cannot hold the 7B model. Answers are cached so interrupted sessions resume; any paid tier needs the author's
   consent with a cost estimate first.
