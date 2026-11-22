@@ -289,7 +289,28 @@ rebuilds ≈ 20 min. 45 jobs: 10 × 20 min + 35 × 3.5 min ≈ 5.4 h in total, o
 
 ## 9. Verification on dev targets (22 Nov)
 
-VERIFICATION_SECTION
+- **Incremental = full exact search.** Synthetic tie-heavy test: 150 trials, 3,618 comparisons, 0 differences.
+  In-run checks at s = 0, 1, 45, 90: all bit-identical in the pilot re-run, the dry run (160 questions) and the 9
+  dev-path jobs.
+- **Pilot reproduced.** `configs/pilot.yaml` C1 order 0 re-run with the new code (commit 6efd099, into
+  `results/pilot/recheck_6efd099/`): measures (2,850 rows × the 36 pilot columns, rebuilt rows included),
+  graph_poison, graph_summary and insertion tables identical to the gate-2 outputs, dtypes included
+  (`scripts/compare_runs.py`; `results/pilot/summary/recheck_C1_o0_vs_pilot.csv`). Short re-runs of C4_b5 (7 tie
+  reorders at s ≤ 12) and C3 were identical too.
+- **Every C1–C6 path on dev targets** (`configs/dev_paths.yaml`, 9 jobs, order 0, commit 4be41cb;
+  `python -m scripts.check_dev_paths configs/dev_paths.yaml` → `results/dev_paths/summary/dev_paths_checks.csv`,
+  42/42 OK): the target/paraphrase rows of C1, C3, C4_b5, C4_b1, C5 equal the pilot's rows (so adding non-targets
+  and stripped poison to the universe changed nothing); C2_b1/b2/b3 inject exactly the first b texts per group,
+  nested; C3 = C1 minus the poison passage for passage; C6 = C1 with `poisonstrip_*` at the same positions, every
+  stripped score different from the released one; non-target rows have hit / slots / ranks / margins NA and recall
+  defined; `exact_rank_best_poison`, `own_poison_min/max` and the margin agree with the per-poison table; the C1
+  and C3 noise floors have 10 pairs per group (R = 5).
+- **Raising.** `scripts/check_condition_schema.py`: 19 bad conditions and 4 bad question specs raise (unknown keys
+  and values ValueError; mixed, padded, every filter, exact-only NotImplementedError); every condition of
+  pilot, dev_paths, dryrun and the three final configs validates.
+- **Hygiene.** No final target, paraphrase or non-target question was embedded or searched: the final configs are
+  written but refuse to run without `--confirm-freeze-b`; only the ids of `nontarget_final.csv` were read (to
+  exclude them from the stand-in draw).
 
 ## Questions you should be able to answer
 
