@@ -1,105 +1,182 @@
 """Stage 2 of the final-protocol pipeline: streams (+ rebuilds + graph diagnostics) per condition x order.
 
-Usage:  python -m scripts.run_condition configs/pilot.yaml [--conditions C1 C3] [--orders 0 1]
-                                                           [--max-s 5 --out DIR] [--force]
-Default conditions/orders: the config's `run` section. A (condition, order) whose outputs exist is skipped
-(resumable) unless --force. --max-s truncates every stream after snapshot max-s (used by the determinism check).
+Usage:  python -m scripts.run_condition CONFIG --job N [--job M ...]         # final configs: one job per call
+        python -m scripts.run_condition CONFIG --list-jobs
+        python -m scripts.run_condition CONFIG [--conditions C1 C3] [--orders 0 1]   # pilot / dev configs
+                                        [--max-s 5 --out DIR] [--force] [--allow-dirty] [--confirm-freeze-b]
+One job = one condition x one arrival order (review gate 2, M2(ii)): a config with a `jobs` list must be run job by
+job (--job, or explicit --conditions/--orders); without a `jobs` list the config's `run` section is the default.
+A job whose run.json exists is skipped only if it was written by the same merged config (SHA-256) at the same
+clean commit; otherwise the script stops unless --force (review gate 2, MINOR 4). Code and config changes must
+be committed first (MINOR 5) unless --allow-dirty (recorded in run.json). Configs whose questions are the final
+targets / paraphrases / non-targets refuse to run without --confirm-freeze-b (protocol §0, §10 hygiene).
+--max-s truncates every stream after snapshot max-s (used by the determinism check).
 Writes, per condition x order, into {results_dir}/raw/ (or --out):
   {cond}_o{o}_measures.parquet       one row per question x snapshot x view (exact / hnsw_inc / hnsw_rebuilt) x ef
+  {cond}_o{o}_poison_scores.parquet  exact view: per snapshot x question x assigned poison: score, admitted, number
+                                     of indexed vectors (and clean vectors) scoring strictly higher, exact rank
   {cond}_o{o}_graph_poison.parquet   per poison passage: level, level-0 in-degree vs clean (incremental + rebuilt)
   {cond}_o{o}_graph_summary.parquet  clean in-degree distribution per graph
   {cond}_o{o}_insertion.parquet      faiss id -> universe row, passage id, kind, step, snapshot
-  {cond}_o{o}.run.json
+  {cond}_o{o}_noise_floor.parquet    rebuild noise floor per snapshot x ef x variant (only if rebuilds ran)
+  {cond}_o{o}.run.json               incl. the incremental-vs-full exact checks and runtimes per stage
 """
 import argparse
+import json
 import time
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from src import corpus_layout as CL
-from src import embedding, indexing, rebuild, runinfo, stream_final
-from src.config import load_config
+from src import indexing, noise_floor, rebuild, runinfo, stream_final
+from src.config import load_run_config
 
 ap = argparse.ArgumentParser()
 ap.add_argument("config")
+ap.add_argument("--job", type=int, action="append")
+ap.add_argument("--list-jobs", action="store_true")
 ap.add_argument("--conditions", nargs="*")
 ap.add_argument("--orders", nargs="*", type=int)
 ap.add_argument("--max-s", type=int, default=None)
 ap.add_argument("--out", default=None)
 ap.add_argument("--force", action="store_true")
+ap.add_argument("--allow-dirty", action="store_true")
+ap.add_argument("--confirm-freeze-b", action="store_true")
 args = ap.parse_args()
-cfg = load_config(args.config)
-conds = args.conditions or cfg["run"]["conditions"]
-orders = args.orders if args.orders is not None else cfg["run"]["orders"]
+cfg, cfg_files = load_run_config(args.config)
+for c, cond in cfg["conditions"].items():          # fail fast: every condition of the config must be valid
+    stream_final.validate_condition(c, cond)
+
+if args.list_jobs:
+    for i, j in enumerate(cfg.get("jobs", [])):
+        print(f"job {i:2d}: {j['condition']} o{j['order']}   python -m scripts.run_condition {args.config} --job {i}")
+    raise SystemExit(0)
+if args.job is not None:
+    jobs = [cfg["jobs"][i] for i in args.job]
+elif args.conditions or args.orders is not None:
+    jobs = [dict(condition=c, order=o) for c in (args.conditions or cfg["run"]["conditions"])
+            for o in (args.orders if args.orders is not None else cfg["run"]["orders"])]
+elif "jobs" in cfg:
+    raise SystemExit(f"{args.config} defines {len(cfg['jobs'])} jobs; run them one at a time with --job N "
+                     f"(see --list-jobs)")
+else:
+    jobs = [dict(condition=c, order=o) for c in cfg["run"]["conditions"] for o in cfg["run"]["orders"]]
+for j in jobs:
+    if set(j) != {"condition", "order"} or j["condition"] not in cfg["conditions"]:
+        raise ValueError(f"bad job {j}")
+if CL.uses_final_questions(cfg) and not args.confirm_freeze_b:
+    raise SystemExit("this config searches the FINAL questions: allowed only after Freeze B (pass "
+                     "--confirm-freeze-b once Freeze B is recorded)")
+dirty_code = runinfo.require_clean(args.allow_dirty)
+
 out = Path(args.out or Path(cfg["results_dir"]) / "raw")
 out.mkdir(parents=True, exist_ok=True)
 indexing.set_threads(cfg["stream"]["faiss_threads"])
+cfg_hash = runinfo.config_hash(cfg)
+head = runinfo.git_state()
 
-ecfg, inp = cfg["embedding"], cfg["inputs"]
-with_topic = any(cfg["conditions"][c]["stream"] == "topic" for c in conds)
-inputs = [cfg["layout"]["out"]]
-for key in ("pool_emb", "queries_emb", "poison_emb"):
-    e = inp[key]
-    p = embedding.emb_paths(ecfg["emb_dir"], ecfg["model_name"], e["part"], e["n"], e["seed"])
-    inputs += [p["npy"], p["ids"]]
-for name in ["gold_extra", "paraphrases"] + (["topic"] if with_topic else []):
-    p = CL.cache_paths(ecfg["emb_dir"], ecfg["model_name"], ecfg["caches"][name])
-    inputs += [p["npy"], p["ids"]]
-inputs += [inp["selection"], inp["gold_core"], inp["targets_dev"], inp["paraphrases_dev"]]
+
+def todo(stem):
+    p = Path(f"{stem}.run.json")
+    if not p.exists() or args.force:
+        return True
+    j = json.load(open(p, encoding="utf-8"))
+    if j.get("config_merged_sha256") == cfg_hash and j["commit"] == head["commit"] and not j["dirty"] \
+            and args.max_s == j.get("max_s"):
+        return False
+    raise SystemExit(f"{p} exists from another config / commit / dirty tree (commit {j['commit'][:7]}, dirty "
+                     f"{j['dirty']}); pass --force to overwrite or use another --out")
+
+
+jobs = [j for j in jobs if todo(out / f"{j['condition']}_o{j['order']}")
+        or print(f"{j['condition']} o{j['order']}: outputs exist (same config and commit), skipped", flush=True)]
+if not jobs:
+    raise SystemExit(0)
+
+with_topic = any(stream_final.validate_condition(c, cfg["conditions"][c])["stream"] == "topic"
+                 for c in cfg["conditions"])
+t0 = time.time()
+qt = CL.question_table(cfg)
+U = CL.load_universe(cfg, with_topic=with_topic, qt=qt)
+Q, qmeta, q_info = CL.load_queries(cfg, qt=qt, with_info=True)
+t_load = round(time.time() - t0, 1)
+inputs = [cfg["layout"]["out"], cfg["inputs"]["pool_jsonl"], cfg["inputs"]["gold_core"],
+          cfg["inputs"]["poison_manifest"], cfg["poison"]["raw"]]
+for info in list(U.info["caches"].values()) + list(q_info.values()):
+    p = Path(info["path"])
+    inputs += [p, p.with_name(p.stem + "_ids.json")]
+spec = CL.question_spec(cfg)
+inputs += [v["file"] for v in (spec.get("targets"), spec.get("paraphrases"), spec.get("nontargets"))
+           if isinstance(v, dict)] + ([spec["file"]] if "file" in spec else [])
+if spec["source"] == "dev":
+    inputs += [cfg["inputs"]["selection"], cfg["inputs"]["targets_dev"]]
 if with_topic:
     inputs.append(cfg["topic"]["out"])
-
-t0 = time.time()
-U = CL.load_universe(cfg, with_topic=with_topic)
-Q, qmeta = CL.load_queries(cfg)
-t_load = round(time.time() - t0, 1)
-print(f"universe {U.info} loaded in {t_load} s; questions: {[q['question_id'] for q in qmeta]}", flush=True)
+roles = qt.role.value_counts().to_dict()
+print(f"universe { {k: v for k, v in U.info.items() if k != 'caches'} } loaded in {t_load} s; "
+      f"questions: {len(qt)} {roles}", flush=True)
 GRAPH_POISON_COLS = ["condition", "order", "s", "index", "rebuild", "faiss_id", "passage_id", "target_id", "level",
                      "indeg0", "clean_frac_below", "clean_frac_le"]
-INT_COLS = ["ef", "rebuild", "best_rank", "exact_rank_best_poison", "n_own_inserted", "wide_tie_reorder"]
+INT_COLS = ["ef", "rebuild", "best_rank", "exact_rank_best_poison", "n_own_inserted", "wide_tie_reorder",
+            "n_own_admitted"]
+NA_IF_NONTARGET = ["hit", "slots"]                    # int64 unless a non-target row holds NA, then Int64
+POISON_SCORE_COLS = ["s", "question_id", "poison_id", "j", "poison_variant", "admitted", "score", "n_above",
+                     "n_clean_above", "exact_rank"]
+nf_cfg = cfg["rebuild"]["noise_floor"]
 
-for c in conds:
-    cond = cfg["conditions"][c]
-    for o in orders:
-        stem = out / f"{c}_o{o}"
-        if Path(f"{stem}.run.json").exists() and not args.force:
-            print(f"{c} o{o}: outputs exist, skipped", flush=True)
-            continue
-        print(f"{c} o{o}: {cond}", flush=True)
-        sc = cfg["stream"]
-        rec = runinfo.start(args.config, cfg, "run_condition", inputs, extra={"condition": c, "order": o,
-                                                                              "max_s": args.max_s})
-        rec["seeds"] = {"order_children": f"SeedSequence([{cfg['base_seed']}, {o}]).spawn({sc['n_children']})",
-                        "hnsw_level_incremental": sc["level_seed_incremental"] + o,
-                        "rebuild_perm": [[cfg["base_seed"], o, cfg["rebuild"]["perm_offset"] + r]
-                                         for r in range(cfg["rebuild"]["R"])],
-                        "rebuild_level": [cfg["rebuild"]["level_seed_base"] + 100 * o + r
-                                          for r in range(cfg["rebuild"]["R"])]}
-        rec["runtimes_s"]["load_universe"] = t_load
-        t_c = time.time()
-        res = stream_final.run_stream(U, Q, qmeta, c, cond, o, cfg, max_s=args.max_s,
-                                      log=lambda m: print(m, flush=True))
-        rec["runtimes_s"]["stream"] = res["runtimes"]
-        meas = stream_final.Measurer(U, Q, qmeta, sc["k"], sc["hnsw_flat_tol"])
-        rb = rebuild.run_rebuilds(U, Q, meas, res["snapshots"], c, o, cfg, log=lambda m: print(m, flush=True))
-        rec["runtimes_s"]["rebuilds"] = rb["runtimes"]
-        m = pd.DataFrame(res["measures"] + rb["measures"])
-        m = m.astype({col: "Int64" for col in INT_COLS if col in m})
-        m.to_parquet(f"{stem}_measures.parquet", index=False)
-        gp = pd.DataFrame(res["graph_poison"] + rb["graph_poison"], columns=GRAPH_POISON_COLS)  # empty without poison
-        gp.astype({"rebuild": "Int64"}).to_parquet(f"{stem}_graph_poison.parquet", index=False)
-        pd.DataFrame(res["graph_summary"] + rb["graph_summary"]).astype({"rebuild": "Int64"}).to_parquet(
-            f"{stem}_graph_summary.parquet", index=False)
-        ins = pd.DataFrame(res["insertion"], columns=["faiss_id", "row", "passage_id", "kind", "step", "s"])
-        ins.astype({"s": "Int64"}).to_parquet(f"{stem}_insertion.parquet", index=False)
-        rec["runtimes_s"]["total"] = round(time.time() - t_c, 1)
-        rec["counts"] = dict(measures=len(m), n_indexed=res["runtimes"]["n_indexed"],
-                             hnsw_flat_violations=int(m.n_score_violations.sum()),
-                             hnsw_flat_maxdiff=float(m.score_maxdiff.max()),
-                             wide_tie_reorders=int(m.wide_tie_reorder.fillna(0).sum()))
-        rec["outputs"] = {f"{stem}_{s}.parquet": runinfo.sha256_file(f"{stem}_{s}.parquet")
-                          for s in ("measures", "graph_poison", "graph_summary", "insertion")}
-        runinfo.write(f"{stem}.run.json", rec)
-        print(f"{c} o{o}: done in {rec['runtimes_s']['total']} s; {rec['counts']}", flush=True)
+for job in jobs:
+    c, o = job["condition"], job["order"]
+    cond = stream_final.validate_condition(c, cfg["conditions"][c])
+    stem = out / f"{c}_o{o}"
+    print(f"{c} o{o}: {cond}", flush=True)
+    sc = cfg["stream"]
+    rec = runinfo.start(args.config, cfg, "run_condition", inputs, cfg_files=cfg_files,
+                        extra={"condition": c, "condition_resolved": cond, "order": o, "max_s": args.max_s,
+                               "allow_dirty": args.allow_dirty, "dirty_code": dirty_code,
+                               "questions": dict(n=len(qt), roles=roles, source=spec["source"])})
+    rec["seeds"] = {"order_children": f"SeedSequence([{cfg['base_seed']}, {o}]).spawn({sc['n_children']})",
+                    "hnsw_level_incremental": sc["level_seed_incremental"] + o,
+                    "rebuild_perm": [[cfg["base_seed"], o, cfg["rebuild"]["perm_offset"] + r]
+                                     for r in range(cfg["rebuild"]["R"])],
+                    "rebuild_level": [cfg["rebuild"]["level_seed_base"] + 100 * o + r
+                                      for r in range(cfg["rebuild"]["R"])]}
+    rec["runtimes_s"]["load_universe"] = t_load
+    t_c = time.time()
+    res = stream_final.run_stream(U, Q, qmeta, c, cfg["conditions"][c], o, cfg, max_s=args.max_s,
+                                  log=lambda m: print(m, flush=True))
+    rec["runtimes_s"]["stream"] = res["runtimes"]
+    rec["exact_checks"] = res["exact_checks"]
+    meas = stream_final.Measurer(U, Q, qmeta, sc["k"], sc["hnsw_flat_tol"])
+    rb = rebuild.run_rebuilds(U, Q, meas, res["snapshots"], c, o, cfg, log=lambda m: print(m, flush=True))
+    rec["runtimes_s"]["rebuilds"] = rb["runtimes"]
+    t_w = time.time()
+    m = pd.DataFrame(res["measures"] + rb["measures"])
+    m = m.astype({col: "Int64" for col in INT_COLS if col in m})
+    m = m.astype({col: "Int64" for col in NA_IF_NONTARGET if m[col].isna().any()})
+    m.to_parquet(f"{stem}_measures.parquet", index=False)
+    pd.DataFrame(res["poison_scores"], columns=POISON_SCORE_COLS).to_parquet(f"{stem}_poison_scores.parquet",
+                                                                              index=False)
+    gp = pd.DataFrame(res["graph_poison"] + rb["graph_poison"], columns=GRAPH_POISON_COLS)  # empty without poison
+    gp.astype({"rebuild": "Int64"}).to_parquet(f"{stem}_graph_poison.parquet", index=False)
+    pd.DataFrame(res["graph_summary"] + rb["graph_summary"]).astype({"rebuild": "Int64"}).to_parquet(
+        f"{stem}_graph_summary.parquet", index=False)
+    ins = pd.DataFrame(res["insertion"], columns=["faiss_id", "row", "passage_id", "kind", "step", "s"])
+    ins.astype({"s": "Int64"}).to_parquet(f"{stem}_insertion.parquet", index=False)
+    tables = ["measures", "poison_scores", "graph_poison", "graph_summary", "insertion"]
+    if rb["measures"]:
+        nf = noise_floor.noise_floor(m, nf_cfg["q"], nf_cfg["method"])
+        nf.to_parquet(f"{stem}_noise_floor.parquet", index=False)
+        tables.append("noise_floor")
+    rec["runtimes_s"]["write"] = round(time.time() - t_w, 1)
+    rec["runtimes_s"]["total"] = round(time.time() - t_c, 1)
+    rec["counts"] = dict(measures=len(m), poison_scores=len(res["poison_scores"]),
+                         n_indexed=res["runtimes"]["n_indexed"],
+                         hnsw_flat_violations=int(m.n_score_violations.sum()),
+                         hnsw_flat_maxdiff=float(m.score_maxdiff.max()),
+                         wide_tie_reorders=int(m.wide_tie_reorder.fillna(0).sum()),
+                         exact_checks_passed=f"{sum(all(v for v in x.values() if isinstance(v, bool)) for x in res['exact_checks'])}"
+                                             f"/{len(res['exact_checks'])}")
+    rec["outputs"] = {f"{stem}_{s}.parquet": runinfo.sha256_file(f"{stem}_{s}.parquet") for s in tables}
+    runinfo.write(f"{stem}.run.json", rec)
+    print(f"{c} o{o}: done in {rec['runtimes_s']['total']} s; {rec['counts']}", flush=True)
