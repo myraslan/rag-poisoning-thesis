@@ -96,12 +96,33 @@ serves the dev targets (pilot) and the 50 final targets (`final_c04_c05.yaml`, b
   parquet stores each passage's length and, for every query word, which passages contain it and how often
   (numpy arrays); scores are then a few vector operations. A fast tokeniser (`str.translate` + the SQuAD article
   regex) is used and is asserted to equal `manifest.norm()` on the first 2,000 passages.
-- **Candidates** = same-article first, then BM25 by rank, de-duplicated, capped at 50; then G and the pool are
-  removed (they are already in the corpus). Pilot result: 237 passages (44–49 per target), embedded with the pinned
-  settings. Removed pool candidates are now logged by where the layout put them (prefix / stream / dropped; review
-  MINOR 9): a candidate among the 127 dropped pool passages reaches the index neither way.
-- Check of the generalised code: `dev_paths.yaml` rebuilds the dev pool into a new file; it is identical to the
-  pilot's `topic_pool_dev.parquet` (237 rows) and its embedding cache key matches (cache hit).
+- **Candidates** = same-article first, then BM25 by rank, de-duplicated. **Cap order (decided 22 Nov, protocol
+  §4.2):** the unusable candidates are removed *first*: passages of G, passages already in the clean pool (they are
+  already in the corpus) and passages already taken by an earlier target (a passage is kept once, for the first
+  target in target order). Then the first 50 that remain are taken. So a target gets exactly 50 topic passages
+  whenever at least 50 usable candidates exist; it gets fewer only if same-article ∪ BM25 top-50 has fewer than 50
+  usable passages (BM25 is not extended beyond its top 50). Config key `topic.exclude_before_cap` (required, no
+  default): `true` in `final_base.yaml`, `final_c04_c05.yaml` and `dev_paths.yaml`. The pilot ran with the
+  opposite order (cap at 50 first, then remove, which gave 44–49 per target), and `pilot.yaml` says `false`, so
+  the pilot's pool can still be rebuilt exactly (checked: the `false` rule reproduces `topic_pool_dev.parquet`).
+- **Log per target** (`build_layout.run.json`, `checks.topic_pool.per_target`): `n_candidates`, `n_same_article`,
+  `removed_gold` / `removed_pool` (split by prefix / stream / dropped, review MINOR 9: a candidate among the 127
+  dropped pool passages reaches the index neither way) / `removed_dup`, `n_usable` (available after the
+  exclusions), `n_topic` (used = min(50, n_usable)), `n_from_same_article`.
+- **Dev pool, before and after the change** (`data/processed/topic_pool_dev_cap50.parquet`, cache
+  `topic_dev_cap50`; the pilot's `topic_pool_dev.parquet` and `topic_dev` cache are unchanged):
+
+  | Target | Candidates | Usable | Pilot (cap first) | Now (exclusions first) |
+  |---|---|---|---|---|
+  | test1 | 51 | 49 | 48 | 49 |
+  | test11 | 63 | 62 | 49 | 50 |
+  | test16 | 170 | 166 | 48 | 50 |
+  | test20 | 68 | 64 | 48 | 50 |
+  | test21 | 60 | 54 | 44 | 50 |
+  | total | | | 237 | 249 |
+
+  test1 stays below 50: its 4 same-article passages and BM25 top-50 overlap in 3, so it has only 51 candidates,
+  of which 2 are unusable (its gold, one pool passage). All 237 pilot passages are in the new pool.
 - Why: the random stream almost never adds passages about the target's topic, so it cannot test burial. The topic
   stream puts the strongest same-topic competitors right after the injection.
 
@@ -166,7 +187,15 @@ result before it plus the new batch. Per question the code keeps:
 - a running **top-K list** for K = 5 and for the wide K;
 - for each of the question's own poison passages (its exact score is fixed: the threshold), the number of indexed
   vectors, and of indexed clean vectors, with a **strictly larger** score. `exact_rank_best_poison` = 1 + that count
-  for the best admitted own poison; the per-poison counts go to `{cond}_o{o}_poison_scores.parquet` (§5).
+  for the best admitted own poison; the per-poison counts go to `{cond}_o{o}_poison_scores.parquet` (§5);
+- **gold rank** (protocol §7, secondary, decided 22 Nov): for every question with gold passages (targets,
+  paraphrases, non-targets), its threshold is the score of its **best** gold passage (fixed: the gold passages are
+  all in the prefix, so they are indexed from the first snapshot on; asserted). The code keeps the number of indexed
+  vectors, **poison included**, with a strictly larger score; `gold_rank` = 1 + that count. Same tie rule as the
+  poison ranks: an equal score is not above, so a tie with the gold does not push it down. The threshold comes from
+  the same FAISS flat kernel as the poison scores (a small `IndexFlatIP` of all gold vectors, searched with all
+  questions in one call). Why: in the topic stream and in the pilot recall@5 is 0 for many questions at once, so
+  recall cannot show *how far* the gold was pushed down; the rank can.
 
 **Scores** of a new batch come from FAISS itself: a temporary `IndexFlatIP` holding only the batch, searched with
 k = batch size. FAISS's flat inner product is computed pair by pair and does not depend on where the vector sits in
@@ -188,8 +217,16 @@ different tie order; the incremental lists always use the heap rule, and the ful
 (very many exact ties), random batch splits, K from 1 to 259, every comparison of ids, scores and counts with
 `IndexFlatIP.search` / `range_search` bit-identical. (b) In every run, at the snapshots in
 `stream.exact_check_snapshots` (0, 1, 45, 90) a full `IndexFlatIP` over the same vectors is searched with K = 5 and
-the wide K, and `range_search` recounts every poison threshold; any difference stops the job (`run.json`
-`exact_checks`). (c) The pilot re-run with the incremental code reproduces the pilot's full-scan outputs bit for
+the wide K, and `range_search` recounts every poison threshold; for the gold rank a **full ranking** of every
+indexed vector (`IndexFlatIP.search` with k = ntotal, all questions in one call, `full_gold_ranks`) gives the best
+gold score at the gold's faiss ids (must equal the threshold bit for bit) and 1 + the number of ranked vectors
+scoring strictly above it (must equal `gold_rank`), and `range_search` must give the same count; any difference
+stops the job (`run.json` `exact_checks`: `gold_score`, `gold_rank_full_ranking`, `gold_rank_range_search`, plus
+`gold_tie_offset_max` = how far the gold's own list position lies behind its rank, > 0 only with ties). The full
+ranking costs about 10 s per check snapshot for 160 questions × 100k vectors (synthetic timing), so about 40 s per
+final job. The synthetic check (a) also draws 0–3 "gold" vectors per question in the first batch and compares the
+gold rank after every batch (own generator, so the earlier trials are unchanged; 200 trials, 0 differences).
+(c) The pilot re-run with the incremental code reproduces the pilot's full-scan outputs bit for
 bit, `wide_tie_reorder` and `best_clean_id` included (§9). `stream.exact_search: full` keeps the original full-scan
 path as a check mode.
 
@@ -224,6 +261,7 @@ One row per question × snapshot × view (exact / hnsw_inc / hnsw_rebuilt) × ef
 | `margin_best_5th` | exact only: best admitted own poison − 5th clean score |
 | `n_own_inserted`, `n_own_admitted` | own poison inserted / admitted (equal until filters exist) |
 | `exact_rank_best_poison` | exact only: 1 + number of indexed vectors scoring strictly above the best admitted own poison, so it is defined even when the poison is far outside the top 5 (paraphrases) |
+| `gold_rank` | exact only (NA in HNSW and rebuilt rows; NA for a question without gold): 1 + number of indexed vectors, poison included, scoring strictly above the question's best gold passage (§3b; protocol §7, secondary, decided 22 Nov). All roles. Added 22 Nov; the gate-2 pilot outputs do not have it |
 | `wide_tie_reorder` | exact only: the wide list's first 5 ids differ from the k = 5 list's (ties at rank 5) |
 | `score_maxdiff`, `n_score_violations` | HNSW-vs-flat check: each returned score vs a float64 numpy inner product of the same vectors; violation if > 1e-5 |
 | `top5_ids`, `top5_kinds`, `top5_scores` | the raw result (kinds: poison_own, poison_other, gold_own, gold_other, topic_own, topic_other, clean) |
@@ -312,6 +350,32 @@ rebuilds ≈ 20 min. 45 jobs: 10 × 20 min + 35 × 3.5 min ≈ 5.4 h in total, o
   written but refuse to run without `--confirm-freeze-b`; only the ids of `nontarget_final.csv` were read (to
   exclude them from the stand-in draw).
 
+### 9b. Gold rank and topic-pool cap order (22–23 Nov, commit 52f4a65)
+
+- **Synthetic check** (`check_exact_incremental`, gold added): 200 trials, 5,753 comparisons (7,267 gold-rank
+  values), 0 differences.
+- **Pilot still reproduced.** Pilot C1 order 0 re-run into `results/pilot/recheck_52f4a65/`: measures (2,850 rows ×
+  the 36 pilot columns), graph_poison, graph_summary and insertion identical to the gate-2 outputs
+  (`results/pilot/summary/recheck_C1_o0_vs_pilot_52f4a65.csv`); `gold_rank` is the only new value column. In-run
+  gold checks at s = 0, 1, 45, 90 passed (10 questions, no ties at the gold score).
+- **Dev paths re-run** (all 9 jobs, the dev topic pool rebuilt with the exclusions before the cap, 249 passages;
+  `check_dev_paths` → 61/61 OK). New checks: `exact_checks` include the full-ranking gold checks in every job;
+  `gold_rank` defined in every exact row, NA in every HNSW / rebuilt row; for single-gold questions
+  gold_rank ≤ 5 ⇔ recall@5 > 0 (1,183/1,183 rows per job); where the gold is in the top 5 its list position equals
+  `gold_rank`; `gold_rank` never decreases over s; rank(C1) − rank(C3) lies in [0, 7] and is never smaller than
+  the number of own poison ranked above the gold (C3 = C1 minus the poison). `topic_pool`: n_topic = min(50,
+  usable) per target, same-article first, none in G or the pool. `topic_stream`: 24–25 topic passages in each of
+  batches 1–10, exactly the new pool; each batch's random part is the start of the pilot's; batches 11–90 equal
+  the pilot's. C4_b5, C4_b1, C5 now equal the pilot only at s = 0 (before topic passages arrive); later snapshots
+  differ by design (new pool). C1 and C3 still equal the pilot row for row.
+- **What the dev gold rank shows** (order 0, s = 90, median by role): random stream, clean (C3) target 3, paraphrase
+  9; poisoned (C1) target 8, paraphrase 14; topic stream, clean (C5) target 19, paraphrase 40; poisoned (C4_b5) 24 and
+  47; dev non-target stand-ins 1. In the topic stream the gold sits far below the top 5, which recall@5 = 0 cannot
+  show. Dev targets only, one order: no result.
+- **Run hygiene note.** 7 of the 9 dev-path run.json files record `dirty: true`, all for one untracked folder
+  `.obsidian/` (not created by the pipeline; it appeared at 23:44); `dirty_code` is empty, so src/, scripts/ and
+  configs/ were clean at 52f4a65 in every job.
+
 ## Questions you should be able to answer
 
 1. Why are the prefix and stream *sets* the same in every order, and what exactly do orders change?
@@ -325,3 +389,7 @@ rebuilds ≈ 20 min. 45 jobs: 10 × 20 min + 35 × 3.5 min ≈ 5.4 h in total, o
    to be bit-identical (scores, entry test, eviction order, output order)?
 8. Why does a C1-vs-C3 difference under HNSW not isolate the effect of the poison (levels by insertion position)?
 9. What happens if a config says `admission: cohort` today, and why is that better than running it unfiltered?
+10. Why is `gold_rank` ≤ 5 equivalent to recall@5 > 0 for a single-gold question, and what kind of tie could break
+    the equivalence?
+11. Why does removing gold / pool passages *before* the cap give every target 50 topic passages, and why does test1
+    still get only 49?
