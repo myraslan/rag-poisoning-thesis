@@ -65,7 +65,7 @@ stream:
   hnsw_flat_tol: 1.0e-5             # every HNSW-returned score must equal the flat score within this
 
 rebuild:                            # protocol §5.3
-  conditions: [C1, C3, C4_b5, C4_b1, C5]
+  conditions: [C1, C3]
   snapshots: [0, 45, 90]
   R: 2                              # pilot value; final runs R = 5
   perm_offset: 200                  # vector permutation SeedSequence([base_seed, o, 200 + r])
