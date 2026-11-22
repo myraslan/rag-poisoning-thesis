@@ -1,0 +1,5 @@
+stem,table,identical,detail,new_only_columns
+C1_o0,measures,True,2850 rows x 36 columns identical,role;poison_variant;n_own_admitted
+C1_o0,graph_poison,True,225 rows x 12 columns identical,
+C1_o0,graph_summary,True,9 rows x 24 columns identical,
+C1_o0,insertion,True,100025 rows x 6 columns identical,
