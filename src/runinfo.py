@@ -25,8 +25,9 @@ def _git(*args):
 
 def git_state():
     """Commit and dirty flag of the working tree (untracked files count as dirty only if not ignored)."""
+    status = _git("status", "--porcelain")
     return {"commit": _git("rev-parse", "HEAD"), "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
-            "dirty": bool(_git("status", "--porcelain"))}
+            "dirty": bool(status), "dirty_files": status.splitlines()}
 
 
 def versions():
