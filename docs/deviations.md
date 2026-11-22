@@ -31,3 +31,6 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
 - 2026-11-22 · Final-protocol code (pilot and Freeze-B engineering) was written on 22 Nov rather than from 23 Nov:
   the author asked the manager to continue autonomously overnight. Dev targets and stand-in questions only; no final
   target, paraphrase or non-target question was embedded or searched · author's instruction · reported 22 Nov.
+- 2026-11-22 · Progress e-mails to Dr. Dag (plan: 8 Dec, 12 Jan) dropped; progress is reported at the bi-weekly
+  meetings, and an e-mail is drafted only on request. The 31 Jan full draft to both supervisors is unchanged ·
+  author · 22 Nov.

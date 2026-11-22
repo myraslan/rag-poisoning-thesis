@@ -248,8 +248,8 @@ Run independent tasks in parallel. Bring in the reviewer before every gate.
 3. By Tue 1 December: I check that I own the material. Prepare a walkthrough of the code and pipeline so I can explain
    every step in my own words. If I cannot explain the design without notes, I talk to Dr. Dag before 1 December.
 4. Tue 8 December: RQ1–RQ2 results, drafts of the literature review and methodology (about 7,000 words together), a
-   draft progress e-mail to Dr. Dag, a recommendation on Tier 2 if not settled at gate 1.
-5. Tue 12 January: experiments frozen, all tables and figures, a draft e-mail to Dr. Dag, a recommendation on Tier 3
+   recommendation on Tier 2 if not settled at gate 1.
+5. Tue 12 January: experiments frozen, all tables and figures, a recommendation on Tier 3
    and the optional items.
 6. Sun 31 January: full draft as .docx for both supervisors (I send it), repeated gap search, independent review and
    a list of fixes from it.
@@ -283,8 +283,10 @@ I sign the Statement of Honor (form on eCampus) myself.
 ## Key dates
 
 - by Tue 24 November: meeting with Dr. Dag; protocol frozen on 24 November
-- Tue 8 December: end of stage 1, e-mail to Dr. Dag
-- Tue 12 January: experiments frozen, e-mail to Dr. Dag, Tier 3 decision
+- Tue 8 December: end of stage 1
+- Tue 12 January: experiments frozen, Tier 3 decision
+- Progress is reported at the bi-weekly meetings with Dr. Dag; the planned progress e-mails (8 Dec, 12 Jan) were
+  dropped on 22 Nov (author's decision). A short e-mail is drafted only if Dr. Dag asks for one.
 - Sun 31 January: draft to both supervisors (Dr. Hasan Dag, Prof. Dr. Alexander Iliev)
 - 1–9 February: their feedback; 10–16 February: revisions
 - Wed 17 February: planned submission (deadline Wed 24 February, 4 pm: USB drive at the Examination Office with the

@@ -48,7 +48,7 @@ checked; pilot run; main runs prepared; writing prepared. The two findings worth
 1. The framing (gap narrower but holds; RQ1/RQ2 probably null but informative; contribution in RQ3).
 2. The query-anchored filter may use the protected questions (the proposal said filters don't look at questions).
 3. Second dataset/retriever moves to the paper phase.
-4. What he wants in the 8 Dec e-mail.
+4. What he wants to see at the next bi-weekly meeting.
 
 ### 2.4 Questions he may ask, with short answers
 - *"If RQ1 is null, what is the contribution?"* — RQ3: the first head-to-head comparison of the two filters on a

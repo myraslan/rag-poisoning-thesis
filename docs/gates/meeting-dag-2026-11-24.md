@@ -68,7 +68,7 @@ Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepa
 2. The query-anchored filter's assumption that the defender knows the protected questions (it departs from the
    proposal's "filters do not inspect evaluation queries"; it is reported as a secondary analysis).
 3. Moving the second dataset/retriever to the paper phase.
-4. What you would like to see in the 8 December progress e-mail.
+4. What you would like to see at our next bi-weekly meeting.
 
 ## Next steps after the meeting
 
