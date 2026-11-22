@@ -34,3 +34,7 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
 - 2026-11-22 · Progress e-mails to Dr. Dag (plan: 8 Dec, 12 Jan) dropped; progress is reported at the bi-weekly
   meetings, and an e-mail is drafted only on request. The 31 Jan full draft to both supervisors is unchanged ·
   author · 22 Nov.
+- 2026-11-22 (pre-freeze, after gate 2) · Two changes from the pilot: (1) new secondary measure "gold rank" (exact
+  rank of the best gold passage), because recall@5 was 0 everywhere under the topic stream; (2) topic pool: remove
+  unusable candidates before the 50-per-target cap (exactly 50 where available; pilot code capped first, ≈ 47) ·
+  author · 22 Nov.

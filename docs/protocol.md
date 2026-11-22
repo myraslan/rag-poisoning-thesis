@@ -235,7 +235,9 @@ pure condition at s = 1..90. Every row records accepted counts.
   Topic pool **[DECIDED 22 Nov: option (b)]**. (a), rejected: same-article only (reviewer's count: about 1,890
   passages for dev + final, median 20 per target, test166 gets 0, two dev targets supply 274). (b): same-article ∪ BM25 top-50 for the original question over the full corpus
   (k1 = 0.9, b = 0.4, SQuAD-normalised tokens, IDF from the full corpus, computed in chunks with numpy/scipy only,
-  no new package), capped at 50 passages per target with same-article passages first. (b) gives every target
+  no new package), capped at 50 passages per target with same-article passages first. **[DECIDED 22 Nov]** Unusable candidates
+  (gold passages, passages already in the clean pool) are removed *before* the cap, so each target gets exactly 50
+  topic passages where enough candidates exist (the pilot removed them after the cap, ≈ 47 per target). (b) gives every target
   competitors and uses only the target question text, never outcomes.
 - **Paired clean trajectory:** the same clean arrivals without poison, for every stream and admission condition.
 
@@ -396,6 +398,8 @@ Per question × snapshot × index view × condition × order:
 - **Exact score margin:** weakest **admitted** assigned poison score − best clean score; NA if no assigned poison
   is admitted (number admitted reported). Also best poison − 5th clean.
 - **Clean support recall@5**, **agreement** (§5.1).
+- **Gold rank [DECIDED 22 Nov, secondary]:** exact rank of the question's best gold passage (1 = top), recorded at
+  every snapshot; informative where recall@5 is 0 for all questions (topic stream, pilot).
 - **Cumulative exposure (RQ3):** mean over s = 0..90 of slots/5 (primary) and of hit (secondary); mixed batch over
   s = 1..90, compared with pure over the same range.
 - **Filters:** poison rejected, realised clean rejection in the stream, accepted corpus size.
