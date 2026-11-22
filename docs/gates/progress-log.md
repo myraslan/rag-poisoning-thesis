@@ -62,3 +62,10 @@ Newest entries at the bottom. Times are local (Berlin).
   config+commit, per-poison scores, R = 5 noise floor), final configs (not run), dry-run timing with ~160 stand-in
   NQ questions (no final question is searched before Freeze B), pilot C1 o0 must reproduce exactly. Filters (C7–C14)
   stay in week 6 as planned.
+- 14:20 status of the Freeze-B engineering (branch `exp-final`, 7 commits): incremental exact search is
+  bit-identical to a full IndexFlatIP search (incl. a synthetic tie-heavy check); the pilot C1 order 0 re-run with the
+  new code is identical to the gate-2 outputs; condition schema raises on unknown/unimplemented keys; final configs
+  C1–C6 written (45 jobs = condition × order), not run. Dry run with 160 stand-in questions and R = 5 rebuilds: one C1
+  job 19.4 min (rebuilds 16 min of it); projection for all of C1–C6 ≈ 5.4 h of laptop time, longest job ≈ 20 min
+  (the review's ~20 h estimate was for the old full-rescan exact search). Dev-target runs of the new code paths
+  (budgets, stripped poison, topic stream, non-target handling) were still running.
