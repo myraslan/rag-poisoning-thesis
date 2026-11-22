@@ -39,3 +39,11 @@ Newest entries at the bottom. Times are local (Berlin).
 - Pilot agent (branch `exp-pilot`) progress so far: pipeline modules, pilot config and 5 blind dev paraphrases, pre-run
   checks (determinism, injection position, numpy exact top-5, level seeds) all passed; run in progress.
 - Progress log moved from the main tree to `gate1-protocol` to keep the pilot branch clean.
+
+## Sun 22 Nov 2026 (morning)
+
+- 05:14: the pilot agent stopped on the 5-hour usage limit (reset 07:50). Done before the stop: C1 orders 0 and 1,
+  C3 order 0 (each ~9 min); C3 order 1 was cut off after writing only its run.json. A bug (empty poison-graph table
+  for clean runs) had crashed C3 once and was fixed in fe960d5 before the cut-off.
+- 11:35: pilot agent resumed with instructions to re-run C1/C3 at one clean commit, add C4/C5 if they fit, summarise,
+  write the pipeline walkthrough and the gate-2 report.
