@@ -76,3 +76,6 @@ Newest entries at the bottom. Times are local (Berlin).
   questions without `--confirm-freeze-b`. Not built yet (week 6, raise NotImplementedError): filters, mixed injection,
   padded budgets, calibration sets.
 - NEXT (needs the author): meeting with Dr. Dag and Freeze A sign-off (24 Nov) → Freeze B → final runs C1–C6.
+- Meeting notes rewritten at the author's request as a problem → solution → evidence brief that can be handed to
+  Dr. Dag (10 problems with adopted solutions; 4 points to confirm). Rows 8 (gold-passage rank) and the topic-pool cap
+  remain proposals until the author confirms.
