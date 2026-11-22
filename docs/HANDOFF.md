@@ -27,14 +27,13 @@ Last updated: Sun 22 Nov 2026 (evening). For a new Claude Code session acting as
 | Literature | 35+ verified notes (`docs/literature/`), reading priority in its README |
 | Thesis writing | outlines in `docs/thesis/`; author drafts literature review + methodology by 8 Dec |
 
-## 3. In progress when this was written
+## 3. Last completed work (23 Nov)
 
-A code agent (started 22 Nov evening, branch `exp-final`) was implementing the author's two decisions after gate 2:
-(1) new measure **gold rank** (exact rank of the best gold passage); (2) topic pool: remove unusable candidates
-*before* the 50-per-target cap (exactly 50 per target). Both are already written into `docs/protocol.md` §4.2, §7.
-**New session: check** `git log exp-final` for its commits; then re-run `python -m scripts.check_dev_paths
-configs/dev_paths.yaml` and `python -m scripts.check_condition_schema` and confirm the pilot C1 order 0 still
-reproduces. If the agent did not finish, redo the two changes from protocol §4.2 and §7.
+Gold rank (new secondary measure) and the exactly-50 topic cap are implemented on `exp-final` (commits 2c77b5c–5a5fb59)
+and verified by the manager: `check_dev_paths` 61/61, `check_condition_schema` passed, incremental-search test 0
+differences, pilot C1 order 0 identical. Dev targets now get 49–50 topic passages (test1 only 49: not enough
+candidates). Unusable candidates also include passages already taken by an earlier target (needed for "exactly 50").
+Nothing is running.
 
 ## 4. Next steps
 

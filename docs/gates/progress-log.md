@@ -79,3 +79,10 @@ Newest entries at the bottom. Times are local (Berlin).
 - Meeting notes rewritten at the author's request as a problem → solution → evidence brief that can be handed to
   Dr. Dag (10 problems with adopted solutions; 4 points to confirm). Rows 8 (gold-passage rank) and the topic-pool cap
   remain proposals until the author confirms.
+
+## Mon 23 Nov 2026
+
+- Gold rank and topic cap (author's decisions after gate 2) implemented and verified (manager re-ran: dev paths
+  61/61, schema checks passed, incremental search 0 differences; pilot C1 o0 identical). Dev topic passages per target
+  now 49–50 (test1: 49, only 51 candidates). `.obsidian/` (author's editor folder) added to `.gitignore` so runs are
+  not marked dirty. `docs/HANDOFF.md` updated. Waiting for the author: meeting with Dr. Dag, then Freeze A.
