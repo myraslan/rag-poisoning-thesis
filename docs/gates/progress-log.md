@@ -47,3 +47,6 @@ Newest entries at the bottom. Times are local (Berlin).
   for clean runs) had crashed C3 once and was fixed in fe960d5 before the cut-off.
 - 11:35: pilot agent resumed with instructions to re-run C1/C3 at one clean commit, add C4/C5 if they fit, summarise,
   write the pipeline walkthrough and the gate-2 report.
+- Pilot finished (10 runs from commit a2698a4, ~55 min; all checks passed). Manager recomputed the C1 headline numbers
+  from the raw Parquet files: identical. `exp-pilot` merged into `gate1-protocol` (AI-log conflict resolved by keeping
+  both sides). Gate-2 one-page report: `docs/gates/gate2-report.md`; agent's full report: `docs/gates/gate2-pilot.md`.
