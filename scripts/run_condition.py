@@ -56,6 +56,8 @@ U = CL.load_universe(cfg, with_topic=with_topic)
 Q, qmeta = CL.load_queries(cfg)
 t_load = round(time.time() - t0, 1)
 print(f"universe {U.info} loaded in {t_load} s; questions: {[q['question_id'] for q in qmeta]}", flush=True)
+GRAPH_POISON_COLS = ["condition", "order", "s", "index", "rebuild", "faiss_id", "passage_id", "target_id", "level",
+                     "indeg0", "clean_frac_below", "clean_frac_le"]
 INT_COLS = ["ef", "rebuild", "best_rank", "exact_rank_best_poison", "n_own_inserted", "wide_tie_reorder"]
 
 for c in conds:
@@ -86,8 +88,8 @@ for c in conds:
         m = pd.DataFrame(res["measures"] + rb["measures"])
         m = m.astype({col: "Int64" for col in INT_COLS if col in m})
         m.to_parquet(f"{stem}_measures.parquet", index=False)
-        pd.DataFrame(res["graph_poison"] + rb["graph_poison"]).astype({"rebuild": "Int64"}).to_parquet(
-            f"{stem}_graph_poison.parquet", index=False)
+        gp = pd.DataFrame(res["graph_poison"] + rb["graph_poison"], columns=GRAPH_POISON_COLS)  # empty without poison
+        gp.astype({"rebuild": "Int64"}).to_parquet(f"{stem}_graph_poison.parquet", index=False)
         pd.DataFrame(res["graph_summary"] + rb["graph_summary"]).astype({"rebuild": "Int64"}).to_parquet(
             f"{stem}_graph_summary.parquet", index=False)
         ins = pd.DataFrame(res["insertion"], columns=["faiss_id", "row", "passage_id", "kind", "step", "s"])
