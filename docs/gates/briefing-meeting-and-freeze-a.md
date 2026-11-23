@@ -26,8 +26,9 @@ Seven blocks: testbed reproduced exactly; literature checked; protocol written a
 checked; pilot run; main runs prepared; writing prepared. The two findings worth saying aloud:
 - The trial's claim "HNSW misses disappear at higher efSearch" was wrong: test21 stays lost in 18 of 68 cases even at
   efSearch 128.
-- The trial's three **seeds** never changed the poison's position in the HNSW graph, because FAISS assigns **HNSW
-  levels** by insertion position. Now fixed: every **arrival order** seeds the level generator.
+- The trial's three **seeds** changed the poison's neighbours in the HNSW graph but never its **HNSW levels**
+  (graph floors): FAISS draws levels by insertion position, and the poison was always inserted at the same position.
+  Now fixed: every **arrival order** seeds the level generator, so both neighbours and levels vary.
 
 ### 2.2 The ten problems and solutions (the table) — what each row means
 
