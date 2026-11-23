@@ -41,7 +41,7 @@ checked; pilot run; main runs prepared; writing prepared. The two findings worth
 | 5 Cohort fairness | An all-poison injection batch makes the cohort filter look good; it may also reject legitimate groups of related passages. | Controls: **mixed injection batch**, constant batch size across budgets, budget 1, same-topic and duplicate clean batches, two threshold conventions; "useful protection" defined before seeing results. |
 | 6 Calibration | The trial set its threshold on the data it tested. | Separate 5,000-passage **calibration set**; fixed **quantile** rule; the real false-positive rate in the stream is reported. |
 | 7 Bad records | Some released questions are outdated or ill-posed. | Written rejection rules **R1–R4**; 6 replaced in fixed **reserve** order (no cherry-picking). |
-| 8 Recall | With many same-topic passages, **recall@5** is always 0, so it says nothing. | Add the rank of the **gold passage** as a measure (needs your OK). |
+| 8 Recall | With many same-topic passages, **recall@5** is always 0, so it says nothing. | Add the rank of the **gold passage** as a measure (decided 22 Nov, implemented and checked 23 Nov). |
 | 9 Compute | 4 GB laptop GPU. | Exact search updated incrementally (identical results): main runs ≈ 5.4 h; answers on free Colab. |
 | 10 Scope | The journal goal could bloat the thesis. | Second dataset/retriever → paper phase; adaptive attacker decided 12 Jan; filter statistics **frozen**; retrieval-time monitor = future work. |
 
@@ -88,9 +88,9 @@ Decisions already taken (you approved my recommendations on 22 Nov): frozen filt
 same-article + BM25 passages; blind paraphrases as base; Δ = 0.10; R = 5 rebuilds; answers also on the topic stream;
 Colab for answers; APA citations.
 
-Still open for you before signing: (1) add the gold-passage rank measure — recommended yes; (2) keep the pilot's way
-of capping the topic pool (50 candidates per target before removing gold/pool passages) — recommended yes;
-(3) anything Dr. Dag asks to change.
+Decided after the pilot (22 Nov) and implemented (23 Nov): gold-passage rank added as a secondary measure; topic pool
+gives exactly 50 passages per target where enough candidates exist (unusable ones removed first). Still open before
+signing: only anything Dr. Dag asks to change.
 
 How to sign: tell me "Freeze A approved" (plus any changes). I record the date, the commit and the file hashes in
 the protocol, then start Freeze B and the main runs.

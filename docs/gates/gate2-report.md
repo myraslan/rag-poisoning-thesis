@@ -38,9 +38,9 @@ be timed before Freeze B; recall@5 is uninformative under the topic stream; the 
 and mojibake (harmless, documented).
 
 **What I need from you (proposed for Freeze B; protocol changes need your consent).**
-1. Add a secondary measure "exact rank of the best gold passage" (like the poison rank already logged), because
-   recall@5 is 0 in the topic stream: **yes (recommended)** / no.
-2. Cap topic candidates at 50 *before* removing gold and pool passages (pilot behaviour) **(recommended: keep, simpler,
-   documented)** / after (protocol wording; more passages per target).
+1. ~~Add a secondary measure "exact rank of the best gold passage"~~ **Decided 22 Nov: yes; implemented and checked
+   23 Nov.**
+2. ~~Cap topic candidates before or after removing unusable passages~~ **Decided 22 Nov: remove first, exactly 50 per
+   target where available; implemented 23 Nov (dev targets: 49–50).**
 3. Hand-check 1–2 of the 6 examples in `docs/gates/gate2-pilot.md` (5 minutes): needed so you can vouch for the
    numbers.
