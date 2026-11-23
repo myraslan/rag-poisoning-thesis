@@ -29,7 +29,7 @@ at efSearch 64 and 128".
 **Only the ported code in this repo** (`src/`, `scripts/`, `configs/`) in the new `.venv`. None of the trial's
 scripts (`thesis-test-1/src/*.py`, `run_all.sh`) were run. The trial folder was used only as a read-only source
 of the outputs to compare against, and in 4a of its cached embeddings, copied to `data/emb_trial/` first.
-`results/trial_n{N}/` is the 4b run and `results/repro4a_trial_n{N}/` is the 4a run.
+`results/trial/n{N}/` is the 4b run and `results/trial/repro4a_n{N}/` is the 4a run.
 
 On 16–17 Nov the stream stage was rerun for all four configs with the new detail logging switched on
 (`walkthrough/metrics.md`). Every `results.csv` was again byte-identical to the trial's, so the logging changes
@@ -230,7 +230,7 @@ test21 at 100k, per run (rows = batches with a miss; values = rows where the poi
 - **No, not in general.** At 100k, 18 test21 misses survive efSearch 128. These are all the misses of the two
   late-injection runs with seed 1 and seed 2.
 - **The trial's statement holds only for the graph it checked.** Seed 0 / early at batch 100 recovers at 64.
-- Files: `results/trial_n{N}/summary/efsearch_misses.csv`.
+- Files: `results/trial/n{N}/summary/efsearch_misses.csv`.
 
 ### test21 under HNSW, reported separately
 

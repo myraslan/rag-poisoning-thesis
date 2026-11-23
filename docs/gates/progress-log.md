@@ -86,3 +86,8 @@ Newest entries at the bottom. Times are local (Berlin).
   61/61, schema checks passed, incremental search 0 differences; pilot C1 o0 identical). Dev topic passages per target
   now 49–50 (test1: 49, only 51 candidates). `.obsidian/` (author's editor folder) added to `.gitignore` so runs are
   not marked dirty. `docs/HANDOFF.md` updated. Waiting for the author: meeting with Dr. Dag, then Freeze A.
+- Afternoon (author's requests): trial material gathered in `results/trial/` (original trial outputs and logs copied
+  from `thesis-test-1`; re-run outputs regenerated with `run_pipeline.sh` at 100k and 20k: `results.csv`
+  byte-identical to the trial's, every regenerated summary CSV identical to the committed one); `docs/ai-usage-log.md`
+  deleted (AI-use rules set aside by the author); merged agent branches and worktrees removed (only `exp-final` and
+  `main` remain); presentation brief for the 24 Nov meeting (`docs/gates/presentation-brief-2026-11-24.md`).

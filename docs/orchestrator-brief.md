@@ -198,7 +198,7 @@ Do not go beyond the core without my decision.
 3. Text: chapters in English, academic style. By the plan's rule I write the first draft of every chapter. The text
    agent makes chapter outlines, tables and figure captions from results/, proposes language and structure edits to
    my drafts, and checks consistency of terms and references. If I change this rule, the change goes to
-   `docs/deviations.md` and `docs/ai-usage-log.md`.
+   `docs/deviations.md`.
 4. Reviewer: an independent agent that does not see the work process, only finished artefacts. It reviews them as a
    supervisor and as a journal referee: logic, methodology, data leakage, thresholds overfitted on test data,
    overclaimed conclusions. It also checks for "first"-claims beyond the narrowed gap and for preprints presented as
@@ -222,7 +222,7 @@ Run independent tasks in parallel. Bring in the reviewer before every gate.
   publisher's or proceedings page was found.
 - Every cited source is saved in sources/ (PDF or screenshot); they are needed for the USB submission.
 - Report negative and unexpected results as they are; do not tune them away.
-- Keep `docs/ai-usage-log.md`: what the AI did, in which section and which part of the work. I need it for the AI-use
+- [Dropped 23 Nov 2026, author's decision: no AI-usage log is kept.] Keep `docs/ai-usage-log.md`: what the AI did, in which section and which part of the work. I need it for the AI-use
   declaration.
 - Work in Git: small commits with clear messages, one branch per direction.
 - Resources: retrieval on my laptop (GTX 1650, 4 GB; embedding 100,000 passages with Contriever took about 2,036 s,

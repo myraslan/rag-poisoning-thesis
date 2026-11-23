@@ -28,6 +28,7 @@ huggingface/
 results/**
 !results/**/
 !results/README.md
+!results/trial/README.md
 !results/**/summary/
 !results/**/summary/*.csv
 

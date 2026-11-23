@@ -1,7 +1,7 @@
 # Step 4a reproduction, N = 20000: the ported pipeline on COPIES of the trial's cached embeddings (data/emb_trial).
 # Sections are added module by module during the port (Step 3).
 name: repro4a_trial_n20000
-results_dir: results/repro4a_trial_n20000   # Step 4a: ported code on the trial's cached embeddings
+results_dir: results/trial/repro4a_n20000   # Step 4a: ported code on the trial's cached embeddings
 
 data:
   # raw inputs (obtain with: python -m scripts.fetch_data configs/data_sources.yaml)

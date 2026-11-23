@@ -1,7 +1,7 @@
 # Trial reproduction, N = 100,000 benign passages. Port of thesis-test-1 (`bash run_all.sh 100000`).
 # Sections are added module by module during the port (Step 3).
 name: trial_n100000
-results_dir: results/trial_n100000        # raw outputs; small summary CSVs in results/trial_n100000/summary/
+results_dir: results/trial/n100000        # raw outputs; small summary CSVs in results/trial/n100000/summary/
 
 data:
   # raw inputs (obtain with: python -m scripts.fetch_data configs/data_sources.yaml)
@@ -84,4 +84,4 @@ reproduction:               # Step 4 only: compare with the trial's outputs (tri
   focus:                    # NEW: one question x index type reported separately (where float drift would show first)
     question: test21
     index_type: hnsw
-    scores_reference: results/repro4a_trial_n100000   # detail log of the same stream on the trial's own embeddings
+    scores_reference: results/trial/repro4a_n100000   # detail log of the same stream on the trial's own embeddings

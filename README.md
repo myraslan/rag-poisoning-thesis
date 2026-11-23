@@ -29,7 +29,7 @@ and rebuilt HNSW), and how much do two admission filters (global Mahalanobis, co
 | 9 | `manifest/target_check.csv`, `manifest/paraphrases.csv` | **Your to-do:** check 50 targets and 50 paraphrases | 1–2 h |
 
 Logs to consult when needed: `docs/decisions.md` (every technical decision, dated), `docs/deviations.md` (every
-departure from proposal/plan/protocol), `docs/ai-usage-log.md` (for the AI-use declaration), `docs/gates/weekly-*.md`
+departure from proposal/plan/protocol), `docs/gates/weekly-*.md`
 (Sunday checks against the plan).
 
 ## Folder structure

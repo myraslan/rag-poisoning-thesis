@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat
 
-Last updated: Sun 22 Nov 2026 (evening). For a new Claude Code session acting as project manager.
+Last updated: Mon 23 Nov 2026. For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
@@ -11,9 +11,10 @@ Last updated: Sun 22 Nov 2026 (evening). For a new Claude Code session acting as
 - **Standing decisions by the author (22 Nov):** APA citations; AI use is settled by the author (do not raise with
   supervisors); no progress e-mails to Dr. Dag (bi-weekly meetings instead; draft one only on request); answers
   generated on Google Colab; target and paraphrase check was delegated to the manager (done); the author writes the
-  first draft of every thesis chapter (agents make outlines only).
+  first draft of every thesis chapter (agents make outlines only). 23 Nov: the author set the AI-use rules aside; no
+  AI-usage log is kept (`docs/ai-usage-log.md` deleted).
 - **Logs to keep updated:** `docs/gates/progress-log.md` (what happened, dated), `docs/decisions.md` (technical
-  choices), `docs/deviations.md` (every change to proposal/plan/protocol), `docs/ai-usage-log.md` (AI declaration).
+  choices), `docs/deviations.md` (every change to proposal/plan/protocol).
 
 ## 2. Where the project stands (week 3 of 15)
 
@@ -49,9 +50,11 @@ Nothing is running.
 
 ## 5. Repository layout and branches
 
-- Main folder is on branch **`exp-final`** (latest). `gate1-protocol` (worktree `.claude/worktrees/gate1`) is kept
-  equal to it by fast-forward. `lit`, `text`, `exp-pilot` are merged. `main` is still at the 16 Nov reproduction;
-  merge into `main` only after Freeze A.
-- `.claude/worktrees/` holds agent worktrees (hidden via `.git/info/exclude`); not for the author.
-- Not in git (regenerable): `data/`, raw `results/*/raw/`, PDFs in `sources/` (listed in `sources/README.md`).
+- Two branches only: **`exp-final`** (all work, checked out in the main folder) and `main` (still at the 16 Nov
+  reproduction; merge `exp-final` into `main` after Freeze A). The agent branches (`lit`, `text`, `exp-pilot`,
+  `gate1-protocol`) and their worktrees were merged and removed on 23 Nov.
+- Trial reference: everything from the October trial and its 16 Nov re-run is in `results/trial/`
+  (`original/` = copies of the trial's own outputs and logs; `n20000/`, `n100000/` = re-run outputs + summaries;
+  `repro4a_*/` = Step 4a summaries). See `results/trial/README.md`.
+- Not in git (regenerable): `data/`, raw outputs under `results/`, PDFs in `sources/` (listed in `sources/README.md`).
 - Folder map and reading list: `README.md`.

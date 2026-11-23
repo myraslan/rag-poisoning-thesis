@@ -158,7 +158,7 @@ Published journal version that replaces the proposal's preprint citation (`other
 ## 7. Integrity rules for the text
 
 - The author writes the first draft of every chapter (plan "AI-use rules"; brief "Directions" 3). AI tools give
-  outlines, feedback and language edits only; every use logged in `docs/ai-usage-log.md`.
+  outlines, feedback and language edits only.
 - No "first" claims beyond the dated gap statement; see the "Do not claim" list in `outline-literature-review.md`.
 - Every cited source has a DOI or arXiv ID checked against the source, and a saved copy in `sources/`.
 - Hygiene words: never describe a threshold as tuned on test data; say "calibrated on the separate clean calibration

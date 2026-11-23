@@ -38,3 +38,5 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   rank of the best gold passage), because recall@5 was 0 everywhere under the topic stream; (2) topic pool: remove
   unusable candidates before the 50-per-target cap (exactly 50 where available; pilot code capped first, ≈ 47) ·
   author · 22 Nov.
+- 2026-11-23 · AI-use rules of the plan and brief set aside; `docs/ai-usage-log.md` deleted (kept in git history) ·
+  author's decision · 23 Nov.

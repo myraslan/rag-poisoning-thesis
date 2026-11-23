@@ -220,7 +220,7 @@ lengths, thresholds τ, realised calibration rejection, topic-pool sizes, runtim
   "pilot"; do not copy that usage (`glossary.md`).
 - **T10** *Provisional caption:* "Initial NQ trial with 100,000 random clean passages: retrieval success at injection
   and at batch 100 and poison slots, by search and injection time (recomputed from the trial's outputs)." Feeds:
-  `results/trial_n100000/summary/rsr_summary.csv` (and `repro4a_*` for the identity check). Numbers by script, not
+  `results/trial/n100000/summary/rsr_summary.csv` (and `repro4a_*` for the identity check). Numbers by script, not
   from proposal Table 2.
 - Author decision: keep here (default) or move to a §5.0 "Preliminary results".
 
@@ -233,7 +233,7 @@ lengths, thresholds τ, realised calibration rejection, topic-pool sizes, runtim
   dataset attribution and licences kept for redistributed text (proposal §4.4); dual-use note (defensive measurement,
   released attack only, no new attack).
 - AI use: what AI tools did (code port, protocol drafting, paraphrase drafting, delegated target/paraphrase check,
-  outlines) and the author's role; pointer to Appendix E (`docs/ai-usage-log.md`, `docs/deviations.md`).
+  outlines) and the author's role; pointer to Appendix E (`docs/deviations.md`).
 
 ---
 
@@ -251,7 +251,7 @@ lengths, thresholds τ, realised calibration rejection, topic-pool sizes, runtim
 | T7 | Admission rules | 4.8 | protocol §6 | design table |
 | T8 | Calibration | 4.8 | calibration outputs | yes |
 | T9 | Primary comparisons and decision rules | 4.10 | protocol §8 | design table |
-| T10 | Trial summary | 4.11 | `results/trial_n100000/summary/` | yes |
+| T10 | Trial summary | 4.11 | `results/trial/n100000/summary/` | yes |
 | CS1–CS3 | Code snippets | 4.6, 4.8 | pipeline code after Freeze B | — |
 
 ## Protocol → methodology map

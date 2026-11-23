@@ -156,7 +156,7 @@ original draw files are unchanged. Alias notes for Freeze C: `manifest/alias_not
 
 Rules: same fact and same correct and incorrect answers; natural; no 3-word sequence shared with the original
 outside named entities (checked by script); named entities kept; no added hints; ambiguity of the original kept.
-Two AI drafts exist, both logged in `docs/ai-usage-log.md`:
+Two AI drafts exist:
 `manifest/paraphrases_draft.csv` (drafter saw question, correct answer **and the gold passage text**; never the
 poison or the incorrect answer) and `manifest/paraphrases_draft_blind.csv` (drafter saw only question and correct
 answer). A paraphrase that borrows gold-passage wording raises the gold passage's score and biases the primary RQ1

@@ -156,7 +156,7 @@ Full outline: `outline-methodology.md`. Summary:
 | 4.9 Answer generation and labelling | 550 | W6 (after Freeze C) | protocol §8.1 |
 | 4.10 Statistical analysis and decision rules | 550 | W6 | protocol §8.2–8.3; T9 |
 | 4.11 Preliminary study (trial) and reproduction | 300 | W6 | proposal §4.3; `docs/reproduction.md`; T10 |
-| 4.12 Reproducibility, ethics and AI use | 250 | W6, final W13 | protocol §9; proposal §4.4; `docs/ai-usage-log.md` |
+| 4.12 Reproducibility, ethics and AI use | 250 | W6, final W13 | protocol §9; proposal §4.4 |
 
 Figures/tables of Chapter 4 (captions in `outline-methodology.md`): **F2** design diagram, **F3** corpus layout,
 **T2** decision and freeze summary (optional), **T3** data sources and pins, **T4** question sets and exclusions,
@@ -332,5 +332,5 @@ as labelled exploratory results instead.
 | B Manifest | Final targets, non-targets, exclusion counts, target-check decisions (R1–R4), paraphrases with decisions; no poison texts in full (identifiers and hashes only; author decides whether to print poison) | `manifest/targets_final_checked.csv`, `manifest/target_check.csv`, `manifest/paraphrases.csv`, `manifest/nontarget_final.csv`, `manifest/exclusions.csv` | W13 |
 | C Configurations and commands | One table: config file → command → output directory → runtime | protocol §9, §11; `run.json` files | W13 |
 | D Additional results | Per-order trajectories, secondary tables that do not fit Ch. 5 | `results/` | W11–W13 |
-| E AI-use declaration | Per SRH requirements and Dr. Dag's guidance; built from `docs/ai-usage-log.md`; includes the delegated target and paraphrase check and the AI drafting of paraphrases | `docs/ai-usage-log.md`, `docs/deviations.md` | W13 |
+| E AI-use declaration | Per SRH requirements and Dr. Dag's guidance; includes the delegated target and paraphrase check and the AI drafting of paraphrases | `docs/deviations.md` | W13 |
 | F Code and data availability | Archive name, README, reproduction instructions, pinned revisions and hashes, licence notes for redistributed benchmark text | `README.md`, `docs/reproduction.md`, `configs/data_sources.yaml` | W14 |
