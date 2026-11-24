@@ -1,5 +1,5 @@
-# Shared settings of the FINAL retrieval runs C1-C6 (protocol §4.4, §9). Not run by itself: the condition-group
-# configs (final_c01_c03.yaml, final_c04_c05.yaml, final_c06.yaml) name this file as `base:`; each of their
+# Shared settings of the FINAL retrieval runs C1-C5 (protocol §4.4, §9). Not run by itself: the condition-group
+# configs (final_c01_c03.yaml, final_c04_c05.yaml) name this file as `base:`; each of their
 # top-level keys replaces the key of the same name here (src/config.load_run_config, one level, no deep merge).
 # Written 22 Nov 2026, BEFORE Freeze B; NOT RUN. The final question set may only be embedded and searched after
 # Freeze B: scripts.build_layout and scripts.run_condition refuse these configs without --confirm-freeze-b.
@@ -7,7 +7,6 @@
 # Stages, after Freeze B:
 #   python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b   # caches for C1-C3 (+ topic pool)
 #   python -m scripts.build_layout  configs/final_c04_c05.yaml --confirm-freeze-b   # topic pool of the 50 finals
-#   python -m scripts.build_layout  configs/final_c06.yaml     --confirm-freeze-b   # prefix-stripped poison
 #   python -m scripts.run_condition configs/final_cXX.yaml --list-jobs              # then one job per call:
 #   python -m scripts.run_condition configs/final_cXX.yaml --job N --confirm-freeze-b
 name: final
@@ -55,7 +54,6 @@ poison:                             # protocol §2.4; texts rebuilt from the raw
   raw: data/raw/poisonedrag_nq.json
   separator: "."                    # released = question + "." + adv_text
   released: {cache: poison_released_final}
-  stripped: {cache: poison_stripped_final}    # adv_text alone (C6)
 
 layout:                             # protocol §2.6 steps 1-3: the SAME file as the pilot (recomputed and compared)
   seed: [20261124, 99]
@@ -72,7 +70,7 @@ stream:
   hnsw: {M: 16, efConstruction: 200}
   ef_search: [32, 128]
   level_seed_incremental: 1000      # index.hnsw.rng = RandomGenerator(1000 + o) before the first add()
-  n_children: 6                     # SeedSequence([base_seed, o]).spawn(6) (4 mixed shuffle, 5 padding: unused in C1-C6)
+  n_children: 6                     # SeedSequence([base_seed, o]).spawn(6) (4 mixed shuffle, 5 padding: unused in C1-C5)
   hnsw_flat_tol: 1.0e-5
   exact_search: incremental         # src/exact_incremental.py (review gate 2, M2)
   exact_check_snapshots: [0, 1, 45, 90]   # full IndexFlatIP search here; any difference stops the job
@@ -94,7 +92,8 @@ topic:                              # protocol §2.6 step 4, §4.2 option (b) (p
   bm25_k1: 0.9
   bm25_b: 0.4
   bm25_top: 50
-  cap_per_target: 50
+  cap_per_target: 20                # decided 25 Nov (was 50)
+  same_article_order: bm25          # same-article passages ranked by BM25 score (decided 25 Nov)
   exclude_before_cap: true          # G / pool / earlier targets' passages removed BEFORE the cap (decided 22 Nov)
   batches: [1, 10]
   out: data/processed/topic_pool_final.parquet

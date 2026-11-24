@@ -1,15 +1,18 @@
 """Topic pool for the topic-focused stream (protocol §2.6 step 4, §4.2 option (b)). NEW code, not a port.
 
 Per target:
-  same-article = every corpus passage whose title equals the title of one of the target's gold passages
-                 (corpus file order);
+  same-article = every corpus passage whose title equals the title of one of the target's gold passages, in the
+                 order set by topic.same_article_order (required): "bm25" = by the BM25 score below, highest
+                 first, ties by corpus position (final runs and dev_paths, decided 25 Nov with the cap of 20);
+                 "corpus" = corpus file order (the gate-2 pilot, kept so that its pool is reproducible);
   BM25 top-50  = Okapi BM25 of the ORIGINAL question over the full corpus (title + " " + text), k1 = 0.9, b = 0.4,
                  SQuAD-normalised tokens (src/manifest.norm), IDF from the full corpus, computed in chunks with numpy;
   candidates   = same-article first, then BM25 in rank order, de-duplicated;
   topic pool   = with topic.exclude_before_cap = true (protocol §4.2, decided 22 Nov; final runs and dev_paths):
                  candidates minus G minus the clean pool minus passages already taken by an earlier target, THEN
-                 the first 50 (so a target gets exactly 50 wherever at least 50 usable candidates exist);
-                 with false (the gate-2 pilot, kept so that the pilot's pool is reproducible): the first 50
+                 the first cap_per_target (final: 20, decided 25 Nov; so a target gets exactly 20 wherever at least
+                 20 usable candidates exist);
+                 with false (the gate-2 pilot, cap 50, kept so that the pilot's pool is reproducible): the first 50
                  candidates, then minus G, the pool and earlier targets' passages (44-49 per target).
 A candidate already in the pool stays where it is. A passage that is a candidate for two targets is kept once, for
 the first target in target order (logged). Per target the log gives the candidates available after the exclusions
@@ -95,6 +98,10 @@ def build(cfg, targets, qtext, gold_of, gold_ids, pool_set, where=None, log=prin
         raise ValueError("topic.exclude_before_cap must be stated (true: protocol §4.2 as decided 22 Nov; "
                          "false: the gate-2 pilot's order)")
     before = tc["exclude_before_cap"]
+    same_order = tc.get("same_article_order")
+    if same_order not in ("bm25", "corpus"):
+        raise ValueError("topic.same_article_order must be stated: 'bm25' (final rule, decided 25 Nov) or 'corpus' "
+                         "(the gate-2 pilot's order)")
     cap = tc["cap_per_target"]
     where = where or {}
     qtoks = {t: norm(qtext[t]).split() for t in targets}
@@ -108,6 +115,8 @@ def build(cfg, targets, qtext, gold_of, gold_ids, pool_set, where=None, log=prin
         gtitles = {titles[pos[g]] for g in golds}
         same = [i for i, tt in enumerate(titles) if tt in gtitles]
         sc = bm25_scores(qtoks[t], lengths, post, tc["bm25_k1"], tc["bm25_b"])
+        if same_order == "bm25":
+            same = sorted(same, key=lambda i: (-sc[i], i))                    # score desc, then corpus position
         order = np.lexsort((np.arange(len(sc)), -sc))[:tc["bm25_top"]]        # score desc, then corpus position
         bm_rank = {int(i): r + 1 for r, i in enumerate(order)}
         cand, seen = [], set()
@@ -141,6 +150,7 @@ def build(cfg, targets, qtext, gold_of, gold_ids, pool_set, where=None, log=prin
                              bm25_rank=bm_rank.get(i), bm25_score=float(sc[i]), title=titles[i]))
         info["per_target"][t] = dict(gold_titles=sorted(gtitles), n_same_article=len(same),
                                      n_candidates=n_cand, exclude_before_cap=before,
+                                     same_article_order=same_order,
                                      n_screened=len(cand), removed_gold=n_g, removed_pool=n_p,
                                      removed_pool_in_prefix=n_where["prefix"],
                                      removed_pool_in_stream=n_where["stream"],

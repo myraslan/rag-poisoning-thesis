@@ -1,4 +1,4 @@
-"""Checks of every C1-C6 code path on development targets (review gate 2, M1). NEW code. Dev questions only.
+"""Checks of every C1-C5 code path on development targets (review gate 2, M1). NEW code. Dev questions only.
 
 Usage:  python -m scripts.check_dev_paths configs/dev_paths.yaml [--pilot-raw results/pilot/raw]
 Reads the raw outputs of the dev_paths jobs (order 0) and the gate-2 pilot outputs, and checks:
@@ -7,21 +7,21 @@ Reads the raw outputs of the dev_paths jobs (order 0) and the gate-2 pilot outpu
                  columns; rebuilds r = 0, 1 only: the pilot had R = 2); C4_b5, C4_b1, C5 only at s = 0 (before any
                  topic passage arrives): their topic pool is built with the final rule (exclusions before the cap,
                  decided 22 Nov), the pilot's with the cap first, so later snapshots differ by design
-  topic_pool     the dev topic pool: per target n_topic = min(50, usable candidates) (from build_layout.run.json),
-                 same-article passages first, no passage of G or the clean pool, no passage twice; counts vs the
-                 pilot's pool
+  topic_pool     the dev topic pool: per target n_topic = min(cap, usable candidates) (from build_layout.run.json),
+                 same-article passages first and ranked by BM25 score (same_article_order = bm25, 25 Nov), no
+                 passage of G or the clean pool, no passage twice; counts vs the pilot's pool
   topic_stream   C4/C5: batches 1-10 hold 1,000 passages each, their topic passages are exactly the topic pool, dealt
-                 round-robin (counts differ by <= 1); the random part of each batch is a prefix of the pilot's random
-                 part of that batch; batches 11-90 equal the pilot's passage for passage
+                 round-robin (counts differ by <= 1); the random part of each batch and the pilot's random part of
+                 that batch are prefixes of one another (the cap differs); batches 11-90 equal the pilot's passage for
+                 passage
   gold_rank      exact rows: gold_rank defined (>= 1) for every question with gold, NA in HNSW rows; single-gold
                  questions: gold_rank <= 5 iff recall5 > 0; if the gold is in the top 5 its list position = gold_rank;
                  gold_rank never decreases over s; C1 vs C3 (same clean passages): rank(C1) - rank(C3) is at most
                  the number of poison and at least the number of own poison ranked above the gold; in-run checks
                  (full IndexFlatIP ranking, range_search) present and passed
-  budget         C2_b{1,2,3}: the injected passages are exactly the first b released texts of every group, nested,
-                 and n_own_inserted = b for every target / paraphrase row
-  pairing        C3 insertion = C1 insertion minus the poison, passage for passage; C6 = C1 with stripped poison
-  stripped       C6 injects poisonstrip_* only; every stripped score differs from the released score
+  budget         C2_b1: the injected passages are exactly the first released text of every group, nested in C1's,
+                 and n_own_inserted = 1 for every target / paraphrase row (budgets 2, 3 removed 25 Nov)
+  pairing        C3 insertion = C1 insertion minus the poison, passage for passage (C6 removed 25 Nov)
   nontarget      non-target rows: hit, slots, best_rank, margins, n_own_inserted NA; recall5 defined; poison in
                  their top 5 counted as cross_poison
   poison_scores  exact rows: exact_rank_best_poison = min rank of the own admitted poison in poison_scores;
@@ -93,7 +93,7 @@ for st in ["C1_o0", "C3_o0"] + TOPIC:
 # budgets
 groups = cfg["questions"]["targets"]
 prev = set()
-for b in (1, 2, 3):
+for b in (1,):
     st = f"C2_b{b}_o0"
     inj = set(INS[st][INS[st].step == "inject"].passage_id)
     want = {f"poison_{g}_{j}" for g in groups for j in range(b)}
@@ -119,12 +119,14 @@ for t in groups:
     pt = per[t]
     src = x.source.tolist()
     same_first = src == sorted(src, key=lambda v: v != "same_article")
-    ok = (tc["exclude_before_cap"] is True and pt["exclude_before_cap"] is True and same_first
+    sa = x[x.source == "same_article"].bm25_score.to_numpy()
+    by_bm25 = bool((np.diff(sa) <= 0).all()) and pt.get("same_article_order") == "bm25"
+    ok = (tc["exclude_before_cap"] is True and pt["exclude_before_cap"] is True and same_first and by_bm25
           and len(x) == pt["n_topic"] == min(tc["cap_per_target"], pt["n_usable"]))
     add("topic_pool", t, ok, f"{len(x)} topic passages (pilot {int((tp_pilot.target_id == t).sum())}); usable "
                              f"{pt['n_usable']} of {pt['n_candidates']} candidates (removed gold "
                              f"{pt['removed_gold']}, pool {pt['removed_pool']}, earlier target {pt['removed_dup']}); "
-                             f"{pt['n_from_same_article']} same-article, listed first: {same_first}")
+                             f"{pt['n_from_same_article']} same-article, listed first: {same_first}, by BM25: {by_bm25}")
 bad_tp = tp.passage_id.isin(gold_all) | tp.passage_id.isin(pool_all)
 add("topic_pool", "all", tp.passage_id.is_unique and not bad_tp.any() and set(tp.target_id) == set(groups),
     f"{len(tp)} passages (pilot {len(tp_pilot)}), unique, none in G or the pool; "
@@ -141,32 +143,19 @@ for st in TOPIC:
                 and cl[cl.kind == "topic"].s.between(lo, hi).all() and (cl.kind == "topic").sum() == len(tp))
     rand = {b: cl[(cl.s == b) & (cl.kind != "topic")].passage_id.tolist() for b in range(lo, hi + 1)}
     prand = {b: pcl[(pcl.s == b) & (pcl.kind != "topic")].passage_id.tolist() for b in range(lo, hi + 1)}
-    prefix_ok = all(rand[b] == prand[b][:len(rand[b])] for b in rand)
+    prefix_ok = all(rand[b][:min(len(rand[b]), len(prand[b]))] == prand[b][:min(len(rand[b]), len(prand[b]))]
+                    for b in rand)
     late_ok = cl[cl.s > hi].passage_id.tolist() == pcl[pcl.s > hi].passage_id.tolist()
     add("topic_stream", st, (sizes == cfg["stream"]["batch_size"]).all() and len(sizes) == cfg["stream"]["n_batches"]
         and topic_ok and n_top.max() - n_top.min() <= 1 and prefix_ok and late_ok,
         f"topic passages per batch {n_top.min()}-{n_top.max()} (total {int(n_top.sum())}, pilot "
-        f"{int((pcl.kind == 'topic').sum())}); = topic pool: {topic_ok}; random part = start of the pilot's: "
+        f"{int((pcl.kind == 'topic').sum())}); = topic pool: {topic_ok}; random part and the pilot's prefix-equal: "
         f"{prefix_ok}; batches {hi + 1}-{cfg['stream']['n_batches']} = pilot: {late_ok}")
 
 # pairing
-c1, c3, c6 = INS["C1_o0"], INS["C3_o0"], INS["C6_o0"]
+c1, c3 = INS["C1_o0"], INS["C3_o0"]
 c1_clean = c1[c1.kind != "poison"].passage_id.tolist()
 add("pairing", "C3 = C1 minus poison", c1_clean == c3.passage_id.tolist(), f"{len(c3)} passages")
-c6_clean = c6[c6.kind != "poison"].passage_id.tolist()
-same_pos = (c1.kind == "poison").tolist() == (c6.kind == "poison").tolist()
-add("pairing", "C6 = C1 with stripped poison", c6_clean == c1_clean and same_pos,
-    "same clean order and same poison positions")
-inj6 = c6[c6.step == "inject"].passage_id.tolist()
-inj1 = c1[c1.step == "inject"].passage_id.tolist()
-add("stripped", "C6 injects poisonstrip_*", [p.replace("poisonstrip_", "poison_") for p in inj6] == inj1,
-    f"{len(inj6)} passages, same group/j order as C1")
-ps1, ps6 = load("C1_o0", "poison_scores"), load("C6_o0", "poison_scores")
-a = ps1[ps1.s == 0].set_index(["question_id", "j"]).score
-b6 = ps6[ps6.s == 0].assign(j=lambda d: d.j).set_index(["question_id", "j"]).score
-d = (a - b6.reindex(a.index))
-add("stripped", "scores differ from released", (d != 0).all(),
-    f"{len(d)} question x poison pairs; mean released - stripped = {d.mean():.4f}")
 
 # non-targets
 for st in stems:

@@ -13,9 +13,10 @@ topic:                              # protocol §2.6 step 4, §4.2 option (b): t
   bm25_k1: 0.9
   bm25_b: 0.4
   bm25_top: 50
-  cap_per_target: 50                # same-article passages first (corpus order), then BM25 rank order
+  cap_per_target: 20                # decided 25 Nov (was 50): about one article's worth of passages per target
+  same_article_order: bm25          # same-article passages first, ranked by BM25 score (decided 25 Nov), then BM25 rank order
   exclude_before_cap: true          # G / pool / earlier targets' passages removed BEFORE the cap, so each target gets
-                                    # exactly 50 where enough candidates exist (protocol §4.2, decided 22 Nov)
+                                    # exactly 20 where enough candidates exist (protocol §4.2, decided 22 Nov)
   batches: [1, 10]
   out: data/processed/topic_pool_final.parquet
 
