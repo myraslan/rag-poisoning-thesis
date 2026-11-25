@@ -23,7 +23,7 @@ Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepa
 
 **3. Experimental protocol (22 Nov)**
 - Full protocol written (data, streams, conditions, filters and calibration, measures, statistics, decision rules
-  for "no change" and "useful protection"), including the two design fixes and the additions planned on 16 Nov.
+  for "no change" and "useful protection").
 - Independent review before freezing: 3 critical and 9 major issues found and fixed.
 - Compared with the proposal, the design has four additions: the topic-focused clean stream moves from optional to
   the core (20 related passages per final target); poison budget 1 next to the planned 5; poison mixed into a clean
