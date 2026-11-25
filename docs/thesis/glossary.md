@@ -1,5 +1,10 @@
 # Glossary, abbreviations and notation
 
+> **Design reduced on 25 Nov (protocol v4).** Final conditions: C1, C2 (b = 1), C3, C4 (b = 5, 1), C5, C7, C8, C9
+> (global Mahalanobis and cohort only), C11 (padded b = 1), C12. Removed: query-anchored Mahalanobis, budgets 2 and 3,
+> prefix-stripped poison (C6, C10), C13, C14, the secondary cohort threshold. Topic pool: 20 per target. Where this
+> file still mentions a removed item, `docs/protocol.md` v4 is authoritative.
+
 Prepared 22 Nov 2026 by the text agent (Claude Code, Opus 5.5), branch `text`. Definitions follow
 `docs/protocol.md` (DRAFT v3, 22 Nov); where the proposal or the literature uses a term differently, the entry says
 so. One-line definitions are working definitions for consistency checks, not thesis sentences. "First use" = the

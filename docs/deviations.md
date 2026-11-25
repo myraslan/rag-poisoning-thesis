@@ -40,3 +40,28 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   author · 22 Nov.
 - 2026-11-23 · AI-use rules of the plan and brief set aside; `docs/ai-usage-log.md` deleted (kept in git history) ·
   author's decision · 23 Nov.
+- 2026-11-25 (pre-freeze) · Design reduced from 14 to 9 conditions: removed query-anchored Mahalanobis (plan
+  addition 5; this also withdraws the 22 Nov departure from proposal §4, so all filters again see only incoming
+  passages), budgets 2 and 3 (C2, C11), prefix-stripped poison (plan addition 4; C6, C10), filters on the topic stream
+  (C13), re-estimated reference statistics (C14), the secondary cohort threshold on same-topic batches and its
+  calibration pool; C11 reduced to padded b = 1. Condition numbers kept (gaps). The plan's cut order (anchored M
+  first, then budgets 2 and 3) is applied in full and extended · each removed item answers a secondary question and
+  adds explanation more than evidence; the bottleneck is understanding and writing, not compute · author ·
+  reported 25 Nov.
+- 2026-11-25 (pre-freeze) · Topic pool cap 50 → 20 per target; same-article passages ranked by BM25 score for the
+  question (were in corpus order). Fewer than 20 allowed and logged · 20 ≈ one Wikipedia article per target (more
+  realistic: 10% instead of 25% of batches 1–10); the pilot's burial (test11) came from same-article passages at list
+  positions 4 and 9, which are kept · author · reported 25 Nov.
+- 2026-11-25 (pre-freeze) · Paraphrases of the 50 final targets regenerated with a named generator (Claude Opus 5.5,
+  `claude-opus-5-5`, blind: question and correct answer only; instructions saved verbatim; 6 rows rewritten in a
+  second round after the scripted 3-gram check; manual check by the manager, none edited). Replaces the 22 Nov set,
+  whose generator version and instructions were not recorded. Record: `manifest/paraphrase_gen/README.md` · author's
+  request for a fully named generator · author · reported 25 Nov.
+- 2026-11-25 · Second dataset and second full retriever (plan's Tier 2, proposed on 16 Nov for the paper phase)
+  dropped from the project; no longer a proposal for Dr. Dag. The proposal never included them · not needed for the
+  thesis · author · reported 25 Nov.
+- 2026-11-25 · Meeting materials (presentation brief, meeting brief, author's briefing) now describe the design
+  relative to the signed proposal (four additions), not relative to the 16 Nov plan, because Dr. Dag has seen only the
+  proposal. Proposal "frozen reference statistics" removed from the slides: it is already in proposal §4 ("The
+  reference will be frozen for the primary comparison"). Proposals to Dr. Dag: framing; four additions; three-step
+  freeze · author · reported 25 Nov.

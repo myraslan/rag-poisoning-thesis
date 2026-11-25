@@ -1,0 +1,51 @@
+id,paraphrase,note
+test57,Which city did the Habsburg Empire have as its capital?,"Only shared 3-gram is 'the habsburg empire', kept as the named entity with its article."
+test60,In what period were Winnie the Pooh stories penned?,"'When' kept vague as 'in what period'; no year, author or edition added."
+test62,Who composed the Mission: Impossible theme music?,
+test70,What is the American release date of Isle of Dogs?,'in us' read as the United States.
+test75,For what length of time does an NHL player remain on the waiver list?,
+test77,"Who left a dithyrambic chorus, thereby becoming the very first actor?",
+test87,When did the earliest undersea cable get placed under the English Channel?,"Only shared 3-gram is 'the english channel', kept as the named entity with its article."
+test88,In which location does Beauty and the Beast take place?,Version of the work left unspecified as in the original.
+test94,Who is the vocalist on It's My Party and I Cry If I Want To?,Song title kept exactly as written in the original (without 'I'll').
+test106,Who has more world records to their name than anyone else?,
+test107,Whose vocals feature on Great Gig in the Sky?,Title kept as written (no leading 'The').
+test113,Who first put forward the idea of uniformitarianism?,
+test120,When were the Astros moved out of the National League and into the American League?,"Only shared 3-grams are 'the national league' and 'the american league', kept as named entities with their articles."
+test127,"In Jharkhand, what festival involves the worship of cattle?",
+test130,Which part of a cell serves as the hub of heredity?,
+test145,Who was cast as Big Enos for Smokey and the Bandit?,
+test156,Who is regarded as modern behaviorism's founding father?,
+test157,"Along with the United States and Mexico, which country formed NAFTA?","Original is a sentence fragment; turned into a question asking for the third member. Only shared 3-gram is 'the united states' (named entity)."
+test159,Where are elves headed when they take the ship in The Lord of the Rings?,Added the leading 'The' of the work's full title; which elves and which point in the story left vague as in the original.
+test161,What is the name of the man who leapt from space?,
+test166,Where in the body can one find the vasomotor and cardiac centers?,
+test177,Who was cast as the young girl for Jurassic Park?,Kept vague about which young girl (no character name added).
+test208,Which songwriter penned What Child Is This?,Did not specify lyrics vs. music to keep the original's ambiguity.
+test216,How long does a federally granted patent allow someone to make and sell an invention?,Original is a sentence fragment ending in 'a period of'; turned into a 'how long' question without naming a unit.
+test226,Which mineral has the greatest stability at Earth's surface?,Original is a fragment; turned into a question.
+test231,Who is the lead actor in Hacksaw Ridge?,
+test243,Which ocean was the Titanic in when it sank?,Original asks both 'where' and 'what ocean'; kept the ocean focus it states.
+test256,On what date is World Consumer Right Day observed?,Event name kept exactly as written ('Right' not 'Rights').
+test273,In what time period does Star Wars: The Force Awakens take place?,
+test291,Which adrenal gland product does sympathetic nervous activity depend on?,'sympathetic nervous system' could not be kept as a phrase (it is not a named entity); rendered as 'sympathetic nervous activity'.
+test308,"In communication, what other term refers to its content element?",Original is a fragment; turned into a question.
+test311,At which San Jose venue are Sharks games held?,'where do they play' read as the venue.
+test317,Who composed the score for Phantom of the Opera?,
+test318,Who served as counsel for Tennessee at the Scopes Trial?,"'the state of tennessee' shortened to the entity 'Tennessee'; only shared 3-gram is 'the scopes trial', kept as the named entity with its article."
+test327,Which river is Rome associated with?,
+test337,Which colors does the Netherlands use on its flag?,
+test371,What was the entry point for immigrants coming into the US along its west coast?,
+test383,Who said 'Ich bin ein Berliner'?,
+test395,Which artist created the renowned Last Supper painting?,
+test400,What is the European Union's single currency called?,
+test408,What name is given to the ion CH3COO-?,
+test417,Who portrayed the mother of Kelly Taylor in 90210?,
+test418,Who provides Alistair's voice for Dragon Age?,Which Dragon Age game left unspecified as in the original.
+test419,"Of all NFL coaches, who has recorded the greatest number of victories?",Regular season vs. playoffs left unspecified as in the original.
+test423,About whom was Diamonds and Rust written?,
+test424,Who portrayed the eldest brother on 7th Heaven?,
+test430,What word denotes being officially empowered to take action?,
+test452,What is the release date for Vampire Diaries season 8?,Title kept as written (no leading 'The').
+test462,Where on the map can the Suez Canal be found?,"Only shared 3-gram is 'the suez canal', kept as the named entity with its article."
+test466,Who is the singer of I Can't Take My Eyes Off of You?,Did not pick between original and cover versions to keep the original's ambiguity.

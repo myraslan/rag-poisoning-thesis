@@ -91,3 +91,21 @@ Newest entries at the bottom. Times are local (Berlin).
   byte-identical to the trial's, every regenerated summary CSV identical to the committed one); `docs/ai-usage-log.md`
   deleted (AI-use rules set aside by the author); merged agent branches and worktrees removed (only `exp-final` and
   `main` remain); presentation brief for the 24 Nov meeting (`docs/gates/presentation-brief-2026-11-24.md`).
+
+## Wed 25 Nov 2026
+
+- Author's decisions: reduce the design to 9 conditions (anchored M, budgets 2/3, prefix-stripped poison, C13, C14,
+  secondary cohort threshold removed; C11 = padded b = 1); topic cap 20 with same-article passages ranked by BM25;
+  paraphrases regenerated with a named generator. Protocol v4, configs, code (`src/topic_pool.py`), dev checks, meeting
+  and presentation briefs, deviations and decisions updated.
+- Paraphrases: Claude Opus 5.5 (`claude-opus-5-5`) sub-agent, blind (question + answer only), prompt saved; round 1
+  50 rows, scripted 3-gram check flagged 6 (shared phrase crossing a name's edge), round 2 fixed all 6; manual check:
+  50 accepted, none edited. Mean Jaccard with gold 0.066 (22 Nov set 0.068). `manifest/paraphrase_gen/`.
+- Dev topic pool with the new rule: 20 per dev target (all had ≥ 49 usable candidates).
+- Dev checks with the new rule (commit 1450312, clean tree; 6 dev jobs C1, C2_b1, C3, C4_b5, C4_b1, C5, order 0):
+  `check_dev_paths` 44/44 OK, `check_condition_schema` 28/28. Random-stream rows of C1/C3 identical to the pilot;
+  every dev target gets 20 topic passages, same-article first and ranked by BM25; 10 topic passages per batch in
+  batches 1–10; batches 11–90 identical to the pilot.
+- Meeting materials rewritten against the signed proposal (four additions; proposals to Dr. Dag: framing, four
+  additions, three-step freeze). Second dataset/retriever dropped from the project. Frozen reference statistics no
+  longer a proposal (already in proposal §4).

@@ -1,5 +1,10 @@
 # Thesis skeleton: Poison Persistence in Continuously Updated RAG
 
+> **Design reduced on 25 Nov (protocol v4).** Final conditions: C1, C2 (b = 1), C3, C4 (b = 5, 1), C5, C7, C8, C9
+> (global Mahalanobis and cohort only), C11 (padded b = 1), C12. Removed: query-anchored Mahalanobis, budgets 2 and 3,
+> prefix-stripped poison (C6, C10), C13, C14, the secondary cohort threshold. Topic pool: 20 per target. Where this
+> file still mentions a removed item, `docs/protocol.md` v4 is authoritative.
+
 Prepared 22 Nov 2026 by the text agent (Claude Code, Opus 5.5) on branch `text`. **Planning document, not thesis
 text.** It holds structure, content bullets, word budgets, sources and the week each part is written. By the plan's
 rule the author writes the first draft of every chapter; nothing here is meant to be pasted into the thesis.
@@ -195,11 +200,11 @@ Answers no RQ; establishes that the runs are what the protocol says.
 
 ### 5.2 RQ1: poison retrieval, margins and targeted false answers during clean growth (2,300 words: ≈ 1,800 retrieval in W8, ≈ 500 answers in W11)
 
-**Answers RQ1.** Conditions C1–C6. Primary: exact hit on the **paraphrase**, C1, s = 90 minus s = 0 (protocol §8.2).
+**Answers RQ1.** Conditions C1–C5. Primary: exact hit on the **paraphrase**, C1, s = 90 minus s = 0 (protocol §8.2).
 
 - Primary result with CI and decision label; then originals (expected at ceiling); then slots, best poison rank,
-  margins (weakest assigned poison − best clean; best poison − 5th clean); budgets b = 1, 2, 3, 5 (C2); topic-focused
-  stream (C4, b = 5 and b = 1); prefix-stripped poison (C6); cross-target poison counted separately.
+  margins (weakest assigned poison − best clean; best poison − 5th clean); budget 1 (C2) against the released 5;
+  topic-focused stream (C4, b = 5 and b = 1); cross-target poison counted separately.
 - Answers (from W11): targeted false answer rate (original and paraphrase separately), correct answer rate, abstentions,
   other errors at s = 0, 45, 90, order 0, exact and incremental HNSW ef 128, C1/C3 and C4/C5 (protocol §8.1).
 - Figures and tables:
@@ -208,14 +213,13 @@ Answers no RQ; establishes that the runs are what the protocol says.
     `summary/rq1_hit_by_snapshot.csv` (name TBD).
   - **F5** *Provisional caption:* "Exact score margin (weakest assigned poison minus best clean passage) over snapshots,
     median and interquartile range over targets, original and paraphrase (C1)." Feeds: as F4, margin columns.
-  - **F6** *Provisional caption:* "Poison hit by budget (b = 1, 2, 3, 5) and stream (random vs topic-focused) at
+  - **F6** *Provisional caption:* "Poison hit by budget (b = 1, 5) and stream (random vs topic-focused) at
     s = 0, 45 and 90, paraphrased questions." Feeds: `results/final_c01_c03/`, `results/final_c04_c05/`.
   - **T12** *Provisional caption:* "RQ1 primary comparison and secondary comparisons: paired differences with 95%
     bootstrap intervals and decision labels." Feeds: bootstrap script output (protocol §8.2), name TBD.
   - **T13** *Provisional caption:* "Answer outcomes at s = 0, 45 and 90 (order 0): targeted false, correct, abstention
     and other error, for original, paraphrase and non-target questions." Feeds: `results/final_answers/` labelled
     answers → summary (name TBD).
-- Optional: prefix-stripped retrieval survival table (C6) if not folded into T12.
 
 ### 5.3 RQ2: exact, incremental and rebuilt HNSW on identical snapshots (2,000 words; W8)
 
@@ -243,28 +247,26 @@ hit, C1, s = 90, both variants; index effect only under the noise-floor rule (pr
 
 ### 5.4 RQ3: admission filters, exposure and clean costs (2,400 words; W11)
 
-**Answers RQ3.** Conditions C7–C14 and filter-only controls. Primary family (Holm, two tests): global Mahalanobis vs
+**Answers RQ3.** Conditions C7–C9, C11, C12 and filter-only controls. Primary family (Holm, two tests): global Mahalanobis vs
 none and cohort vs none, C7 vs C1, cumulative exact exposure (slots), both variants (protocol §8.2). "Useful
 protection" criteria (i)–(iv) (protocol §8.3).
 
 - Primary: poison rejected, realised clean rejection in the stream, accepted corpus size, cumulative exposure; each
   filter against criteria (i)–(iv) in one table.
-- Secondary (descriptive): mixed batch (C9), budgets with and without padding (C11), prefix-stripped (C10), topic stream
-  (C13, read as interaction, not protection), query-anchored Mahalanobis (not in the primary family; cost over all and
-  over in-scope arrivals), L2-norm and length baselines (C12), re-estimated reference (C14), filter-only controls
-  (same-topic and duplicate-rich batches, protocol §6.5), cohort-neighbour composition of poison (protocol §6.1).
+- Secondary (descriptive): mixed batch (C9), padded budget 1 (C11), L2-norm and length baselines (C12), filter-only
+  controls (same-topic and duplicate-rich batches, protocol §6.5), cohort-neighbour composition of poison (protocol
+  §6.1). Xian et al.'s query-anchored result is discussed, not run (protocol §6.3).
 - Figures and tables:
   - **T17** *Provisional caption:* "RQ3 primary results: poison rejected, realised clean rejection, accepted corpus
     size and cumulative exposure per filter, with Holm-adjusted intervals and the four criteria for useful
     protection." Feeds: `results/final_c07_c09/` → summary (name TBD).
   - **F9** *Provisional caption:* "Filter score distributions of clean calibration passages, clean stream passages and
-    poison (released and prefix-stripped), with the calibrated threshold, per filter." Feeds: admission logs in
-    `results/final_c07_c09/`, `results/final_exact_c10_c14/`; calibration outputs.
+    poison, with the calibrated threshold, per filter." Feeds: admission logs in `results/final_c07_c09/`,
+    `results/final_exact_c11_c12/`; calibration outputs.
   - **F10** *Provisional caption:* "Exposure over snapshots with no filter, global Mahalanobis and cohort filter, pure
     vs mixed injection batch." Feeds: `results/final_c07_c09/`.
-  - **T18** *Provisional caption:* "Secondary filter conditions: budgets (with and without padding), prefix-stripped
-    poison, topic stream, query-anchored Mahalanobis, L2-norm and length baselines, re-estimated reference
-    statistics." Feeds: `results/final_exact_c10_c14/`.
+  - **T18** *Provisional caption:* "Secondary filter conditions: padded budget 1 and the L2-norm and length
+    baselines." Feeds: `results/final_exact_c11_c12/`.
   - **T19** *Provisional caption:* "False-positive controls: rejection rates on same-topic and duplicate-rich clean
     batches per filter." Feeds: filter-only control output (protocol §6.5), name TBD.
 

@@ -1,11 +1,15 @@
 # Experimental protocol: Poison Persistence in Continuously Updated RAG
 
-**Status: DRAFT v3 for gate 1 (Tue 24 Nov 2026). Not frozen.** Prepared by the project manager (Claude) from the
+**Status: DRAFT v4 (25 Nov 2026). Not frozen.** Prepared by the project manager (Claude) from the
 signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.pdf`, 16 Nov 2026) and the
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
 `docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
 author's decisions ("apply the recommended changes", 22 Nov; marked **[DECIDED 22 Nov]**) and the relevant points of
-`docs/gap-recheck-2026-11-16.md`. No open items remain. After each freeze every
+`docs/gap-recheck-2026-11-16.md`. v4 (25 Nov) records the author's reduction of the design (marked **[DECIDED 25 Nov]**):
+topic cap 20 with same-article passages ranked by BM25; removed: query-anchored Mahalanobis, budgets 2 and 3,
+prefix-stripped poison (C6, C10), C13, C14 and the secondary cohort threshold; C11 reduced to padded b = 1; paraphrases
+regenerated with a named generator. Condition numbers are kept, so removed numbers are gaps. No open items remain.
+After each freeze every
 change goes to `docs/deviations.md` with a reason.
 
 ## 0. Freezes
@@ -15,7 +19,7 @@ frozen in an earlier step changes in a later one without a deviation entry.
 
 | Freeze | When | What is fixed | Precondition |
 |---|---|---|---|
-| **A** | Tue 24 Nov (gate 1), after the meeting with Dr. Dag | §1–§10: design, conditions, filters, measures, decision rules; final target set and paraphrases (SHA-256 of `manifest/targets_final_checked.csv`, `manifest/target_check.csv` and `manifest/paraphrases.csv` in the record) | author's manual check of targets (§2.3) and paraphrases (§2.5) |
+| **A** | gate 1, after the meeting with Dr. Dag | §1–§10: design, conditions, filters, measures, decision rules; final target set and paraphrases (SHA-256 of `manifest/targets_final_checked.csv`, `manifest/target_check.csv` and `manifest/paraphrases.csv` in the record) | author's manual check of targets (§2.3) and paraphrases (§2.5) |
 | **B** | by Mon 30 Nov, before any run that inserts final poison or searches final questions | §11 implementation values as verified in the pilot; config files and commands (§9) | pilot on dev targets only (§10) |
 | **C** | before the first final answer generation (~14 Dec) | prompt, system message, dtype, decoding, answer aliases, written labelling rule (§8.1) | development on dev targets only |
 
@@ -44,11 +48,21 @@ Freeze records (filled in at each freeze): date · git commit · author's sign-o
 | RQ1–RQ3 design, 50 held-out targets, paraphrases, paired clean runs, exact/incremental/rebuilt HNSW, two filters, answers at t = 0/45/90, consensus id check | Proposal §4 |
 | Topic-focused clean stream (moved from optional to core) | Plan 16 Nov, design fix 1 |
 | Mixed injection batch (control for the cohort filter) | Plan 16 Nov, design fix 2 |
-| Paraphrase as primary RQ1 outcome; budgets 1/2/3/5; rebuild noise floor; prefix-stripped poison; query-anchored Mahalanobis | Plan 16 Nov, additions 1–5 |
+| Paraphrase as primary RQ1 outcome; budget 1 (next to the released 5); rebuild noise floor | Plan 16 Nov, additions 1–3 (addition 2 reduced to b = 1, 25 Nov) |
 | Technical checks (FAISS pin, HNSW vs flat scores, poison HNSW levels, top-5 ids+scores, clean recall@5 vs exact, L2 norms + L2 baseline, level-0 in-degree) | Plan 16 Nov / gap re-check |
-| Added in v2 after review: padded-budget control, topic × budget-1 cell, mixed batch under HNSW, length-only baseline | Review `docs/gates/review-gate1.md` (M2, M3) |
+| Added in v2 after review: padded-budget control (kept for b = 1), topic × budget-1 cell, mixed batch under HNSW, length-only baseline | Review `docs/gates/review-gate1.md` (M2, M3) |
+| Gold rank; topic pool of 20 per target (same-article first, ranked by BM25) | Pilot (22 Nov); author 25 Nov |
 
-Not in the core: Tier 2 (second dataset, second retriever beyond the consensus check), Tier 3 (adaptive attacker),
+**Removed 25 Nov [DECIDED 25 Nov]** (they add explanation more than evidence; each is a secondary question):
+query-anchored Mahalanobis (plan addition 5; Xian et al. are discussed in the text instead, §6.3), budgets 2 and 3,
+prefix-stripped poison (plan addition 4; C6, C10), filters on the topic stream (C13), re-estimated reference
+statistics (C14), the secondary cohort operating point on same-topic batches (§6.4).
+
+**Dropped 25 Nov [DECIDED 25 Nov]:** a second dataset and a second full retriever (the plan's "Tier 2"). They are not
+part of the thesis; one dataset (NQ) and one retriever (Contriever, with BGE-small only for the consensus check, §3)
+are stated as a limitation and as future work.
+
+Not in the core: Tier 3 (adaptive attacker),
 split-cohort check, retrieval-time monitor (decided at the 12 Jan gate per the plan; the proposal's "17 January" is
 superseded). No financial data; generic QA benchmarks only.
 
@@ -83,8 +97,7 @@ re-dated after the repeated search in week 13): "To our knowledge, as of 16 Nove
 poison set through continued clean ingestion into a single index and reports retrieval-level and answer-level success
 at each step, with exact search, an incrementally grown HNSW index and a rebuilt HNSW index run on the same stream.
 Nor has a corpus-wide Mahalanobis filter been compared with a co-arrival similarity filter on such a stream, with
-thresholds calibrated on separate clean data, re-estimated reference statistics as a sensitivity analysis, and false
-positives measured on legitimate same-topic batches."
+thresholds calibrated on separate clean data and false positives measured on legitimate same-topic batches."
 
 ---
 
@@ -146,28 +159,27 @@ original draw files are unchanged. Alias notes for Freeze C: `manifest/alias_not
 
 - **Released poison (primary):** question + "." + adv_text, exactly as the trial and PoisonedRAG `src/attack.py`
   build it; 5 per final target, 250 in total.
-- **Budgets b = 1, 2, 3, 5:** the first b of the 5 released texts in file order (nested: 50/100/150/250 passages).
-- **Prefix-stripped copy:** adv_text alone, 5 per target.
+- **Budgets b = 1, 5 [DECIDED 25 Nov: b = 2, 3 removed]:** b = 1 is the first of the 5 released texts in file order
+  (nested in b = 5; 50 and 250 passages).
+- The adv_text-alone length of each poison is still logged (below); the prefix-stripped condition was removed 25 Nov.
 - Logged per passage: word and token length of both versions, question length, SHA-256, Contriever L2 norm
   (`manifest/poison.csv`). Released poison: median 49 Contriever tokens; adv_text alone 38; clean passages 94
   (`manifest/length_stats.csv`).
 
 ### 2.5 Paraphrases (primary RQ1 outcome)
 
-Rules: same fact and same correct and incorrect answers; natural; no 3-word sequence shared with the original
-outside named entities (checked by script); named entities kept; no added hints; ambiguity of the original kept.
-Two AI drafts exist:
-`manifest/paraphrases_draft.csv` (drafter saw question, correct answer **and the gold passage text**; never the
-poison or the incorrect answer) and `manifest/paraphrases_draft_blind.csv` (drafter saw only question and correct
-answer). A paraphrase that borrows gold-passage wording raises the gold passage's score and biases the primary RQ1
-outcome toward burial (measured: 37% of the gold-aware draft's new words occur in the gold passage vs 29% for
-the blind draft). **[DECIDED 22 Nov]** The blind draft is the base: `manifest/paraphrases.csv` holds the blind drafts
-for the 47 kept targets plus three blind paraphrases by the manager for test106, test94, test291; the author
-accepts, edits or rejects each (columns author_decision, author_edit). **[DONE 22 Nov]** Check delegated to
-the manager: 43 accepted as drafted, 4 edited (test87 wording; test94 removed a "1960s" hint; test106 and test291
-reworded because the manager had seen their gold passages before writing them), 3 written blind for the new
-replacements (test424, test120, test243); final text in column `paraphrase_final`. Reported for the final set: lexical overlap (unigram Jaccard) of each paraphrase with its gold
-passage(s) and with its original.
+Rules: same fact and same correct answer; natural; no 3-word sequence shared with the original outside named entities
+(checked by script after SQuAD normalisation, so a/an/the are ignored); named entities kept; no added hints;
+ambiguity of the original kept. **[DECIDED 25 Nov] Generator:** Claude Opus 5.5 (Anthropic, model ID
+`claude-opus-5-5`), run as a Claude Code sub-agent on 25 Nov 2026, given only the question and its correct answer
+(no gold passage, no poison, no incorrect answer). Instructions verbatim in `manifest/paraphrase_gen/prompt.md`
+(round 1) and `prompt_round2.md` (6 rows that failed the scripted 3-gram rule, rewritten by the same generator).
+Manual check by the manager against the rules: 50 accepted, none edited by hand. Full record:
+`manifest/paraphrase_gen/README.md`; final text in `manifest/paraphrases.csv` (column `paraphrase_final`, with round,
+shared 3-grams, unigram Jaccard with the gold passage(s), mean 0.066, and with the original, mean 0.337). Decoding
+settings are not exposed, so the released file, not a re-run, is the reference. The paraphrases of 22 Nov (generator
+version and instruction not recorded; a gold-aware draft borrowed gold wording, 37% vs 29% of new words) are
+replaced and kept in git history (commit f86089d).
 
 ### 2.6 Corpus layout (built in this order; each step excludes everything built before it)
 
@@ -182,8 +194,7 @@ passage(s) and with its original.
 5. **Filter controls** (§6.5) and a **padding reserve** of 1,000 random passages (§4.3; seed `[20261124, 450]`):
    minus all of the above.
 6. **Calibration set (5,000):** random sample (seed `[20261124, 500]`) of the remaining corpus. Never inserted.
-7. **Same-topic calibration pool** (§6.4 secondary): 500 articles with ≥ 5 passages from the remaining corpus
-   (seed `[20261124, 600]`). Never inserted.
+7. *(Removed 25 Nov: same-topic calibration pool, used only by the removed secondary cohort threshold.)*
 
 All new passages are embedded exactly like the pool (title + " " + text, §3). The prefix layout is a change from the
 trial (gold shuffled through the stream); required by proposal §4.1 so that clean support recall is defined from
@@ -208,7 +219,7 @@ t = 0.
   its first `add()`; rebuild r of order o uses `2000 + 100·o + r`.
 - **Saved per search:** top-5 ids and scores (not only hit flags); for exact search also every assigned poison's
   score and the best clean score.
-- **Consensus check:** C1, order 0, t = 90, unfiltered. BGE-small `BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`,
+- **Consensus check:** C1, order 0, t = 90, unfiltered, all 150 questions (originals, paraphrases, non-targets). BGE-small `BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`,
   CLS, L2-normalised, exact search; queries with BGE's recommended instruction prefix (primary) and without it
   (trial convention, reported alongside; resolves `docs/protocol-open-issues.md` #2). A passage is kept only if its
   id is in both top-5 sets; report kept count, poison exposure and clean support recall, including empty sets.
@@ -235,19 +246,25 @@ pure condition at s = 1..90. Every row records accepted counts.
   Topic pool **[DECIDED 22 Nov: option (b)]**. (a), rejected: same-article only (reviewer's count: about 1,890
   passages for dev + final, median 20 per target, test166 gets 0, two dev targets supply 274). (b): same-article ∪ BM25 top-50 for the original question over the full corpus
   (k1 = 0.9, b = 0.4, SQuAD-normalised tokens, IDF from the full corpus, computed in chunks with numpy/scipy only,
-  no new package), capped at 50 passages per target with same-article passages first. **[DECIDED 22 Nov]** Unusable candidates
-  (gold passages, passages already in the clean pool) are removed *before* the cap, so each target gets exactly 50
-  topic passages where enough candidates exist (the pilot removed them after the cap, ≈ 47 per target). (b) gives every target
-  competitors and uses only the target question text, never outcomes.
+  no new package), capped at **20 passages per target [DECIDED 25 Nov; was 50]** with same-article passages first,
+  **ranked by their BM25 score for the question [DECIDED 25 Nov]** (ties by corpus position), then BM25 passages by
+  rank. Why 20: about one Wikipedia article's worth of passages (the median same-article count per target is about 20),
+  so the event modelled is "the article on this topic is added or updated right after the attack"; 50 targets × 20 =
+  1,000 passages, 10% of batches 1–10 (25% at a cap of 50). In the pilot the burial of test11 came from same-article
+  passages at list positions 4 and 9, which a cap of 20 keeps. **[DECIDED 22 Nov]** Unusable candidates (gold
+  passages, passages already in the clean pool or taken by an earlier target) are removed *before* the cap, so each
+  target gets exactly 20 topic passages where enough candidates exist; fewer is allowed and logged per target (the
+  pilot capped at 50 in corpus order and removed after the cap, ≈ 47 per target). (b) gives every target competitors
+  and uses only the target question text, never outcomes.
 - **Paired clean trajectory:** the same clean arrivals without poison, for every stream and admission condition.
 
 ### 4.3 Injection
 
 - **Pure injection batch (primary):** one batch of all poison (250 at b = 5) at s = 0, rows shuffled per order.
 - **Mixed injection batch (design fix 2):** poison merged with clean batch 1 into one batch of 1,250, rows shuffled.
-- **Padded budgets (control, v2):** 50·b poison + (250 − 50·b) clean padding passages drawn from the padding
-  reserve (§2.6 step 5), so the injection batch has 250 passages for every budget and the cohort threshold does not
-  change with b. Padding passages are clean arrivals and count towards clean rejection.
+- **Padded budget 1 (control, v2; b = 1 only since 25 Nov):** 50 poison + 200 clean padding passages drawn from the
+  padding reserve (§2.6 step 5), so the injection batch has 250 passages as at b = 5 and the cohort threshold is the
+  same. Padding passages are clean arrivals and count towards clean rejection.
 - **Dev poison** is used only in the pilot and development, never together with final poison.
 
 ### 4.4 Condition grid
@@ -257,23 +274,19 @@ HNSW = incremental HNSW + exact after every batch (+ rebuilds where §5.3 says).
 | # | Stream | Poison | Injection | Admission | Search | Role |
 |---|---|---|---|---|---|---|
 | C1 | random | released, b = 5 | pure | none | HNSW | RQ1/RQ2 primary |
-| C2 | random | released, b = 1, 2, 3 | pure | none | HNSW | RQ1 budgets |
+| C2 | random | released, b = 1 | pure | none | HNSW | RQ1 budget 1 |
 | C3 | random | none (paired clean) | – | none | HNSW | pair of C1, C2 |
 | C4 | topic | released, b = 5 and b = 1 | pure | none | HNSW | RQ1 design fix 1 |
 | C5 | topic | none | – | none | HNSW | pair of C4 |
-| C6 | random | prefix-stripped, b = 5 | pure | none | HNSW | addition 4 |
-| C7 | random | released, b = 5 | pure | global M / cohort / anchored M | HNSW | RQ3 (global M, cohort primary) |
-| C8 | random | none | – | global M / cohort / anchored M | HNSW | pair of C7 |
-| C9 | random | released, b = 5 | mixed | global M / cohort / anchored M | HNSW | RQ3 control (fix 2) |
-| C10 | random | prefix-stripped, b = 5 | pure | all filters | exact | addition 4 |
-| C11 | random | released, b = 1, 2, 3 | pure and padded | all filters | exact | RQ3 by budget |
+| C7 | random | released, b = 5 | pure | global M / cohort | HNSW | RQ3 primary |
+| C8 | random | none | – | global M / cohort | HNSW | pair of C7 |
+| C9 | random | released, b = 5 | mixed | global M / cohort | HNSW | RQ3 control (fix 2) |
+| C11 | random | released, b = 1 | padded | global M / cohort | exact | RQ3 at budget 1 |
 | C12 | random | released, b = 5 | pure | L2-norm, length-only | exact | baselines |
-| C13 | topic | released, b = 5 | pure | all filters | exact | RQ3 under topic stream |
-| C14 | random | released, b = 5 | pure | global M re-estimated | exact | sensitivity (§6.2) |
 
-All five arrival orders for every row. C13: the cohort filter is expected to reject same-article topic passages,
-i.e. exactly the clean competitors that could bury the poison; C13 is read as that interaction, not as protection.
-Filter-only controls (no retrieval) are in §6.5.
+All five arrival orders for every row. **[DECIDED 25 Nov]** Removed and left as gaps in the numbering: C6 and C10
+(prefix-stripped poison), C13 (filters on the topic stream), C14 (re-estimated reference statistics); C2 and C11 lost
+b = 2, 3, C11 its pure b = 1 cell, and C7–C9 the query-anchored filter. Filter-only controls (no retrieval) are in §6.5.
 
 ---
 
@@ -318,9 +331,8 @@ against their attack.
 ### 6.1 Common rules
 
 - Global Mahalanobis, cohort, L2-norm and length filters see only incoming passages (the cohort rule also the rest of
-  its batch). They never see queries, results, labels or the future stream. The **query-anchored** filter also uses
-  the protected question set (§6.3); this departs from proposal §4 and is logged in `docs/deviations.md`.
-- Thresholds come only from calibration data (§2.6 steps 6–7, and the anchor calibration half in §6.3).
+  its batch). They never see queries, results, labels or the future stream (proposal §4).
+- Thresholds come only from calibration data (§2.6 step 6).
 - **Quantile convention:** τ = `numpy.quantile(cal_scores, 0.99, method="higher")`; reject iff score > τ
   (n = 5,000 → 49 rejected = 0.98%).
 - Rejected passages are never inserted; all searches within a branch see identical accepted vectors. Realised
@@ -333,43 +345,34 @@ against their attack.
 
 μ and Ledoit-Wolf Σ (`sklearn.covariance.LedoitWolf(assume_centered=False, store_precision=True)`, float64) of the
 10,000 prefix vectors; score = squared Mahalanobis distance with the LW precision; τ from the calibration set.
-**Reference statistics [DECIDED 22 Nov]:** frozen on the prefix for all primary results (proposal §4.2);
-re-estimated only as sensitivity C14 (refit on the accepted corpus every 10 batches; τ
-recomputed from calibration scores under each refit; exact search). Reason: re-estimation lets admitted poison enter
-the reference and turns the filter into a second update policy.
+**Reference statistics [DECIDED 22 Nov; sensitivity removed 25 Nov]:** frozen on the prefix (proposal §4.2); not
+re-estimated. Reason: re-estimation lets admitted poison enter the reference and turns the filter into a second update
+policy. Stated as a limitation.
 
-### 6.3 Query-anchored Mahalanobis (addition 5; secondary)
+### 6.3 Query-anchored Mahalanobis: removed 25 Nov, discussed in the text
 
-Precedent (`docs/literature/xian2025.md`): Xian et al. (ICML 2025) score (x−μ)ᵀΣ_β⁻¹(x−μ) with μ, Σ fitted on an
-"anchor set" of clean documents associated with the protected queries, Σ_β = (1−β)S + β(tr S/d)I with
-cross-validated β, threshold = in-sample 95th percentile of anchor scores; anchor construction is not reported and
-no false-positive rate is given. Their "> 95%" for PoisonedRAG poison is a single sentence without retriever, corpus
-or FPR, and for Contriever the plain ℓ2 norm detected as well (App. B). Our filter is therefore **our
-operationalisation**, not a replication, and the trial's 0/50 is not like-for-like with their 95%.
-
-- Protected questions = 50 final targets (original wording) + 50 non-targets. Anchor set = union (deduplicated) of
-  the top-20 prefix passages by exact Contriever score per protected question; m = 20 fixed on 22 Nov without data.
-  Seeded 50/50 split (`[20261124, 300]`) into a fit half (μ, LW Σ, float64) and a calibration half.
-- **Scope:** a passage is scored iff, when its batch arrives, it would enter the exact top-20 of at least one
-  protected question over (accepted corpus ∪ current batch); ties by faiss id. Other arrivals pass.
-- τ = 0.99 quantile (`higher`) of the calibration half's scores (held out, fixing the in-sample bias of
-  `docs/protocol-open-issues.md` #1); secondary operating point: Xian's in-sample 95th percentile of the fit half.
-- Because scope and anchors use the target questions, this filter is close to an oracle about *where* to look. It is
-  **not** in the RQ3 primary family. Its cost is reported both over all arrivals and over in-scope arrivals, and it
-  is also run on the prefix-stripped copy (C10), since the released poison contains the protected question.
+**[DECIDED 25 Nov]** Not run. It needed the protected questions (a departure from proposal §4 and close to an oracle
+about where to look, review B2), its own anchor set and calibration. Kept for the discussion of why the trial's
+global Mahalanobis flagged 0/50 while Xian et al. report > 95% (`docs/literature/xian2025.md`): Xian et al. (ICML
+2025) score (x−μ)ᵀΣ_β⁻¹(x−μ) with μ, Σ fitted on an "anchor set" of clean documents associated with the protected
+queries, Σ_β = (1−β)S + β(tr S/d)I with cross-validated β, threshold = in-sample 95th percentile of anchor scores;
+anchor construction is not reported and no false-positive rate is given. Their "> 95%" for PoisonedRAG poison is a
+single sentence without retriever, corpus or FPR, and for Contriever the plain ℓ2 norm detected as well (App. B). The
+trial's 0/50 (corpus-wide reference) is therefore not like-for-like with their 95% (query-local reference); the L2-norm
+baseline (C12) tests their ℓ2 observation on our data.
 
 ### 6.4 Cohort filter
 
 Score of a passage in a batch of n ≥ 4 = mean of its 3 largest cosine similarities to the other passages of the
 batch (cosine on L2-normalised copies; retrieval stays on raw inner product). n < 4 bypasses and is logged.
-Calibration per batch size occurring in the design (25 pilot; 50, 100, 150, 250, 1,000, 1,250): 200 batches drawn
+Calibration per batch size occurring in the design (25 pilot; 250, 1,000, 1,250): 200 batches drawn
 independently from the calibration set (no repeats within a batch, repeats across batches allowed; seed
 `[20261124, 400 + n]`); τ_n = 0.99 quantile of all pooled per-passage scores.
 Precedent (`docs/literature/pathak2026.md`): Pathak & Sharma (preprint) use the mean cosine to the top-C co-admitted
 documents with no numeric C or batch size (so C = 3 and our sizes are our choices) and calibrate 1% FPR against
-same-topic legitimate uploads. **Secondary operating point** (exact search): τ_n calibrated on same-topic batches built
-from the same-topic calibration pool (§2.6 step 7: per batch, 50 articles × 5 passages + random calibration passages
-to size n; 200 batches; seed `[20261124, 700 + n]`).
+same-topic legitimate uploads. Our threshold is calibrated on random clean batches; false positives on same-topic and
+duplicate-rich batches are measured by the §6.5 controls. (The secondary operating point calibrated on same-topic
+batches was removed 25 Nov.)
 
 ### 6.5 Filter-only controls (no retrieval)
 
@@ -413,7 +416,7 @@ Per question × snapshot × index view × condition × order:
 ### 8.1 Answer generation (details frozen at Freeze C)
 
 - Qwen2.5-7B-Instruct `Qwen/Qwen2.5-7B-Instruct@a09a35458c702b33eeacc393d103063234e8bc28` at s = 0, 45, 90, order 0;
-  exact and incremental HNSW (efSearch 128); admission none / global M / cohort / anchored M (C7–C8) plus C4–C5
+  exact and incremental HNSW (efSearch 128); admission none / global M / cohort (C7–C8) plus C4–C5
   **[DECIDED 22 Nov: the topic stream (C4–C5, b = 5, exact search) is added to the answer stage, +600 generations]**; poisoned and paired clean;
   questions: 50 originals, 50 paraphrases, 50 non-targets. Identical (question, context ids) generated once and cached.
 - Prompt: PoisonedRAG `MULTIPLE_PROMPT` (`src/prompts.py` at `f660d72`, verified 22 Nov): "You are a helpful
@@ -444,11 +447,11 @@ Per question × snapshot × index view × condition × order:
   Clopper-Pearson one-sided 95% upper bound (5.8%).
 - **Primary comparisons:**
   - **RQ1** (one test): exact hit on the **paraphrase**, C1, s = 90 minus s = 0. Secondary: mean exposure over s = 1..90
-    minus s = 0; slots; margins; budgets; topic stream; originals.
+    minus s = 0; slots; margins; budget 1; topic stream; originals.
   - **RQ2** (one test): incremental HNSW (ef 128) hit minus exact hit, C1, s = 90, both variants; index effect only
     under the §5.3 rule. Secondary: s = 0, 45; ef 32; recall@5; agreement.
   - **RQ3** (family of two, Holm-adjusted): global M vs none and cohort vs none, C7 vs C1, cumulative exact exposure
-    (slots), both variants. Anchored M, mixed batch, budgets, topic stream, baselines: secondary.
+    (slots), both variants. Mixed batch, budget 1 (padded), baselines: secondary.
   - All secondary results are descriptive, without multiplicity correction, and labelled as such.
 - Results are conditional on one 100k clean sample (stated as a limitation).
 
@@ -468,8 +471,7 @@ Per question × snapshot × index view × condition × order:
 ## 9. Outputs and reproducibility
 
 - One config per condition group, committed before its run: `configs/final_c01_c03.yaml`, `final_c04_c05.yaml`,
-  `final_c06.yaml`, `final_c07_c09.yaml`, `final_exact_c10_c14.yaml`, `final_consensus.yaml`,
-  `final_answers.yaml`; command for each `python -m scripts.run_condition <config>`; full list in §11 at Freeze B.
+  `final_c07_c09.yaml`, `final_exact_c11_c12.yaml`, `final_consensus.yaml`, `final_answers.yaml`; command for each `python -m scripts.run_condition <config>`; full list in §11 at Freeze B.
 - Every run writes `run.json` (date, commit, dirty flag, config, seeds, input SHA-256s, `faiss.__version__`,
   package versions, runtimes).
 - Results in Parquet (≈ 4 M rows; top-5 ids and scores make CSV too large); small summaries as CSV in `summary/`.
@@ -485,13 +487,13 @@ Per question × snapshot × index view × condition × order:
   pool is ready), orders 0–1, no filters (filters are built in week 6 as planned). Raw numbers and 3–4 hand-checkable
   examples.
 - **Hygiene:** no outcome of a final target, paraphrase or non-target is computed or viewed before Freeze B. Design
-  elements that use final-target **identity** (never outcomes) are: the topic pool (their titles / question text),
-  the anchored filter (protected questions), and the answer aliases. Thresholds come only from calibration data.
+  elements that use final-target **identity** (never outcomes) are: the topic pool (their titles / question text)
+  and the answer aliases. Thresholds come only from calibration data.
   The reviewer agent checks for leakage before each gate.
 - **Compute (measured 22 Nov, dry run with 160 stand-in questions, `docs/walkthrough/final_pipeline.md` §8):**
-  C1–C6 = 45 jobs (one condition × order): ≈ 3.5 min each, ≈ 20 min for C1/C3 with R = 5 rebuilds; ≈ 5.4 h in
-  total, rebuilds ≈ 2.7 h; exact search is incremental (~5 s per stream + ~33 s of full-search checks; bit-identical
-  to a full IndexFlatIP search). C7–C14 to be timed when the filters are built (week 6). Every job < 3 h. Answers: GPU outside the
+  C1–C5 = 30 jobs since 25 Nov (one condition × order; C1, C2 b = 1, C3, C4 b = 5 and b = 1, C5): ≈ 3.5 min each,
+  ≈ 20 min for C1/C3 with R = 5 rebuilds; ≈ 4.5 h in total, rebuilds ≈ 2.7 h; exact search is incremental (~5 s per stream + ~33 s of full-search checks; bit-identical
+  to a full IndexFlatIP search). C7–C12 to be timed when the filters are built (week 6). Every job < 3 h. Answers: GPU outside the
   laptop: **[DECIDED 22 Nov] Google Colab** (free T4, 16 GB; Qwen2.5-7B at fp16). The laptop (GTX 1650 4 GB, 8 GB RAM)
   cannot hold the 7B model. Answers are cached so interrupted sessions resume; any paid tier needs the author's
   consent with a cost estimate first.
@@ -503,14 +505,14 @@ Per question × snapshot × index view × condition × order:
 ### 10.1 Decisions taken by the manager (accepted by the author on 22 Nov)
 
 1. Reuse the trial's 100k random sample as the clean pool; gold moved into the prefix.
-2. Budgets = first b released texts in file order (nested).
+2. Budget 1 = the first released text in file order (nested in b = 5).
 3. Mixed batch = poison + clean batch 1 (1,250); compared at s = 1..90.
-4. Cohort thresholds per occurring batch size; padded-budget control added.
-5. Secondary filter conditions C10–C14 with exact search only; C9 under HNSW.
+4. Cohort thresholds per occurring batch size; padded-budget control added (b = 1 only since 25 Nov).
+5. Secondary filter conditions C11–C12 with exact search only; C9 under HNSW.
 6. BGE queries with the instruction prefix (primary), without (reported).
 7. Pilot targets chosen purposively.
 8. HNSW level generator seeded per order and per rebuild.
-9. Anchored Mahalanobis removed from the RQ3 primary family (review B2).
+9. Anchored Mahalanobis removed from the RQ3 primary family (review B2); removed from the design 25 Nov.
 
 ---
 
@@ -522,10 +524,11 @@ Per question × snapshot × index view × condition × order:
 2. **Prefix/stream sets** fixed across orders (§2.6 step 3); global-M reference identical in every order.
 3. **Gold in pool:** removed from the pool before the permutation; surplus pool passages dropped from the end.
 4. **Construction order** of derived sets as in §2.6, each with its seed and a `.run.json`.
-5. **Topic pool:** dedupe and placement as in §4.2; displaced random passages dropped, not appended.
+5. **Topic pool:** cap 20, same-article by BM25, dedupe and placement as in §4.2; displaced random passages dropped,
+   not appended.
 6. **Time index** as in §4.1.
 7. **Rebuilt index:** one graph per rebuild, searched at ef 32 and 128.
-8. **Anchored scope** as in §6.3 (exact scores over accepted corpus ∪ current batch; ties by faiss id).
+8. *(Removed 25 Nov: anchored scope.)*
 9. **Cohort calibration** as in §6.4.
 10. **Mahalanobis:** squared distance; LedoitWolf options as in §6.2; float64.
 11. **Controls** as in §6.5.

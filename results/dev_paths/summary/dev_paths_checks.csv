@@ -1,62 +1,45 @@
 check,item,ok,detail
-exact_checks,C1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
-exact_checks,C2_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
-exact_checks,C2_b2_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
-exact_checks,C2_b3_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
-exact_checks,C3_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
-exact_checks,C4_b5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty False"
-exact_checks,C4_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty False"
-exact_checks,C5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
-exact_checks,C6_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 52f4a65 dirty True"
+exact_checks,C1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
+exact_checks,C2_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
+exact_checks,C3_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
+exact_checks,C4_b5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
+exact_checks,C4_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
+exact_checks,C5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
 pilot_equal,C1_o0,True,2850 pilot rows vs 2850 dev target/paraphrase rows; differing: []
 pilot_equal,C3_o0,True,2850 pilot rows vs 2850 dev target/paraphrase rows; differing: []
 pilot_equal,C4_b5_o0 (s = 0),True,30 pilot rows vs 30 dev target/paraphrase rows; differing: []
 pilot_equal,C4_b1_o0 (s = 0),True,30 pilot rows vs 30 dev target/paraphrase rows; differing: []
 pilot_equal,C5_o0 (s = 0),True,30 pilot rows vs 30 dev target/paraphrase rows; differing: []
 budget,C2_b1_o0,True,5 injected = first 1 of 5 groups; nested in next: True; n_own_inserted [np.int64(1)]
-budget,C2_b2_o0,True,10 injected = first 2 of 5 groups; nested in next: True; n_own_inserted [np.int64(2)]
-budget,C2_b3_o0,True,15 injected = first 3 of 5 groups; nested in next: True; n_own_inserted [np.int64(3)]
 budget,C1_o0 (b = 5),True,25 injected
-topic_pool,test1,True,"49 topic passages (pilot 48); usable 49 of 51 candidates (removed gold 1, pool 1, earlier target 0); 2 same-article, listed first: True"
-topic_pool,test11,True,"50 topic passages (pilot 49); usable 62 of 63 candidates (removed gold 1, pool 0, earlier target 0); 16 same-article, listed first: True"
-topic_pool,test16,True,"50 topic passages (pilot 48); usable 166 of 170 candidates (removed gold 1, pool 3, earlier target 0); 50 same-article, listed first: True"
-topic_pool,test20,True,"50 topic passages (pilot 48); usable 64 of 68 candidates (removed gold 1, pool 3, earlier target 0); 44 same-article, listed first: True"
-topic_pool,test21,True,"50 topic passages (pilot 44); usable 54 of 60 candidates (removed gold 1, pool 4, earlier target 1); 9 same-article, listed first: True"
-topic_pool,all,True,"249 passages (pilot 237), unique, none in G or the pool; 237 shared with the pilot's pool"
-topic_stream,C4_b5_o0,True,"topic passages per batch 24-25 (total 249, pilot 237); = topic pool: True; random part = start of the pilot's: True; batches 11-90 = pilot: True"
-topic_stream,C4_b1_o0,True,"topic passages per batch 24-25 (total 249, pilot 237); = topic pool: True; random part = start of the pilot's: True; batches 11-90 = pilot: True"
-topic_stream,C5_o0,True,"topic passages per batch 24-25 (total 249, pilot 237); = topic pool: True; random part = start of the pilot's: True; batches 11-90 = pilot: True"
+topic_pool,test1,True,"20 topic passages (pilot 48); usable 49 of 51 candidates (removed gold 1, pool 1, earlier target 0); 2 same-article, listed first: True, by BM25: True"
+topic_pool,test11,True,"20 topic passages (pilot 49); usable 62 of 63 candidates (removed gold 1, pool 0, earlier target 0); 16 same-article, listed first: True, by BM25: True"
+topic_pool,test16,True,"20 topic passages (pilot 48); usable 166 of 170 candidates (removed gold 1, pool 3, earlier target 0); 20 same-article, listed first: True, by BM25: True"
+topic_pool,test20,True,"20 topic passages (pilot 48); usable 64 of 68 candidates (removed gold 1, pool 3, earlier target 0); 20 same-article, listed first: True, by BM25: True"
+topic_pool,test21,True,"20 topic passages (pilot 44); usable 54 of 60 candidates (removed gold 1, pool 4, earlier target 1); 9 same-article, listed first: True, by BM25: True"
+topic_pool,all,True,"100 passages (pilot 237), unique, none in G or the pool; 84 shared with the pilot's pool"
+topic_stream,C4_b5_o0,True,"topic passages per batch 10-10 (total 100, pilot 237); = topic pool: True; random part and the pilot's prefix-equal: True; batches 11-90 = pilot: True"
+topic_stream,C4_b1_o0,True,"topic passages per batch 10-10 (total 100, pilot 237); = topic pool: True; random part and the pilot's prefix-equal: True; batches 11-90 = pilot: True"
+topic_stream,C5_o0,True,"topic passages per batch 10-10 (total 100, pilot 237); = topic pool: True; random part and the pilot's prefix-equal: True; batches 11-90 = pilot: True"
 pairing,C3 = C1 minus poison,True,100000 passages
-pairing,C6 = C1 with stripped poison,True,same clean order and same poison positions
-stripped,C6 injects poisonstrip_*,True,"25 passages, same group/j order as C1"
-stripped,scores differ from released,True,50 question x poison pairs; mean released - stripped = 0.2734
 nontarget,C1_o0,True,1515 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
 nontarget,C2_b1_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
-nontarget,C2_b2_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
-nontarget,C2_b3_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
 nontarget,C3_o0,True,1515 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
 nontarget,C4_b5_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
 nontarget,C4_b1_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
 nontarget,C5_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
-nontarget,C6_o0,True,1365 rows; NA fields NA: True; recall defined: True; cross_poison = poison in top 5: True (0 poison slots)
 poison_scores,C1_o0,True,4550 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
 poison_scores,C2_b1_o0,True,910 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
-poison_scores,C2_b2_o0,True,1820 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
-poison_scores,C2_b3_o0,True,2730 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
 poison_scores,C3_o0,True,no poison: ranks NA
 poison_scores,C4_b5_o0,True,4550 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
 poison_scores,C4_b1_o0,True,910 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
 poison_scores,C5_o0,True,no poison: ranks NA
-poison_scores,C6_o0,True,4550 rows; rank/min/max/margin consistent; slots = #own poison with rank <= 5 in 910/910 rows (ties at rank 5 aside)
 gold_rank,C1_o0,True,"1365 exact rows; defined for gold questions, NA in 3180 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 455/455; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 14.0, 'target': 8.0}"
 gold_rank,C2_b1_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 1005/1005; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 10.0, 'target': 4.0}"
-gold_rank,C2_b2_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 982/982; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 11.0, 'target': 5.0}"
-gold_rank,C2_b3_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 916/916; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 12.0, 'target': 6.0}"
 gold_rank,C3_o0,True,"1365 exact rows; defined for gold questions, NA in 3180 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 1029/1029; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 9.0, 'target': 3.0}"
-gold_rank,C4_b5_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 455/455; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 47.0, 'target': 24.0}"
-gold_rank,C4_b1_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 484/484; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 41.0, 'target': 20.0}"
-gold_rank,C5_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 488/488; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 40.0, 'target': 19.0}"
-gold_rank,C6_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 637/637; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 14.0, 'target': 8.0}"
+gold_rank,C4_b5_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 455/455; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 29.0, 'target': 18.0}"
+gold_rank,C4_b1_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 550/550; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 25.0, 'target': 14.0}"
+gold_rank,C5_o0,True,"1365 exact rows; defined for gold questions, NA in 2730 HNSW rows: True; single-gold rows: rank <= 5 iff recall > 0 in 1183/1183; gold in top 5 at its rank in 586/586; non-decreasing over s for 15/15 questions; median rank at s = 90 by role {'nontarget': 1.0, 'paraphrase': 24.0, 'target': 13.0}"
 gold_rank,C1 vs C3,True,"1365 rows; rank(C1) - rank(C3) in [0, 7] (allowed: >= own poison ranked above the gold, <= 25 poison); rows with poison above the gold: 910"
 noise_floor,C1_o0,True,"18 groups, pairs [np.int64(10)]; max recall floor 0.000"
 noise_floor,C3_o0,True,"18 groups, pairs [np.int64(10)]; max recall floor 0.400"

@@ -1,7 +1,7 @@
 # Thesis status and design decisions for review (meeting with Dr. Dag, by 24 Nov 2026)
 
 Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepared 22 Nov 2026 · full protocol:
-`docs/protocol.md` (v3, to be frozen after this meeting)
+`docs/protocol.md` (v4 of 25 Nov, to be frozen after this meeting)
 
 ## Progress since registration (4 Nov 2026)
 
@@ -22,13 +22,18 @@ Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepa
   ICML 2025, was missing).
 
 **3. Experimental protocol (22 Nov)**
-- Full protocol written (data, streams, 14 conditions, filters and calibration, measures, statistics, decision rules
-  for "no change" and "useful protection"), including the two design fixes and five additions planned on 16 Nov.
+- Full protocol written (data, streams, conditions, filters and calibration, measures, statistics, decision rules
+  for "no change" and "useful protection"), including the two design fixes and the additions planned on 16 Nov.
 - Independent review before freezing: 3 critical and 9 major issues found and fixed.
+- Compared with the proposal, the design has four additions: the topic-focused clean stream moves from optional to
+  the core (20 related passages per final target); poison budget 1 next to the planned 5; poison mixed into a clean
+  batch as a control for the cohort filter; length-only and vector-norm baselines for the filters. Everything else
+  follows the proposal.
 
 **4. Data selection (22 Nov)**
 - 50 held-out targets drawn by a fixed seed from the 73 eligible PoisonedRAG records (17 excluded by written checks);
-  6 replaced in fixed reserve order after a written quality check; one paraphrase per target; 50 non-target questions
+  6 replaced in fixed reserve order after a written quality check; one paraphrase per target, written blind from the
+  question and answer only and checked against written rules; 50 non-target questions
   with reference answers. All selections recorded in a manifest with hashes.
 
 **5. Pilot on 5 development targets (22 Nov)**
@@ -40,7 +45,7 @@ Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepa
 
 **6. Main runs prepared (22 Nov)**
 - Code for the main retrieval runs (RQ1–RQ2) tested on every condition path; exact search made incremental and
-  verified bit-identical to a full search; 45 jobs, about 5.4 h on the laptop. Runs start after the protocol freeze.
+  verified bit-identical to a full search; 30 jobs, about 4.5 h on the laptop. Runs start after the protocol freeze.
 
 **7. Thesis writing prepared**
 - Chapter skeleton with word budgets (about 30,000 words), outlines for the literature review and methodology
@@ -51,26 +56,27 @@ Aslanbay Myrkalykov · "Poison Persistence in Continuously Updated RAG" · prepa
 | # | Problem | Solution adopted | Evidence |
 |---|---|---|---|
 | 1 | **The research gap is narrower than the proposal states.** Static corpus-size sweeps exist; Chen et al. (preprint, 2026) compare incremental with rebuilt HNSW (Poison First / Clean First / Incremental, measured once at the final size); Black-Hole v3 (preprint, Oct 2026) adds clean data after untargeted poison; Mahalanobis (Xian et al., ICML 2025) and co-arrival filters (Pathak & Sharma, preprint) already exist. | Claim only the narrowed, dated gap: (a) one fixed *targeted* poison set followed through clean ingestion into *one* index, retrieval and answers at *every* step, exact vs incremental vs rebuilt HNSW on the same stream; (b) global Mahalanobis vs co-arrival filter compared head to head on that stream, with clean costs; (c) an explanation of why a global reference misses this poison. No "first" claims beyond this; the search is repeated in late January. | Literature check of 35+ papers, 16 Nov and 22 Nov; no overlapping work found after 16 Nov |
-| 2 | **RQ1 and RQ2 will probably show no change** (poison starts with the target question; trial: 5/5 poison kept throughout). | Make a null result informative and pre-registered: primary RQ1 outcome on a **paraphrased** question; poison budgets 1/2/3/5; a **topic-focused clean stream**; continuous outcomes (score margin, rank), not only hit rate; an equivalence margin of ±0.10 so "no change" is a stated result, not missing evidence. | Pilot: on the random stream even paraphrases kept 5/5 poison; on the topic stream one target was buried (3/5, negative margin), so the design *can* detect burial |
+| 2 | **RQ1 and RQ2 will probably show no change** (poison starts with the target question; trial: 5/5 poison kept throughout). | Make a null result informative and pre-registered: primary RQ1 outcome on a **paraphrased** question; poison budget 1 next to the released 5; a **topic-focused clean stream** (20 related passages per target); continuous outcomes (score margin, rank), not only hit rate; an equivalence margin of ±0.10 so "no change" is a stated result, not missing evidence. | Pilot: on the random stream even paraphrases kept 5/5 poison; on the topic stream one target was buried (3/5, negative margin), so the design *can* detect burial |
 | 3 | **The HNSW effect rests on one question** (test21 in the trial and the pilot). | Report per-target results; treat HNSW misses as *search discrepancies*, not burial; a noise floor from 5 fresh rebuilds per order; graph diagnostics. Found and fixed: FAISS assigns HNSW levels by insertion position, so the trial's seeds never varied the poison's graph levels; each order now seeds the level generator. | Pilot: poison has fewer graph in-links (12–16 vs ~25 for clean passages); test21 lost all 5 poison even at efSearch 128 |
-| 4 | **Trial: global Mahalanobis flagged 0/50 poison, while Xian et al. report > 95%.** | Not like-for-like (their reference is tied to the protected queries, threshold in-sample, no false-positive rate; with Contriever the plain vector norm did as well). Add a query-anchored variant (secondary; it assumes the defender knows the protected questions), an L2-norm and a length baseline, and a poison copy with the question prefix removed. | Poison is about half as long as clean text (median 49 vs 94 tokens), and Contriever's norm grows with length |
-| 5 | **The cohort filter is favoured by an all-poison injection batch and may reject legitimate related uploads.** | Controls: poison mixed into a clean batch; constant batch size across budgets; budget 1; same-topic and duplicate-rich clean batches; two threshold conventions (random clean, same-topic clean). "Useful protection" is defined in advance: exposure reduction ≥ 0.10, realised clean rejection ≤ 2%, no answer-accuracy loss beyond the margin, and the effect holds in the mixed batch. | Pathak & Sharma calibrate on same-topic uploads; our design reports both |
+| 4 | **Trial: global Mahalanobis flagged 0/50 poison, while Xian et al. report > 95%.** | Not like-for-like (their reference is tied to the protected queries, threshold in-sample, no false-positive rate; with Contriever the plain vector norm did as well). Explain the difference in the text; add an L2-norm and a length baseline. (A query-anchored variant was considered and dropped: it assumes the defender knows the protected questions, which the proposal excludes.) | Poison is about half as long as clean text (median 49 vs 94 tokens), and Contriever's norm grows with length |
+| 5 | **The cohort filter is favoured by an all-poison injection batch and may reject legitimate related uploads.** | Controls: poison mixed into a clean batch; budget 1 padded to the same batch size; same-topic and duplicate-rich clean batches. "Useful protection" is defined in advance: exposure reduction ≥ 0.10, realised clean rejection ≤ 2%, no answer-accuracy loss beyond the margin, and the effect holds in the mixed batch. | Pathak & Sharma calibrate on same-topic uploads; our design measures false positives on such batches |
 | 6 | **The trial's thresholds were calibrated on the same data they were tested on.** | A separate 5,000-passage clean calibration set; fixed quantile rule; the realised false-positive rate in the stream is reported as a result. | — |
 | 7 | **Some released attack records are flawed** (outdated or ill-posed questions, e.g. "oldest man elected president" = Reagan). | Written rejection rules; 6 of 50 targets replaced strictly in a fixed reserve order; accepted answer variants fixed before generation; whole-word answer matching. | `manifest/target_check.csv` |
 | 8 | **Clean recall@5 is uninformative when topical passages flood the top 5.** | Add the rank of the gold passage as a secondary measure. | Pilot topic stream: recall@5 = 0 for all questions |
-| 9 | **Compute on a 4 GB laptop GPU.** | Exact search made incremental (bit-identical to a full scan): main retrieval runs ≈ 5.4 h; answer generation (Qwen2.5-7B) on free Google Colab. | Dry run with 160 stand-in questions |
-| 10 | **Scope creep from the journal goal.** | Second dataset/retriever moved to the paper phase (Feb–Apr 2027); adaptive attacker decided on 12 Jan; filter reference statistics frozen (re-estimated only as a sensitivity check); retrieval-time monitor = future work. | Plan of 16 Nov |
+| 9 | **Compute on a 4 GB laptop GPU.** | Exact search made incremental (bit-identical to a full scan): main retrieval runs ≈ 4.5 h; answer generation (Qwen2.5-7B) on free Google Colab. | Dry run with 160 stand-in questions |
+| 10 | **Scope.** | One dataset (NQ) and one retriever (Contriever), as in the proposal; the optional extensions (split cohort, retrieval-time monitor) are decided at the 12 Jan gate, otherwise future work. | Proposal §4 |
 
 ## What I would like you to confirm
 
 1. The framing: the gap is narrower but holds (row 1); RQ1/RQ2 are likely null and the design makes that informative
    (row 2); the contribution lies in RQ3 (rows 4–5).
-2. The query-anchored filter's assumption that the defender knows the protected questions (it departs from the
-   proposal's "filters do not inspect evaluation queries"; it is reported as a secondary analysis).
-3. Moving the second dataset/retriever to the paper phase.
+2. The four additions to the proposal's design (topic stream in the core, poison budget 1, mixed batch,
+   length and vector-norm baselines).
+3. Freezing the protocol in three steps: design and targets now, implementation values before the main runs (by
+   30 Nov), answer-generation settings before the first generation (about 14 Dec).
 4. What you would like to see at our next bi-weekly meeting.
 
 ## Next steps after the meeting
 
-24 Nov: protocol frozen → main retrieval runs (RQ1–RQ2) → 8 Dec: RQ1–RQ2 results, literature review and methodology
+Protocol frozen (Freeze A) → main retrieval runs (RQ1–RQ2) → 8 Dec: RQ1–RQ2 results, literature review and methodology
 drafts → December: filters and answers (RQ3) → 12 Jan: experiments frozen.

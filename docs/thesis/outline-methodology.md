@@ -1,5 +1,10 @@
 # Outline: Chapter 4 Methodology
 
+> **Design reduced on 25 Nov (protocol v4).** Final conditions: C1, C2 (b = 1), C3, C4 (b = 5, 1), C5, C7, C8, C9
+> (global Mahalanobis and cohort only), C11 (padded b = 1), C12. Removed: query-anchored Mahalanobis, budgets 2 and 3,
+> prefix-stripped poison (C6, C10), C13, C14, the secondary cohort threshold. Topic pool: 20 per target. Where this
+> file still mentions a removed item, `docs/protocol.md` v4 is authoritative.
+
 Prepared 22 Nov 2026 by the text agent (Claude Code, Opus 5.5), branch `text`. **Outline only, not thesis text.**
 ≈ 6,500 words; §4.1–4.5 in W5 (for the 8 Dec milestone), §4.6–4.12 in W6, §4.9 completed after Freeze C (~14 Dec).
 

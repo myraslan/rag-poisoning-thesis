@@ -6,6 +6,12 @@ after the gate-2 review (`docs/gates/review-gate2.md`, M1, M2 and MINORs). It is
 bit. Everything here follows `docs/protocol.md`; where the protocol is silent the choice is in `docs/decisions.md`
 (entries of 22 Nov, "pilot pipeline" and "final-run code path").
 
+**Update 25 Nov (design reduced, protocol v4).** The final runs are now C1, C2 (b = 1 only), C3, C4 (b = 5 and
+b = 1) and C5: 30 jobs, ≈ 4.5 h. C6 (prefix-stripped poison) and budgets 2 and 3 were removed from the configs
+(`final_c06.yaml` deleted); the code still supports them, so the schema text below is unchanged. The topic pool is
+capped at **20** per target, with same-article passages **ranked by BM25** (§1b). Where this file still says C1–C6,
+45 jobs or 50 topic passages, it describes the 22 Nov state.
+
 | Stage | Command | Module(s) | Output |
 |---|---|---|---|
 | 0. Stand-in questions (dry run only) | `python -m scripts.make_standin configs/dryrun_standin.yaml` | – | `data/processed/standin_questions.csv` |
@@ -96,7 +102,11 @@ serves the dev targets (pilot) and the 50 final targets (`final_c04_c05.yaml`, b
   parquet stores each passage's length and, for every query word, which passages contain it and how often
   (numpy arrays); scores are then a few vector operations. A fast tokeniser (`str.translate` + the SQuAD article
   regex) is used and is asserted to equal `manifest.norm()` on the first 2,000 passages.
-- **Candidates** = same-article first, then BM25 by rank, de-duplicated. **Cap order (decided 22 Nov, protocol
+- **Candidates** = same-article first, then BM25 by rank, de-duplicated. **Since 25 Nov** the same-article passages
+  are ranked by their BM25 score for the question (config key `topic.same_article_order: bm25`, required; the pilot
+  says `corpus`, its original corpus order) and the cap is **20** (`cap_per_target: 20`). Dev pool with this rule:
+  `data/processed/topic_pool_dev_cap20.parquet`, cache `topic_dev_cap20`; 20 passages for each dev target (usable
+  49–166). The text below describes the cap-50 rule of 22–23 Nov. **Cap order (decided 22 Nov, protocol
   §4.2):** the unusable candidates are removed *first*: passages of G, passages already in the clean pool (they are
   already in the corpus) and passages already taken by an earlier target (a passage is kept once, for the first
   target in target order). Then the first 50 that remain are taken. So a target gets exactly 50 topic passages
@@ -298,8 +308,8 @@ in-degree is a `bincount` over all those lists.
 
 ## 8. Jobs, dry run and runtimes
 
-**One job = one condition × one order** (review M2 ii), written as the `jobs` list of each final config: C1–C3 25
-jobs, C4–C5 15, C6 5. Each job runs in its own process and stays far below the 3 h limit.
+**One job = one condition × one order** (review M2 ii), written as the `jobs` list of each final config: C1–C3 15
+jobs, C4–C5 15 (since 25 Nov; it was 25 + 15 + C6 5). Each job runs in its own process and stays far below the 3 h limit.
 
 **Dry run** (`configs/dryrun_standin.yaml`, 22 Nov, commit e8dd006, laptop CPU, 1 FAISS thread, nothing else
 running): one C1-like job, order 0, 160 stand-in questions (50 "targets", 50 "paraphrase-like", 60 non-targets),
@@ -322,8 +332,8 @@ Before the change one exact scan of 100k vectors for 160 questions took ~3.5 s a
 
 **Projection for C1–C6** (150 final questions, 250 poison, so the wide list is K = 255 instead of 55: a few more heap
 operations, negligible next to HNSW insertion): a job without rebuilds ≈ 3.5 min, a C1 or C3 job with R = 5
-rebuilds ≈ 20 min. 45 jobs: 10 × 20 min + 35 × 3.5 min ≈ 5.4 h in total, of which the rebuilds ≈ 2.7 h
-(10 jobs × 976 s). Longest single job ≈ 20 min.
+rebuilds ≈ 20 min. 30 jobs (since 25 Nov): 10 × 20 min + 20 × 3.5 min ≈ 4.5 h in total, of which the rebuilds
+≈ 2.7 h (10 jobs × 976 s). Longest single job ≈ 20 min. (22 Nov: 45 jobs, ≈ 5.4 h.)
 
 ## 9. Verification on dev targets (22 Nov)
 
@@ -391,5 +401,5 @@ rebuilds ≈ 20 min. 45 jobs: 10 × 20 min + 35 × 3.5 min ≈ 5.4 h in total, o
 9. What happens if a config says `admission: cohort` today, and why is that better than running it unfiltered?
 10. Why is `gold_rank` ≤ 5 equivalent to recall@5 > 0 for a single-gold question, and what kind of tie could break
     the equivalence?
-11. Why does removing gold / pool passages *before* the cap give every target 50 topic passages, and why does test1
-    still get only 49?
+11. Why does removing gold / pool passages *before* the cap give every target 20 topic passages where possible, and
+    why are same-article passages ranked by BM25 once the cap (20) is smaller than some articles (test16: 124)?

@@ -4,6 +4,12 @@ For the author, 22 Nov 2026. Read this first; it explains the main points of the
 (`docs/gates/meeting-dag-2026-11-24.md`) and the protocol (`docs/protocol.md`) in plain words. Terms in **bold** are
 explained in the glossary at the end.
 
+> **Update 25 Nov.** Design changed after this briefing was written (protocol v4): no query-anchored filter, no
+> budgets 2 and 3, no prefix-stripped poison, no re-estimated statistics; topic stream of 20 passages per target; no
+> second dataset or retriever at all. The proposals to Dr. Dag are now three: framing, four additions to the
+> proposal's design, three-step freeze (`docs/gates/presentation-brief-2026-11-24.md`, slides 8–9). Where this file
+> says otherwise, the protocol and the presentation brief are authoritative.
+
 ---
 
 ## Part 1. The thesis in five sentences
@@ -42,20 +48,21 @@ checked; pilot run; main runs prepared; writing prepared. The two findings worth
 | 6 Calibration | The trial set its threshold on the data it tested. | Separate 5,000-passage **calibration set**; fixed **quantile** rule; the real false-positive rate in the stream is reported. |
 | 7 Bad records | Some released questions are outdated or ill-posed. | Written rejection rules **R1–R4**; 6 replaced in fixed **reserve** order (no cherry-picking). |
 | 8 Recall | With many same-topic passages, **recall@5** is always 0, so it says nothing. | Add the rank of the **gold passage** as a measure (decided 22 Nov, implemented and checked 23 Nov). |
-| 9 Compute | 4 GB laptop GPU. | Exact search updated incrementally (identical results): main runs ≈ 5.4 h; answers on free Colab. |
-| 10 Scope | The journal goal could bloat the thesis. | Second dataset/retriever → paper phase; adaptive attacker decided 12 Jan; filter statistics **frozen**; retrieval-time monitor = future work. |
+| 9 Compute | 4 GB laptop GPU. | Exact search updated incrementally (identical results): main runs ≈ 4.5 h; answers on free Colab. |
+| 10 Scope | The thesis could grow beyond what is needed. | One dataset and one retriever, as in the proposal; optional extensions (split cohort, retrieval-time monitor) decided 12 Jan, otherwise future work. |
 
 ### 2.3 The four things you ask him to confirm
 1. The framing (gap narrower but holds; RQ1/RQ2 probably null but informative; contribution in RQ3).
-2. The query-anchored filter may use the protected questions (the proposal said filters don't look at questions).
-3. Second dataset/retriever moves to the paper phase.
+2. Four additions to the proposal's design: topic stream in the core, poison budget 1, mixed batch, length and
+   vector-norm baselines.
+3. The three-step freeze.
 4. What he wants to see at the next bi-weekly meeting.
 
 ### 2.4 Questions he may ask, with short answers
-- *"If RQ1 is null, what is the contribution?"* — RQ3: the first head-to-head comparison of the two filters on a
+- *"If RQ1 is null, what is the contribution?"* — RQ3: a head-to-head comparison of the two filters on a
   growing corpus with their clean costs, and the explanation of the 0/50 vs 95% gap. Plus RQ1/RQ2 as bounded nulls.
-- *"Why NQ and Contriever only?"* — Same as PoisonedRAG and the trial, so results are comparable; a second dataset is
-  planned for the paper.
+- *"Why NQ and Contriever only?"* — Same as PoisonedRAG and the trial, so results are comparable; one dataset and one
+  retriever are stated as a limitation.
 - *"Why 50 targets?"* — Fixed in the proposal; enough to detect a change of 0.10 when few targets change; results are
   reported with confidence intervals.
 - *"Is the paraphrase fair?"* — Written without seeing the poison, same answer, no copied 3-word phrases; checked

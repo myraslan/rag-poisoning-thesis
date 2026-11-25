@@ -39,8 +39,8 @@ Prof. Dr. Alexander Iliev.
 - 50 held-out targets drawn by fixed seed from 73 eligible PoisonedRAG records; 6 replaced in fixed reserve order
   after a written quality check; 250 poison passages.
 - One paraphrase per target (the primary RQ1 outcome); 50 non-target questions for clean utility.
-- Additions planned on 16 Nov are in the design: topic-focused clean stream, mixed injection batch, poison budgets
-  1/2/3/5, rebuild noise floor, prefix-stripped poison, query-anchored Mahalanobis.
+- The design follows the proposal, with four additions that make a null result interpretable and the filter
+  comparison fair (proposal 2 on slide 8).
 
 ### 5. Done: pilot on 5 development targets (not the final 50)
 - Full pipeline ran; all correctness checks passed and an independent review reproduced the numbers.
@@ -48,23 +48,23 @@ Prof. Dr. Alexander Iliev.
   (0.396 → 0.346 originals, 0.342 → 0.282 paraphrases) but stayed positive.
 - Topic-focused stream: one target was buried (3/5 poison left, margin −0.097), so the design can detect burial.
 - HNSW losses concentrate on one question (test21), as in the trial, even at efSearch 128.
-- Final retrieval code ready: 45 jobs, about 5.4 h on the laptop; starts after the protocol freeze.
+- Final retrieval code ready: 30 jobs, about 4.5 h on the laptop; starts after the protocol freeze.
 
 ### 6. What we expect
 - RQ1 is likely null on the original questions: each poison passage starts with the question itself.
 - RQ2 is likely null at efSearch 128.
-- The design makes a null result informative: paraphrases, small poison budgets, topic stream, continuous measures,
+- The design makes a null result informative: paraphrases, poison budget 1, topic stream, continuous measures,
   and a pre-registered "no change" rule (equivalence bound 0.10 = 5 of 50 targets).
 - RQ3 carries the contribution.
 
 ### 7. What is next
 | When | What |
 |---|---|
-| 24 Nov | Protocol frozen (Freeze A) |
+| After this meeting | Protocol frozen (Freeze A) |
 | by 30 Nov | Implementation values fixed (Freeze B); main retrieval runs for RQ1–RQ2 |
 | 8 Dec | RQ1–RQ2 results; literature review and methodology drafts (about 7,000 words) |
 | 9 Dec – 12 Jan | Filter calibration, filters and controls (RQ3); answer generation (Qwen2.5-7B, Google Colab) |
-| 12 Jan | Experiments frozen; decision on the adaptive attacker (Tier 3) |
+| 12 Jan | Experiments frozen; decision on optional extensions |
 | 31 Jan | Full draft to both supervisors |
 | 17 Feb | Planned submission |
 
@@ -72,16 +72,17 @@ Prof. Dr. Alexander Iliev.
 1. **Framing.** The gap is narrower but holds (one fixed poison set followed through clean growth in one index, exact
    vs incremental vs rebuilt HNSW, filters compared head to head). RQ1 and RQ2 are likely null and are reported as
    tested "no change" results. The contribution lies in RQ3. → Accept / Decline
-2. **Query-anchored Mahalanobis as a secondary analysis.** It uses clean passages near the protected questions, as in
-   Xian et al. (ICML 2025). This departs from the proposal's "filters do not inspect evaluation queries", so it is
-   reported separately from the two main filters. → Accept / Decline
+2. **Four additions to the proposal's design.** → Accept / Decline
+   - Topic-focused clean stream moves from optional (development cases) to the core: 20 related passages per final
+     target right after the injection. Why: in the pilot only this stream buried poison.
+   - Poison budget 1 next to the planned 5 per target. Why: with 5 copies all 5 must be pushed out, so burial is
+     nearly impossible; 1 copy also gives the cohort filter no sibling.
+   - Poison mixed into a normal clean batch, as a control. Why: an all-poison batch favours the cohort filter.
+   - Length-only and vector-norm baselines for the filters. Why: poison is about half as long as clean text, a known
+     shortcut (Kumar & Sahaym); a useful filter must beat these.
 
 ### 9. Proposals for your decision (2/2)
-3. **Second dataset and second retriever move to the paper phase** (Feb–Apr 2027), so the thesis time covers the core
-   design. → Accept / Decline
-4. **Filter reference statistics stay frozen** (fitted once on the trusted first 10,000 passages); re-estimating them
-   as the corpus grows is only a sensitivity check. → Accept / Decline
-5. **Protocol frozen in three steps:** design and targets today; implementation values before the main runs (by
+3. **Protocol frozen in three steps:** design and targets today; implementation values before the main runs (by
    30 Nov); answer-generation settings before the first generation (about 14 Dec). → Accept / Decline
 
 ### 10. Question
