@@ -130,4 +130,5 @@ Newest entries at the bottom. Times are local (Berlin).
   hash-aware resume, package versions. New checks: `check_final_inputs` 13/13, `check_final_scale` 36/36. Dev jobs
   re-run at `26b82f3`: bit-identical to `1450312`, `check_dev_paths` 44/44. Freeze B record revised (protocol §0):
   code `26b82f3`, scope without §11 items 13/15/16/19, B′ regression rule. Waiting for the author's sign-off.
-
+- **Freeze B signed by the author** ("Freeze B approved", 29 Nov). `docs/freeze_record.json` B.signed = true; protocol
+  §0 row filled. Final C1–C5 runs started (layouts with `--confirm-freeze-b`, then 30 jobs).

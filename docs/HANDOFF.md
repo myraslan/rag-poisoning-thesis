@@ -42,11 +42,10 @@ rule (see progress log). Nothing is running.
 
 1. If Dr. Dag replies: record his confirmation in protocol §0, or enter each change he asks for in
    `docs/deviations.md` and repeat the affected runs.
-2. Freeze B (scope C1–C5) **prepared 29 Nov, reviewed, fixed** (frozen code `26b82f3`; record in protocol §0 and
-   `docs/freeze_record.json`; review `docs/gates/review-freeze-b.md`). Waiting for the author's "Freeze B approved";
-   then set `B.signed = true`, `signed_by`, `date` in `docs/freeze_record.json` and the §0 row, commit (docs only:
-   the guard compares code against `26b82f3`). Filters are frozen later as B′ with the regression rule (§0).
-3. Build final layout with `--confirm-freeze-b`, run C1–C5 (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
+2. Freeze B (scope C1–C5) **signed by the author 29 Nov** (frozen code `26b82f3`; record in protocol §0 and
+   `docs/freeze_record.json`; review `docs/gates/review-freeze-b.md`). Filters are frozen later as B′ with the
+   regression rule (§0).
+3. Final C1–C5 runs started 29 Nov (build layouts with `--confirm-freeze-b`, then 30 jobs; check `results/final/`) (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
    for gate 4 (8 Dec).
 4. Gate 3 (Tue 1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).
 5. Week 6 (9–15 Dec): filters, calibration sets, mixed batch (code currently raises NotImplementedError); answer
