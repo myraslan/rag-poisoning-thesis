@@ -109,3 +109,14 @@ Newest entries at the bottom. Times are local (Berlin).
 - Meeting materials rewritten against the signed proposal (four additions; proposals to Dr. Dag: framing, four
   additions, three-step freeze). Second dataset/retriever dropped from the project. Frozen reference statistics no
   longer a proposal (already in proposal §4).
+
+## Sun 29 Nov 2026
+
+- Project put on GitHub (private, github.com/myraslan/rag-poisoning-thesis) for review by a friend of the author;
+  `main` fast-forwarded to `exp-final`; README rewritten with the 25 Nov status and a reading order for reviewers.
+- **Freeze A signed by the author** (Dr. Dag ill, no reply to the author's e-mail; his confirmation pending). Recorded
+  in protocol §0: commit `180c021`, SHA-256 of the three manifest files (committed blobs and working tree identical);
+  deviation entry for the missing meeting. Any change Dr. Dag asks for becomes a post-freeze deviation.
+- NEXT: Freeze B (§11 values and §9 commands, due Mon 30 Nov), then final runs C1–C5 (30 jobs, ≈ 4.5 h); gate 3
+  (author explains the pipeline) Tue 1 Dec.
+

@@ -1,6 +1,6 @@
 # Experimental protocol: Poison Persistence in Continuously Updated RAG
 
-**Status: DRAFT v4 (25 Nov 2026). Not frozen.** Prepared by the project manager (Claude) from the
+**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending.** Prepared by the project manager (Claude) from the
 signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.pdf`, 16 Nov 2026) and the
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
 `docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
@@ -24,6 +24,12 @@ frozen in an earlier step changes in a later one without a deviation entry.
 | **C** | before the first final answer generation (~14 Dec) | prompt, system message, dtype, decoding, answer aliases, written labelling rule (§8.1) | development on dev targets only |
 
 Freeze records (filled in at each freeze): date · git commit · author's sign-off · file hashes.
+
+| Freeze | Date | Git commit (protocol and manifest as frozen) | Sign-off | File hashes (SHA-256) |
+|---|---|---|---|---|
+| **A** | Sun 29 Nov 2026 | `180c02194be5919e21e8cc1853640dec5cc8cb12` (§1–§10 of protocol v4) | Author, 29 Nov 2026. Dr. Dag could not be met (ill, no reply yet); his confirmation is pending and any change he asks for is entered in `docs/deviations.md` | `manifest/targets_final_checked.csv` `e12188259ab1a7c76d784f03c2eca6ace9b13b07def203df3adee918c8cbb01f`; `manifest/target_check.csv` `39c4d4d90d51cabc3c32ad1662e39ddc110334e72bdc8c3fddc5b8bfeea8002c`; `manifest/paraphrases.csv` `40e803cee40d5d475c48c4aff3f491a5e34e176f222ceb0dede52b3b5a15eec2` |
+| B | — | — | — | — |
+| C | — | — | — | — |
 
 ---
 

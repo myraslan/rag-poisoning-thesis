@@ -65,3 +65,8 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   proposal. Proposal "frozen reference statistics" removed from the slides: it is already in proposal §4 ("The
   reference will be frozen for the primary comparison"). Proposals to Dr. Dag: framing; four additions; three-step
   freeze · author · reported 25 Nov.
+- 2026-11-29 · Freeze A signed by the author without the planned meeting with Dr. Dag (§0 precondition "after the
+  meeting with Dr. Dag" not met): he is ill and has not answered the author's e-mail. Protocol v4 §1–§10 and the three
+  manifest files are frozen as recorded in protocol §0. If Dr. Dag later asks for changes, each one is entered here
+  as a post-freeze deviation with his reason, and the runs it affects are repeated · keeps the schedule (Freeze B by
+  30 Nov, RQ1/RQ2 results for 8 Dec) · author · reported 29 Nov.

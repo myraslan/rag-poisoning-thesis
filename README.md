@@ -4,20 +4,20 @@ How long do knowledge-poisoning passages (PoisonedRAG black-box attack, BEIR NQ,
 top-5 of their target questions while clean passages keep streaming into a FAISS index (exact search vs incremental
 and rebuilt HNSW), and how much do two admission filters (global Mahalanobis, cohort similarity) help, at what cost?
 
-## Status (25 Nov 2026, week 3 of 15)
+## Status (29 Nov 2026, week 3 of 15)
 
 | Step | State |
 |---|---|
 | October trial ported and reproduced bit for bit (N = 20k, 100k) | done (`docs/reproduction.md`) |
 | Research gap re-checked against 35+ papers (16 and 22 Nov) | done: narrower than in the proposal but holds (`docs/gap-recheck-2026-11-16.md`) |
-| Experimental protocol | **v4, 25 Nov, not yet frozen** (`docs/protocol.md`); 9 conditions after the 25 Nov reduction |
+| Experimental protocol | **v4, design frozen (Freeze A) 29 Nov** (`docs/protocol.md` §0); 9 conditions after the 25 Nov reduction; supervisor's confirmation pending |
 | 50 final targets, 50 paraphrases, 50 non-target questions | done and checked (`manifest/`) |
 | Pilot on 5 development targets (gate 2) | done and independently reviewed (`docs/gates/gate2-report.md`) |
 | Code for final runs C1–C5 (RQ1, RQ2) | ready and verified, not run (30 jobs, ≈ 4.5 h) |
 | Admission filters, calibration sets, answer generation (RQ3) | not built yet (planned 9–15 Dec) |
 | Thesis text | outlines only (`docs/thesis/`); literature review and methodology drafts due 8 Dec |
 
-**Next:** supervisor sign-off on the design (Freeze A) → final runs C1–C5 → RQ1/RQ2 results (8 Dec).
+**Next:** Freeze B (implementation values, 30 Nov) → final runs C1–C5 → RQ1/RQ2 results (8 Dec).
 
 ## For reviewers: what to read, in order
 

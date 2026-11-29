@@ -1,13 +1,14 @@
 # Handoff: start here in a new chat
 
-Last updated: Wed 25 Nov 2026. For a new Claude Code session acting as project manager.
+Last updated: Sun 29 Nov 2026. For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
 - **The brief:** `docs/orchestrator-brief.md` — full English translation of the author's orchestrator brief (roles,
   scope, rules, gates, report format). Claude = project manager; reports to the author in English, ≤ 1 page.
 - **The plan:** `docs/thesis-plan.pdf` (weekly plan, 16 Nov 2026). Plan wins over the brief.
-- **The experiment design:** `docs/protocol.md` (v4 of 25 Nov, not yet frozen).
+- **The experiment design:** `docs/protocol.md` (v4 of 25 Nov; **Freeze A signed by the author 29 Nov**, Dr. Dag's
+  confirmation pending; every change from now on is a deviation entry).
 - **Standing decisions by the author (22 Nov):** APA citations; AI use is settled by the author (do not raise with
   supervisors); no progress e-mails to Dr. Dag (bi-weekly meetings instead; draft one only on request); answers
   generated on Google Colab; target and paraphrase check was delegated to the manager (done); the author writes the
@@ -21,7 +22,7 @@ Last updated: Wed 25 Nov 2026. For a new Claude Code session acting as project m
 | Item | Status |
 |---|---|
 | Trial reproduced bit for bit | done (`docs/reproduction.md`) |
-| Gate 1: protocol + meeting brief | ready; meeting with Dr. Dag by Tue 24 Nov; then the author signs **Freeze A** |
+| Gate 1: protocol + meeting brief | **Freeze A signed 29 Nov** by the author (record in protocol §0); meeting with Dr. Dag did not take place (ill, no reply); his confirmation pending |
 | Targets (50) + paraphrases + non-targets | done and checked (`manifest/targets_final_checked.csv`, `manifest/paraphrases.csv`, `manifest/review_sheet.md`); paraphrases regenerated 25 Nov with a named generator (`manifest/paraphrase_gen/README.md`) |
 | Gate 2: pilot on 5 dev targets | done, independently reviewed (`docs/gates/gate2-report.md`, `review-gate2.md`) |
 | Design | reduced 25 Nov to 9 conditions: C1, C2 (b = 1), C3, C4 (b = 5, 1), C5, C7–C9 (global M, cohort), C11 (padded b = 1), C12; topic pool 20 per target |
@@ -39,13 +40,13 @@ rule (see progress log). Nothing is running.
 
 ## 4. Next steps
 
-1. Author: meeting with Dr. Dag (brief: `docs/gates/meeting-dag-2026-11-24.md`; author's explainer:
-   `docs/gates/briefing-meeting-and-freeze-a.md`).
-2. Author says "Freeze A approved" (+ changes) → manager records date, commit and SHA-256 of
-   `manifest/targets_final_checked.csv`, `manifest/target_check.csv`, `manifest/paraphrases.csv` in protocol §0.
-3. Freeze B: build final layout with `--confirm-freeze-b`, run C1–C5 (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2
-   results for gate 4 (8 Dec).
-4. Gate 3 (1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).
+1. If Dr. Dag replies: record his confirmation in protocol §0, or enter each change he asks for in
+   `docs/deviations.md` and repeat the affected runs.
+2. Freeze B (due Mon 30 Nov): confirm the §11 values against the pilot, complete the §9 config/command list, record
+   date, commit and author's sign-off in §0.
+3. Build final layout with `--confirm-freeze-b`, run C1–C5 (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
+   for gate 4 (8 Dec).
+4. Gate 3 (Tue 1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).
 5. Week 6 (9–15 Dec): filters, calibration sets, mixed batch (code currently raises NotImplementedError); answer
    generation on Colab (Freeze C first).
 
