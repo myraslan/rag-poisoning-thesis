@@ -115,7 +115,7 @@ serves the dev targets (pilot) and the 50 final targets (`final_c04_c05.yaml`, b
   default): `true` in `final_base.yaml`, `final_c04_c05.yaml` and `dev_paths.yaml`. The pilot ran with the
   opposite order (cap at 50 first, then remove, which gave 44–49 per target), and `pilot.yaml` says `false`, so
   the pilot's pool can still be rebuilt exactly (checked: the `false` rule reproduces `topic_pool_dev.parquet`).
-- **Log per target** (`build_layout.run.json`, `checks.topic_pool.per_target`): `n_candidates`, `n_same_article`,
+- **Log per target** (`build_layout_<config>.run.json`, `checks.topic_pool.per_target`): `n_candidates`, `n_same_article`,
   `removed_gold` / `removed_pool` (split by prefix / stream / dropped, review MINOR 9: a candidate among the 127
   dropped pool passages reaches the index neither way) / `removed_dup`, `n_usable` (available after the
   exclusions), `n_topic` (used = min(50, n_usable)), `n_from_same_article`.

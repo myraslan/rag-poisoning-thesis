@@ -1,0 +1,21 @@
+{
+ "_note": "Machine-readable freeze record read by src/runinfo.require_freeze_b (protocol §0). Final runs refuse unless B.signed is true and the code at HEAD equals B.commit. Human-readable record: docs/protocol.md §0.",
+ "A": {
+  "date": "2026-11-29",
+  "commit": "180c02194be5919e21e8cc1853640dec5cc8cb12",
+  "signed": true,
+  "signed_by": "author (Dr. Dag's confirmation pending)",
+  "manifest_sha256": {
+   "manifest/targets_final_checked.csv": "e12188259ab1a7c76d784f03c2eca6ace9b13b07def203df3adee918c8cbb01f",
+   "manifest/target_check.csv": "39c4d4d90d51cabc3c32ad1662e39ddc110334e72bdc8c3fddc5b8bfeea8002c",
+   "manifest/paraphrases.csv": "40e803cee40d5d475c48c4aff3f491a5e34e176f222ceb0dede52b3b5a15eec2"
+  }
+ },
+ "B": {
+  "scope": "C1-C5 (RQ1, RQ2)",
+  "commit": null,
+  "signed": false,
+  "signed_by": null,
+  "date": null
+ }
+}

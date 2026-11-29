@@ -7,9 +7,12 @@ Usage:  python -m scripts.run_condition CONFIG --job N [--job M ...]         # f
 One job = one condition x one arrival order (review gate 2, M2(ii)): a config with a `jobs` list must be run job by
 job (--job, or explicit --conditions/--orders); without a `jobs` list the config's `run` section is the default.
 A job whose run.json exists is skipped only if it was written by the same merged config (SHA-256) at the same
-clean commit; otherwise the script stops unless --force (review gate 2, MINOR 4). Code and config changes must
+clean commit and every input and output file still has its recorded SHA-256; otherwise the script stops unless
+--force (review gate 2, MINOR 4; review 29 Nov, MINOR 5). Code and config changes must
 be committed first (MINOR 5) unless --allow-dirty (recorded in run.json). Configs whose questions are the final
-targets / paraphrases / non-targets refuse to run without --confirm-freeze-b (protocol §0, §10 hygiene).
+targets / paraphrases / non-targets refuse to run without --confirm-freeze-b and unless runinfo.require_freeze_b
+passes (signed Freeze B record, code = frozen commit, clean tree incl. manifest/, Freeze A hashes; --allow-dirty
+refused) (protocol §0, §9, §10 hygiene).
 --max-s truncates every stream after snapshot max-s (used by the determinism check).
 Writes, per condition x order, into {results_dir}/raw/ (or --out):
   {cond}_o{o}_measures.parquet       one row per question x snapshot x view (exact / hnsw_inc / hnsw_rebuilt) x ef
@@ -65,9 +68,12 @@ else:
 for j in jobs:
     if set(j) != {"condition", "order"} or j["condition"] not in cfg["conditions"]:
         raise ValueError(f"bad job {j}")
-if CL.uses_final_questions(cfg) and not args.confirm_freeze_b:
-    raise SystemExit("this config searches the FINAL questions: allowed only after Freeze B (pass "
-                     "--confirm-freeze-b once Freeze B is recorded)")
+freeze = None
+if CL.uses_final_questions(cfg):
+    if not args.confirm_freeze_b:
+        raise SystemExit("this config searches the FINAL questions: allowed only after Freeze B (pass "
+                         "--confirm-freeze-b once Freeze B is recorded)")
+    freeze = runinfo.require_freeze_b(args.allow_dirty)          # signed record, frozen code, clean tree, A hashes
 dirty_code = runinfo.require_clean(args.allow_dirty)
 
 out = Path(args.out or Path(cfg["results_dir"]) / "raw")
@@ -84,7 +90,13 @@ def todo(stem):
     j = json.load(open(p, encoding="utf-8"))
     if j.get("config_merged_sha256") == cfg_hash and j["commit"] == head["commit"] and not j["dirty"] \
             and args.max_s == j.get("max_s"):
-        return False
+        # same config and commit: skip only if every input still has the hash it had then and every output is
+        # unchanged (review 29 Nov, MINOR 5: a cache rebuilt after the job must not leave stale outputs in place)
+        changed = [f for f, h in {**j.get("input_sha256", {}), **j.get("outputs", {})}.items()
+                   if not Path(f).exists() or runinfo.sha256_file(f) != h]
+        if not changed:
+            return False
+        raise SystemExit(f"{p}: inputs or outputs changed since the job ran ({changed}); pass --force to re-run")
     raise SystemExit(f"{p} exists from another config / commit / dirty tree (commit {j['commit'][:7]}, dirty "
                      f"{j['dirty']}); pass --force to overwrite or use another --out")
 
@@ -133,7 +145,7 @@ for job in jobs:
     sc = cfg["stream"]
     rec = runinfo.start(args.config, cfg, "run_condition", inputs, cfg_files=cfg_files,
                         extra={"condition": c, "condition_resolved": cond, "order": o, "max_s": args.max_s,
-                               "allow_dirty": args.allow_dirty, "dirty_code": dirty_code,
+                               "allow_dirty": args.allow_dirty, "dirty_code": dirty_code, "freeze": freeze,
                                "questions": dict(n=len(qt), roles=roles, source=spec["source"])})
     rec["seeds"] = {"order_children": f"SeedSequence([{cfg['base_seed']}, {o}]).spawn({sc['n_children']})",
                     "hnsw_level_incremental": sc["level_seed_incremental"] + o,

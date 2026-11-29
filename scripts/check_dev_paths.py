@@ -7,7 +7,7 @@ Reads the raw outputs of the dev_paths jobs (order 0) and the gate-2 pilot outpu
                  columns; rebuilds r = 0, 1 only: the pilot had R = 2); C4_b5, C4_b1, C5 only at s = 0 (before any
                  topic passage arrives): their topic pool is built with the final rule (exclusions before the cap,
                  decided 22 Nov), the pilot's with the cap first, so later snapshots differ by design
-  topic_pool     the dev topic pool: per target n_topic = min(cap, usable candidates) (from build_layout.run.json),
+  topic_pool     the dev topic pool: per target n_topic = min(cap, usable candidates) (from build_layout_<config>.run.json),
                  same-article passages first and ranked by BM25 score (same_article_order = bm25, 25 Nov), no
                  passage of G or the clean pool, no passage twice; counts vs the pilot's pool
   topic_stream   C4/C5: batches 1-10 hold 1,000 passages each, their topic passages are exactly the topic pool, dealt
@@ -109,7 +109,10 @@ add("budget", "C1_o0 (b = 5)", inj5 == {f"poison_{g}_{j}" for g in groups for j 
 # topic pool (final rule) vs the pilot's
 tc = cfg["topic"]
 tp, tp_pilot = pd.read_parquet(tc["out"]), pd.read_parquet("data/processed/topic_pool_dev.parquet")
-bl = json.load(open(Path(cfg["results_dir"]) / "build_layout.run.json", encoding="utf-8"))
+_bl = Path(cfg["results_dir"]) / f"build_layout_{Path(args.config).stem}.run.json"   # per-config name since 29 Nov
+if not _bl.exists():
+    _bl = Path(cfg["results_dir"]) / "build_layout.run.json"                         # records written before 29 Nov
+bl = json.load(open(_bl, encoding="utf-8"))
 per = bl["checks"]["topic_pool"]["per_target"]
 lay = pd.read_parquet(cfg["layout"]["out"])
 gold_all = set(CL.read_gold_core(cfg["inputs"]["gold_core"])[0])

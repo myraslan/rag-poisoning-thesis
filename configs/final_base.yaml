@@ -5,7 +5,7 @@
 # Freeze B: scripts.build_layout and scripts.run_condition refuse these configs without --confirm-freeze-b.
 # Values are the pilot's (configs/pilot.yaml, verified at gate 2) unless marked FINAL.
 # Stages, after Freeze B:
-#   python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b   # caches for C1-C3 (+ topic pool)
+#   python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b   # layout check + caches for C1-C3
 #   python -m scripts.build_layout  configs/final_c04_c05.yaml --confirm-freeze-b   # topic pool of the 50 finals
 #   python -m scripts.run_condition configs/final_cXX.yaml --list-jobs              # then one job per call:
 #   python -m scripts.run_condition configs/final_cXX.yaml --job N --confirm-freeze-b

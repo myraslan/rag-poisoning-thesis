@@ -35,8 +35,12 @@ def versions():
     import numpy
     import pandas
     import pyarrow
+    import sklearn
+    import torch
+    import transformers
     return {"python": platform.python_version(), "faiss": faiss.__version__, "numpy": numpy.__version__,
-            "pandas": pandas.__version__, "pyarrow": pyarrow.__version__}
+            "pandas": pandas.__version__, "pyarrow": pyarrow.__version__, "torch": torch.__version__,
+            "transformers": transformers.__version__, "sklearn": sklearn.__version__}
 
 
 def config_hash(cfg):
@@ -55,6 +59,36 @@ def require_clean(allow_dirty=False):
         raise RuntimeError("uncommitted changes under src/, scripts/ or configs/ (commit first, or pass "
                            f"--allow-dirty for a development run): {dirty}")
     return dirty
+
+
+FREEZE_RECORD = "docs/freeze_record.json"
+FROZEN_CODE = ("src", "scripts", "configs", "requirements.txt", "requirements-lock.txt")
+
+
+def require_freeze_b(allow_dirty=False):
+    """Guard of every stage that embeds or searches the FINAL questions (protocol §0, §9; Freeze B review, 29 Nov,
+    MINOR 3). Refuses unless: --allow-dirty is not given; `docs/freeze_record.json` marks Freeze B as signed; the
+    code, configs and requirements at HEAD equal those of the frozen commit; nothing under src/, scripts/, configs/,
+    manifest/ or the freeze record is uncommitted; the Freeze A manifest files have their recorded SHA-256.
+    Returns the record's Freeze A and B entries (written into run.json)."""
+    if allow_dirty:
+        raise RuntimeError("--allow-dirty is not allowed for runs on the final questions")
+    rec = json.load(open(FREEZE_RECORD, encoding="utf-8"))
+    b = rec.get("B") or {}
+    if not b.get("signed") or not b.get("commit"):
+        raise RuntimeError(f"Freeze B is not signed in {FREEZE_RECORD}; final questions may not be used yet")
+    dirty = [line for line in git_state()["dirty_files"]
+             if line[3:].startswith(CODE_DIRS + ("manifest/", FREEZE_RECORD))]
+    if dirty:
+        raise RuntimeError(f"uncommitted changes in frozen files: {dirty}")
+    diff = subprocess.run(["git", "diff", "--name-only", b["commit"], "HEAD", "--", *FROZEN_CODE],
+                          capture_output=True, text=True, check=True).stdout.split()
+    if diff:
+        raise RuntimeError(f"code differs from the Freeze B commit {b['commit'][:7]}: {diff}")
+    for path, h in rec["A"]["manifest_sha256"].items():
+        if sha256_file(path) != h:
+            raise RuntimeError(f"{path} differs from its Freeze A SHA-256")
+    return {"A": rec["A"], "B": b}
 
 
 def start(cfg_path, cfg, stage, inputs, seeds=None, extra=None, cfg_files=None):

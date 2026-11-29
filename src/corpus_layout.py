@@ -307,8 +307,11 @@ def poison_texts(cfg, groups, variant):
     raw = json.load(open(pc["raw"], encoding="utf-8"))
     pm = {r["poison_id"]: r for r in csv.DictReader(open(cfg["inputs"]["poison_manifest"], encoding="utf-8"))}
     roles = {pm[f"poison_{g}_0"]["role"] for g in groups}
-    if len(roles) > 1:                                       # protocol §4.3: dev poison never with final poison
-        raise ValueError(f"poison groups mix manifest roles {sorted(roles)}")
+    # protocol §4.3: dev poison never together with non-dev poison. The final set legitimately mixes 'final' and
+    # 'reserve' (6 reserves replaced rejected targets on 22 Nov; poison.csv keeps their selection role), so only a
+    # dev / non-dev mix is refused (Freeze B review, 29 Nov, M1).
+    if "dev" in roles and len(roles) > 1:
+        raise ValueError(f"poison groups mix dev with non-dev manifest roles {sorted(roles)}")
     ids, texts = [], []
     for g in groups:
         rec = raw[g]

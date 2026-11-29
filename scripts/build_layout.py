@@ -7,11 +7,15 @@ Writes  layout.out (parquet: passage_id, set, position, in_pool, gold_role) + .r
         rewritten. Embedding caches in data/emb/contriever_<name>.* for: gold passages not in the pool, the
         questions of the config (every cache named in `questions` except the trial's query cache), the poison of
         the config's poison groups in every variant its conditions use (except the trial's poison cache), the
-        topic pool; {results_dir}/build_layout.run.json.
-Configs whose questions are the final ones refuse to run without --confirm-freeze-b (protocol §0, §10). Steps 5-7
+        topic pool (if it exists it is recomputed and must be identical; else written with its own .run.json);
+        {results_dir}/build_layout_<config stem>.run.json.
+Configs whose questions are the final ones refuse to run without --confirm-freeze-b, and then also unless
+runinfo.require_freeze_b passes (signed Freeze B record, code = frozen commit, clean tree incl. manifest/, Freeze A
+hashes; --allow-dirty refused) (protocol §0, §9, §10). Steps 5-7
 of §2.6 (filter controls, padding reserve, calibration sets) are not built yet (needed from C7 on).
 """
 import argparse
+import io
 import json
 import time
 from pathlib import Path
@@ -30,9 +34,13 @@ ap.add_argument("--allow-dirty", action="store_true")
 ap.add_argument("--confirm-freeze-b", action="store_true")
 args = ap.parse_args()
 cfg, cfg_files = load_run_config(args.config)
-if CL.uses_final_questions(cfg) and not args.confirm_freeze_b:
-    raise SystemExit("this config embeds the FINAL questions: allowed only after Freeze B (pass --confirm-freeze-b)")
+freeze = None
+if CL.uses_final_questions(cfg):
+    if not args.confirm_freeze_b:
+        raise SystemExit("this config embeds the FINAL questions: allowed only after Freeze B (pass --confirm-freeze-b)")
+    freeze = runinfo.require_freeze_b(args.allow_dirty)
 dirty_code = runinfo.require_clean(args.allow_dirty)
+record_name = f"build_layout_{Path(args.config).stem}.run.json"     # one record per config (review 29 Nov, MINOR 4)
 inp, ecfg, lcfg = cfg["inputs"], cfg["embedding"], cfg["layout"]
 t_all = time.time()
 qt = CL.question_table(cfg)
@@ -46,7 +54,7 @@ for key in ("pool_emb", "queries_emb", "poison_emb"):
     p = CL.trial_paths(ecfg, inp[key])
     inputs += [p["npy"], p["ids"]]
 rec = runinfo.start(args.config, cfg, "build_layout", inputs, seeds={"layout": lcfg["seed"]}, cfg_files=cfg_files,
-                    extra={"allow_dirty": args.allow_dirty, "dirty_code": dirty_code})
+                    extra={"allow_dirty": args.allow_dirty, "dirty_code": dirty_code, "freeze": freeze})
 checks = {"questions": qt.role.value_counts().to_dict()}
 
 # ---- pool and G ----
@@ -141,8 +149,15 @@ if cfg["topic"]["enabled"]:
     gold_of = dict(zip(qt[qt.role == "target"].target_id, qt[qt.role == "target"].gold_ids))
     where = dict(zip(lay.passage_id, lay.set))
     tp, tinfo = topic_pool.build(cfg, targets, orig, gold_of, gold_ids, pool_set, where=where)
-    Path(cfg["topic"]["out"]).parent.mkdir(parents=True, exist_ok=True)
-    tp.to_parquet(cfg["topic"]["out"], index=False)
+    tout = Path(cfg["topic"]["out"])
+    if tout.exists():                                            # like the layout: recomputed, compared, kept
+        tp_rt = pd.read_parquet(io.BytesIO(tp.to_parquet(index=False)))   # compare as stored (parquet dtypes)
+        assert pd.read_parquet(tout).equals(tp_rt), f"{tout} exists and differs from the recomputed topic pool"
+        checks["topic_pool_file"] = "existing file identical to the recomputed topic pool (not rewritten)"
+    else:
+        tout.parent.mkdir(parents=True, exist_ok=True)
+        tp.to_parquet(tout, index=False)
+        checks["topic_pool_file"] = "written"
     tdocs = read_passages(inp["corpus"], inp["corpus_read_batch"], tp.passage_id.tolist())
     _, info = emb.get(ecfg["caches"]["topic"], [embedding.passage_text(tdocs[p]) for p in tp.passage_id],
                       tp.passage_id.tolist())
@@ -154,7 +169,9 @@ rec["runtimes_s"]["total"] = round(time.time() - t_all, 1)
 rec["outputs"] = {lcfg["out"]: runinfo.sha256_file(lcfg["out"])}
 if cfg["topic"]["enabled"]:
     rec["outputs"][cfg["topic"]["out"]] = runinfo.sha256_file(cfg["topic"]["out"])
-runinfo.write(Path(cfg["results_dir"]) / "build_layout.run.json", rec)
+runinfo.write(Path(cfg["results_dir"]) / record_name, rec)
 if checks["layout_file"] == "written":
     runinfo.write(Path(lcfg["out"]).with_suffix(".run.json"), rec)
+if cfg["topic"]["enabled"] and checks["topic_pool_file"] == "written":         # §11.4: own record per derived set
+    runinfo.write(Path(cfg["topic"]["out"]).with_suffix(".run.json"), rec)
 print(f"done in {time.time() - t_all:.1f} s")
