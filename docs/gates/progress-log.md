@@ -132,3 +132,15 @@ Newest entries at the bottom. Times are local (Berlin).
   code `26b82f3`, scope without §11 items 13/15/16/19, B′ regression rule. Waiting for the author's sign-off.
 - **Freeze B signed by the author** ("Freeze B approved", 29 Nov). `docs/freeze_record.json` B.signed = true; protocol
   §0 row filled. Final C1–C5 runs started (layouts with `--confirm-freeze-b`, then 30 jobs).
+
+## Mon 30 Nov 2026
+
+- **Final C1–C5 runs done** (29 Nov 20:04 → 30 Nov 00:22, ≈ 4 h 20 min; frozen commands of §9 run in order by one
+  driver, log `results/final/driver_c1_c5.log`). First start failed before any computation (system Python without
+  packages; restarted with `.venv`, the same versions as the verified dev runs). 2 layout builds + 30 jobs, all exit 0.
+  Integrity of all 32 `run.json`: commit `8b014b7`, dirty False, Freeze B record (code `26b82f3`, signed) included,
+  every input and output SHA-256 still equal, one package-version set; layout recomputed and identical; output file
+  sets as in the dev jobs (C1/C3 with noise floor). Job times: C1 and C3 ≈ 19 min, C2_b1, C4_b5, C4_b1, C5 ≈ 3 min.
+  No outcome has been computed or viewed yet: the analysis code (§11 items 13, 15) is written on dev outputs and frozen
+  before any thesis number is computed (§0).
+

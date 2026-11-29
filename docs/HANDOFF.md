@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat
 
-Last updated: Sun 29 Nov 2026. For a new Claude Code session acting as project manager.
+Last updated: Mon 30 Nov 2026. For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
@@ -45,7 +45,9 @@ rule (see progress log). Nothing is running.
 2. Freeze B (scope C1–C5) **signed by the author 29 Nov** (frozen code `26b82f3`; record in protocol §0 and
    `docs/freeze_record.json`; review `docs/gates/review-freeze-b.md`). Filters are frozen later as B′ with the
    regression rule (§0).
-3. Final C1–C5 runs started 29 Nov (build layouts with `--confirm-freeze-b`, then 30 jobs; check `results/final/`) (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
+3. Final C1–C5 runs **done 30 Nov** (30 jobs, all records clean, `results/final/`; nothing computed from them yet). Next:
+   RQ1–RQ2 analysis code (cumulative exposure, bootstrap) written and tested on dev outputs, frozen, then run on
+   `results/final/` (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
    for gate 4 (8 Dec).
 4. Gate 3 (Tue 1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).
 5. Week 6 (9–15 Dec): filters, calibration sets, mixed batch (code currently raises NotImplementedError); answer
