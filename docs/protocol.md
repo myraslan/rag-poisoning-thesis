@@ -1,6 +1,6 @@
 # Experimental protocol: Poison Persistence in Continuously Updated RAG
 
-**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending.** Prepared by the project manager (Claude) from the
+**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending. Freeze B (C1–C5) prepared 29 Nov, awaiting the author's sign-off.** Prepared by the project manager (Claude) from the
 signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.pdf`, 16 Nov 2026) and the
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
 `docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
@@ -25,10 +25,20 @@ frozen in an earlier step changes in a later one without a deviation entry.
 
 Freeze records (filled in at each freeze): date · git commit · author's sign-off · file hashes.
 
+**Freeze B scope (29 Nov).** Freeze B covers the C1–C5 path (RQ1, RQ2): §11 items 1–7, 12, 13, 16, 19, 20 and the
+C1–C5 configs and commands in §9. The §11 values for filters, controls and answers (items 9–11, 14) stay as written
+but their code does not exist yet; it is built and checked on development data only and frozen as **B′** before its
+first final run. Checks at preparation (29 Nov, current code): `check_condition_schema` on both final configs 30/30;
+`check_dev_paths` 44/44 (dev outputs from `1450312`, no code file dirty); seed formulas in `src/rebuild.py` and
+`src/stream_final.py` equal §11.1; no output or cache of a final question exists (`results/final/` absent, no
+`*_final` embedding cache). Hashes are of the committed files (the working copies of the YAML files have CRLF line
+endings; runs record the SHA-256 of the merged, parsed config in `run.json`).
+
 | Freeze | Date | Git commit (protocol and manifest as frozen) | Sign-off | File hashes (SHA-256) |
 |---|---|---|---|---|
 | **A** | Sun 29 Nov 2026 | `180c02194be5919e21e8cc1853640dec5cc8cb12` (§1–§10 of protocol v4) | Author, 29 Nov 2026. Dr. Dag could not be met (ill, no reply yet); his confirmation is pending and any change he asks for is entered in `docs/deviations.md` | `manifest/targets_final_checked.csv` `e12188259ab1a7c76d784f03c2eca6ace9b13b07def203df3adee918c8cbb01f`; `manifest/target_check.csv` `39c4d4d90d51cabc3c32ad1662e39ddc110334e72bdc8c3fddc5b8bfeea8002c`; `manifest/paraphrases.csv` `40e803cee40d5d475c48c4aff3f491a5e34e176f222ceb0dede52b3b5a15eec2` |
-| B | — | — | — | — |
+| **B** (scope C1–C5) | prepared Sun 29 Nov 2026; **sign-off pending** | `52b84b7fd0f3be15400fa7a2950ec773ad890231` (pipeline code identical to `1450312`, where the dev checks ran; only `scripts/make_review_sheet.py` changed since) | **pending** (author) | Committed blobs: `configs/final_base.yaml` `1c787cfb84162f4fa4a1f63717bd1849565c6894a4ad69ec93d38b306103a1eb`; `configs/final_c01_c03.yaml` `c25d42e098605e9e5b8adc4e9a315fffb8c4f0792c51615e1bcef88801daaf0f`; `configs/final_c04_c05.yaml` `b135aade7f864250bcabfe859f0a138ba8d0d59d9f9cfcacbd181153717cdf07`; `requirements-lock.txt` `7115cb2badcf3f287747077cb021ed9bd4a20a3b0afdd5dca5b10882d1bceb8e` |
+| B′ (C7–C12, filters) | before the first final filter run (week 6) | — | — | — |
 | C | — | — | — | — |
 
 ---
@@ -478,6 +488,16 @@ Per question × snapshot × index view × condition × order:
 
 - One config per condition group, committed before its run: `configs/final_c01_c03.yaml`, `final_c04_c05.yaml`,
   `final_c07_c09.yaml`, `final_exact_c11_c12.yaml`, `final_consensus.yaml`, `final_answers.yaml`; command for each `python -m scripts.run_condition <config>`; full list in §11 at Freeze B.
+- **Commands frozen at Freeze B (C1–C5)**, each job in its own process from a clean tree (no `--allow-dirty`):
+
+  ```
+  python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b          # once
+  python -m scripts.run_condition configs/final_c01_c03.yaml --job N --confirm-freeze-b  # N = 0..14: C1, C2_b1, C3 x o = 0..4
+  python -m scripts.build_layout  configs/final_c04_c05.yaml --confirm-freeze-b          # once (topic pool of the 50 finals)
+  python -m scripts.run_condition configs/final_c04_c05.yaml --job N --confirm-freeze-b  # N = 0..14: C4_b5, C4_b1, C5 x o = 0..4
+  ```
+
+  Outputs in `results/final/`. C7–C12, consensus and answer configs are added at B′ and Freeze C.
 - Every run writes `run.json` (date, commit, dirty flag, config, seeds, input SHA-256s, `faiss.__version__`,
   package versions, runtimes).
 - Results in Parquet (≈ 4 M rows; top-5 ids and scores make CSV too large); small summaries as CSV in `summary/`.

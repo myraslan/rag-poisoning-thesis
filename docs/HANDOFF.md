@@ -42,8 +42,8 @@ rule (see progress log). Nothing is running.
 
 1. If Dr. Dag replies: record his confirmation in protocol §0, or enter each change he asks for in
    `docs/deviations.md` and repeat the affected runs.
-2. Freeze B (due Mon 30 Nov): confirm the §11 values against the pilot, complete the §9 config/command list, record
-   date, commit and author's sign-off in §0.
+2. Freeze B (scope C1–C5) **prepared 29 Nov**, record in protocol §0, commands in §9. Waiting for the author's
+   "Freeze B approved"; then fill date and sign-off in §0. Filters are frozen later as B′ (deviation 29 Nov).
 3. Build final layout with `--confirm-freeze-b`, run C1–C5 (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
    for gate 4 (8 Dec).
 4. Gate 3 (Tue 1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).

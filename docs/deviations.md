@@ -70,3 +70,8 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   manifest files are frozen as recorded in protocol §0. If Dr. Dag later asks for changes, each one is entered here
   as a post-freeze deviation with his reason, and the runs it affects are repeated · keeps the schedule (Freeze B by
   30 Nov, RQ1/RQ2 results for 8 Dec) · author · reported 29 Nov.
+- 2026-11-29 · Freeze B split: Freeze B covers C1–C5 (RQ1, RQ2) only; the filter, control and answer code (C7–C12,
+  consensus, answers) does not exist yet and is frozen as B′ before its first final run. Protocol §0 planned one
+  Freeze B for all implementation values; §11 values for the filters are unchanged · the filters are built in week 6
+  as planned, and waiting for them would delay the RQ1/RQ2 results past gate 4 (8 Dec) · author (on the manager's
+  recommendation) · reported 29 Nov.

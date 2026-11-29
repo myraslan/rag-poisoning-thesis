@@ -119,4 +119,8 @@ Newest entries at the bottom. Times are local (Berlin).
   deviation entry for the missing meeting. Any change Dr. Dag asks for becomes a post-freeze deviation.
 - NEXT: Freeze B (§11 values and §9 commands, due Mon 30 Nov), then final runs C1–C5 (30 jobs, ≈ 4.5 h); gate 3
   (author explains the pipeline) Tue 1 Dec.
+- Freeze B (scope C1–C5) prepared, awaiting the author's sign-off: configs checked against §11, seed formulas checked in
+  code, `check_condition_schema` 30/30 and `check_dev_paths` 44/44 re-run on current code, no final-question output
+  exists. Record (commit `52b84b7`, config hashes) and frozen commands in protocol §0 and §9; deviation for the split
+  (filters frozen later as B′). Open recommendation: the author hand-checks 1–2 pilot examples (gate 2, item 3).
 
