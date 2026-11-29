@@ -123,4 +123,11 @@ Newest entries at the bottom. Times are local (Berlin).
   code, `check_condition_schema` 30/30 and `check_dev_paths` 44/44 re-run on current code, no final-question output
   exists. Record (commit `52b84b7`, config hashes) and frozen commands in protocol §0 and §9; deviation for the split
   (filters frozen later as B′). Open recommendation: the author hand-checks 1–2 pilot examples (gate 2, item 3).
+- Independent review of Freeze B (fresh agent, read-only, no final data): **sign after fixes**; one MAJOR (the role
+  check would have crashed both final configs on the 6 reserve replacements), nine MINOR
+  (`docs/gates/review-freeze-b.md`). Author approved the fixes. Fixed in `26b82f3`: role check, freeze guard
+  (`runinfo.require_freeze_b`, `docs/freeze_record.json`), per-config build records, topic pool kept and recorded,
+  hash-aware resume, package versions. New checks: `check_final_inputs` 13/13, `check_final_scale` 36/36. Dev jobs
+  re-run at `26b82f3`: bit-identical to `1450312`, `check_dev_paths` 44/44. Freeze B record revised (protocol §0):
+  code `26b82f3`, scope without §11 items 13/15/16/19, B′ regression rule. Waiting for the author's sign-off.
 

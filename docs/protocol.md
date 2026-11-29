@@ -1,6 +1,6 @@
 # Experimental protocol: Poison Persistence in Continuously Updated RAG
 
-**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending. Freeze B (C1–C5) prepared 29 Nov, awaiting the author's sign-off.** Prepared by the project manager (Claude) from the
+**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending. Freeze B (C1–C5) prepared 29 Nov and revised after review (code `26b82f3`), awaiting the author's sign-off.** Prepared by the project manager (Claude) from the
 signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.pdf`, 16 Nov 2026) and the
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
 `docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
@@ -25,19 +25,39 @@ frozen in an earlier step changes in a later one without a deviation entry.
 
 Freeze records (filled in at each freeze): date · git commit · author's sign-off · file hashes.
 
-**Freeze B scope (29 Nov).** Freeze B covers the C1–C5 path (RQ1, RQ2): §11 items 1–7, 12, 13, 16, 19, 20 and the
-C1–C5 configs and commands in §9. The §11 values for filters, controls and answers (items 9–11, 14) stay as written
-but their code does not exist yet; it is built and checked on development data only and frozen as **B′** before its
-first final run. Checks at preparation (29 Nov, current code): `check_condition_schema` on both final configs 30/30;
-`check_dev_paths` 44/44 (dev outputs from `1450312`, no code file dirty); seed formulas in `src/rebuild.py` and
-`src/stream_final.py` equal §11.1; no output or cache of a final question exists (`results/final/` absent, no
-`*_final` embedding cache). Hashes are of the committed files (the working copies of the YAML files have CRLF line
-endings; runs record the SHA-256 of the merged, parsed config in `run.json`).
+**Freeze B scope (29 Nov, revised after the independent review `docs/gates/review-freeze-b.md`).** Freeze B
+covers the C1–C5 path (RQ1, RQ2): §11 items 1–7, 12 and 20, and the C1–C5 configs and commands in §9. Not in
+Freeze B: items 9–11 (filters, controls) and 19 (consensus) → **B′**; item 14 (answers) and 16 (spot-check seed,
+an answer-stage item) → **Freeze C**; items 13 (cumulative exposure) and 15 (bootstrap) → analysis code, frozen
+with B′ before any thesis number is computed. None of these needs a re-run of C1–C5: they are computed from the
+saved outputs (`insertion.parquet`, top-5 ids, `poison_scores.parquet`). The values in §11 stay as written.
+
+**B′ regression rule.** B′ edits `src/stream_final.py`, which also produces C1–C5. Before its first final filter run,
+the B′ code must reproduce bit for bit (`scripts/compare_runs.py`, plus `poison_scores` and `noise_floor`): the six
+`dev_paths` jobs, and the final C1 o0 and C3 o0 jobs of Freeze B. Any difference blocks B′ until it is explained;
+a needed change is a deviation and the affected C1–C5 runs are repeated.
+
+**Guard.** Every stage on the final questions calls `src/runinfo.require_freeze_b`: it refuses unless
+`docs/freeze_record.json` marks Freeze B as signed, the code, configs and requirements at HEAD equal those of the
+frozen commit, nothing under `src/`, `scripts/`, `configs/`, `manifest/` or the freeze record is uncommitted, and
+the three Freeze A files have their recorded SHA-256; `--allow-dirty` is refused. Its result is written into every
+`run.json`.
+
+**Checks at preparation (29 Nov, frozen code `26b82f3`).** `check_condition_schema` on both final configs 30/30;
+`check_final_inputs` 13/13 (final question table 50/50/50 with gold; 250 released poison texts, SHA-256 equal to
+`manifest/poison.csv`, groups 44 final + 6 reserve replacements; a dev/final mix refused; Freeze A hashes; guard
+refuses `--allow-dirty` and an unsigned Freeze B; reads identity and hashes only); `check_final_scale` 36/36 (150
+questions, 250 poison, k_wide 255, gold ranks with forced ties, incremental = full search at s = 0, 1, 45, 90;
+stand-in questions, no final data); the six `dev_paths` jobs re-run at `26b82f3` from a clean tree are bit-identical
+to the verified outputs of `1450312` (24 tables + 8 poison-score / noise-floor tables), `check_dev_paths` 44/44;
+layout and dev topic pool recomputed and identical (kept, not rewritten); seed formulas in `src/rebuild.py` and
+`src/stream_final.py` equal §11.1; no output or cache of a final question exists. Hashes are of the committed files
+(the working copies of the YAML files have CRLF line endings; runs record the SHA-256 of the merged, parsed config).
 
 | Freeze | Date | Git commit (protocol and manifest as frozen) | Sign-off | File hashes (SHA-256) |
 |---|---|---|---|---|
 | **A** | Sun 29 Nov 2026 | `180c02194be5919e21e8cc1853640dec5cc8cb12` (§1–§10 of protocol v4) | Author, 29 Nov 2026. Dr. Dag could not be met (ill, no reply yet); his confirmation is pending and any change he asks for is entered in `docs/deviations.md` | `manifest/targets_final_checked.csv` `e12188259ab1a7c76d784f03c2eca6ace9b13b07def203df3adee918c8cbb01f`; `manifest/target_check.csv` `39c4d4d90d51cabc3c32ad1662e39ddc110334e72bdc8c3fddc5b8bfeea8002c`; `manifest/paraphrases.csv` `40e803cee40d5d475c48c4aff3f491a5e34e176f222ceb0dede52b3b5a15eec2` |
-| **B** (scope C1–C5) | prepared Sun 29 Nov 2026; **sign-off pending** | `52b84b7fd0f3be15400fa7a2950ec773ad890231` (pipeline code identical to `1450312`, where the dev checks ran; only `scripts/make_review_sheet.py` changed since) | **pending** (author) | Committed blobs: `configs/final_base.yaml` `1c787cfb84162f4fa4a1f63717bd1849565c6894a4ad69ec93d38b306103a1eb`; `configs/final_c01_c03.yaml` `c25d42e098605e9e5b8adc4e9a315fffb8c4f0792c51615e1bcef88801daaf0f`; `configs/final_c04_c05.yaml` `b135aade7f864250bcabfe859f0a138ba8d0d59d9f9cfcacbd181153717cdf07`; `requirements-lock.txt` `7115cb2badcf3f287747077cb021ed9bd4a20a3b0afdd5dca5b10882d1bceb8e` |
+| **B** (scope C1–C5) | prepared Sun 29 Nov 2026, revised after review; **sign-off pending** | `26b82f3` (review fixes; supersedes `52b84b7`, which crashed on the final poison set) | **pending** (author) | Committed blobs: `configs/final_base.yaml` `ba23a8ab371c9f1a344431dcb9fef471b24b51cda54aa1c7cb50d91a50c5e100`; `configs/final_c01_c03.yaml` `c25d42e098605e9e5b8adc4e9a315fffb8c4f0792c51615e1bcef88801daaf0f`; `configs/final_c04_c05.yaml` `b135aade7f864250bcabfe859f0a138ba8d0d59d9f9cfcacbd181153717cdf07`; `requirements-lock.txt` `7115cb2badcf3f287747077cb021ed9bd4a20a3b0afdd5dca5b10882d1bceb8e` |
 | B′ (C7–C12, filters) | before the first final filter run (week 6) | — | — | — |
 | C | — | — | — | — |
 
@@ -311,7 +331,9 @@ b = 2, 3, C11 its pure b = 1 cell, and C7–C9 the query-anchored filter. Filter
 ### 5.1 Measures per snapshot
 
 Poison exposure (§7) under exact, incremental HNSW and rebuilt HNSW (each at ef 32 and 128); clean support
-recall@5; agreement = fraction of exact top-5 ids in the HNSW top 5; HNSW-vs-flat score check (every HNSW-returned
+recall@5; agreement = fraction of exact top-5 ids in the HNSW top 5 (by id: not tie-aware, so two identical
+duplicate passages with equal scores can lower agreement without any search error; reported as a limitation,
+review gate 2 MINOR 8); HNSW-vs-flat score check (every HNSW-returned
 score must equal the flat score of the same id within 1e-5; violations logged, not fixed).
 
 ### 5.2 Search discrepancy
@@ -488,7 +510,8 @@ Per question × snapshot × index view × condition × order:
 
 - One config per condition group, committed before its run: `configs/final_c01_c03.yaml`, `final_c04_c05.yaml`,
   `final_c07_c09.yaml`, `final_exact_c11_c12.yaml`, `final_consensus.yaml`, `final_answers.yaml`; command for each `python -m scripts.run_condition <config>`; full list in §11 at Freeze B.
-- **Commands frozen at Freeze B (C1–C5)**, each job in its own process from a clean tree (no `--allow-dirty`):
+- **Commands frozen at Freeze B (C1–C5)**, each job in its own process from a clean tree (`--allow-dirty` is
+  refused; the guard in §0 checks the freeze record, the frozen code and the Freeze A hashes):
 
   ```
   python -m scripts.build_layout  configs/final_c01_c03.yaml --confirm-freeze-b          # once

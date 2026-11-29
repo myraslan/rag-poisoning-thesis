@@ -1,10 +1,10 @@
 check,item,ok,detail
-exact_checks,C1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
-exact_checks,C2_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
-exact_checks,C3_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
-exact_checks,C4_b5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
-exact_checks,C4_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
-exact_checks,C5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 1450312 dirty True"
+exact_checks,C1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 26b82f3 dirty False"
+exact_checks,C2_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 26b82f3 dirty False"
+exact_checks,C3_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 26b82f3 dirty False"
+exact_checks,C4_b5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 26b82f3 dirty False"
+exact_checks,C4_b1_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 26b82f3 dirty False"
+exact_checks,C5_o0,True,"4 snapshots [0, 1, 45, 90]; gold rank = full IndexFlatIP ranking and range_search: True (15 questions, max tie offset 0); commit 26b82f3 dirty False"
 pilot_equal,C1_o0,True,2850 pilot rows vs 2850 dev target/paraphrase rows; differing: []
 pilot_equal,C3_o0,True,2850 pilot rows vs 2850 dev target/paraphrase rows; differing: []
 pilot_equal,C4_b5_o0 (s = 0),True,30 pilot rows vs 30 dev target/paraphrase rows; differing: []

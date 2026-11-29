@@ -13,9 +13,10 @@
  },
  "B": {
   "scope": "C1-C5 (RQ1, RQ2)",
-  "commit": null,
+  "commit": "26b82f3c9866b144ba345059fd904e1c8166cfab",
   "signed": false,
   "signed_by": null,
-  "date": null
+  "date": null,
+  "prepared": "2026-11-29"
  }
 }

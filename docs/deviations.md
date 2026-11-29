@@ -75,3 +75,9 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   Freeze B for all implementation values; §11 values for the filters are unchanged · the filters are built in week 6
   as planned, and waiting for them would delay the RQ1/RQ2 results past gate 4 (8 Dec) · author (on the manager's
   recommendation) · reported 29 Nov.
+- 2026-11-29 · Freeze B revised after the independent review (`docs/gates/review-freeze-b.md`, verdict "sign after
+  fixes"): the recorded code `52b84b7` would have crashed on the final poison set (6 reserve replacements keep the
+  manifest role `reserve`); frozen code is now `26b82f3`. B′ regression rule added to the split: before the first
+  final filter run, B′ must reproduce the six `dev_paths` jobs and the final C1 o0 and C3 o0 jobs bit for bit, or the
+  difference is a deviation and the affected C1–C5 runs are repeated. §11 items 13, 15, 16, 19 moved out of Freeze B
+  (protocol §0). No design value changed · review findings · author (approved the fixes) · reported 29 Nov.
