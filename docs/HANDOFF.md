@@ -51,8 +51,9 @@ rule (see progress log). Nothing is running.
 
 ## 5. Repository layout and branches
 
-- Two branches only: **`exp-final`** (all work, checked out in the main folder) and `main` (still at the 16 Nov
-  reproduction; merge `exp-final` into `main` after Freeze A). The agent branches (`lit`, `text`, `exp-pilot`,
+- Two branches only: **`exp-final`** (all work, checked out in the main folder) and `main`. Both are on GitHub
+  (private, `origin` = github.com/myraslan/rag-poisoning-thesis); `main` was fast-forwarded to `exp-final` on 29 Nov
+  so that reviewers see the current state. Keep them level: after committing on `exp-final`, push it to both. The agent branches (`lit`, `text`, `exp-pilot`,
   `gate1-protocol`) and their worktrees were merged and removed on 23 Nov.
 - Trial reference: everything from the October trial and its 16 Nov re-run is in `results/trial/`
   (`original/` = copies of the trial's own outputs and logs; `n20000/`, `n100000/` = re-run outputs + summaries;

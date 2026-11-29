@@ -4,29 +4,37 @@ How long do knowledge-poisoning passages (PoisonedRAG black-box attack, BEIR NQ,
 top-5 of their target questions while clean passages keep streaming into a FAISS index (exact search vs incremental
 and rebuilt HNSW), and how much do two admission filters (global Mahalanobis, cohort similarity) help, at what cost?
 
-## Status (22 Nov 2026)
+## Status (25 Nov 2026, week 3 of 15)
 
-- **Done (11–17 Nov):** the earlier trial (`thesis-test-1`) was ported module by module and reproduces bit for bit
-  at N = 20k and 100k (`docs/reproduction.md`). The raw outputs of that re-run were deleted on 22 Nov to keep the
-  folder small; the committed summary CSVs in `results/*/summary/` remain and every raw file can be regenerated
-  (see "Reproduce the trial" below).
-- **Gate 1 (Tue 24 Nov):** experimental protocol v3 (`docs/protocol.md`), target manifest (`manifest/`),
-  literature notes (`docs/literature/`), meeting notes for Dr. Dag. Protocol is frozen after the meeting.
-- **Next:** pilot on 5 development targets (gate 2, Fri 27 Nov).
+| Step | State |
+|---|---|
+| October trial ported and reproduced bit for bit (N = 20k, 100k) | done (`docs/reproduction.md`) |
+| Research gap re-checked against 35+ papers (16 and 22 Nov) | done: narrower than in the proposal but holds (`docs/gap-recheck-2026-11-16.md`) |
+| Experimental protocol | **v4, 25 Nov, not yet frozen** (`docs/protocol.md`); 9 conditions after the 25 Nov reduction |
+| 50 final targets, 50 paraphrases, 50 non-target questions | done and checked (`manifest/`) |
+| Pilot on 5 development targets (gate 2) | done and independently reviewed (`docs/gates/gate2-report.md`) |
+| Code for final runs C1–C5 (RQ1, RQ2) | ready and verified, not run (30 jobs, ≈ 4.5 h) |
+| Admission filters, calibration sets, answer generation (RQ3) | not built yet (planned 9–15 Dec) |
+| Thesis text | outlines only (`docs/thesis/`); literature review and methodology drafts due 8 Dec |
 
-## What to read, in order
+**Next:** supervisor sign-off on the design (Freeze A) → final runs C1–C5 → RQ1/RQ2 results (8 Dec).
+
+## For reviewers: what to read, in order
 
 | # | File | What you learn | Time |
 |---|---|---|---|
-| 1 | `docs/gates/gate1-report.md` | One-page status, open questions | 3 min |
-| 2 | `docs/gates/meeting-dag-2026-11-24.md` | What to say at the supervisor meeting | 5 min |
-| 3 | `docs/protocol.md` | The full experiment as it will be frozen (§0 freezes, §1.3 expected results, §4.4 condition grid, §8 analysis) | 30 min |
-| 4 | `docs/reproduction.md` | Trial results and how the re-run matched them (test21, efSearch, Mahalanobis 0/50) | 15 min |
-| 5 | `docs/walkthrough/*.md` | Line-by-line explanation of each code module (needed for gate 3, ownership check) | 1–2 h |
-| 6 | `docs/literature/README.md`, then one note per paper | Verified citations, two-minute summaries, how each paper differs from the thesis | 1 h |
-| 7 | `docs/gap-recheck-2026-11-16.md` | The narrowed research gap and the 13 corrections | 30 min |
-| 8 | `docs/gates/review-gate1.md` + `review-gate1-response.md` | What the independent reviewer found and what changed | 15 min |
-| 9 | `manifest/target_check.csv`, `manifest/paraphrases.csv` | **Your to-do:** check 50 targets and 50 paraphrases | 1–2 h |
+| 1 | `docs/proposal.pdf` | The signed proposal: research questions and the promised design | 15 min |
+| 2 | `docs/gates/meeting-dag-2026-11-24.md` | Problems found since the proposal, the adopted solutions and the evidence for each | 10 min |
+| 3 | `docs/protocol.md` | **Methodology**: the full experiment (§1.3 expected results, §4.4 condition grid, §5 index comparison, §6 filters, §8 analysis and decision rules) | 30–45 min |
+| 4 | `docs/gap-recheck-2026-11-16.md`, `docs/literature/README.md` | The narrowed research gap; verified notes on each related paper | 30 min |
+| 5 | `docs/reproduction.md` | Trial results (test21 under HNSW, efSearch, Mahalanobis 0/50) and how the re-run matched them | 15 min |
+| 6 | `docs/gates/gate2-report.md` | Pilot results on 5 development targets | 10 min |
+| 7 | `docs/thesis/skeleton.md`, `outline-methodology.md`, `outline-literature-review.md` | **Plan** of the thesis chapters | 20 min |
+| 8 | `docs/thesis-plan.pdf`, `docs/gates/progress-log.md` | Weekly schedule; dated record of what was done | 10 min |
+| 9 | `src/`, `docs/walkthrough/*.md` | The code, with a line-by-line explanation of each module | 1–2 h |
+
+Most useful feedback: is the methodology (item 3) sound and clearly argued, does the gap (item 4) convince, and is
+anything in the plan (items 7–8) unrealistic? Comments as GitHub issues or notes per file are welcome.
 
 Logs to consult when needed: `docs/decisions.md` (every technical decision, dated), `docs/deviations.md` (every
 departure from proposal/plan/protocol), `docs/gates/weekly-*.md`
@@ -40,10 +48,11 @@ departure from proposal/plan/protocol), `docs/gates/weekly-*.md`
 | `src/` | Library code: data loading, embedding, indexing/streaming, injection, metrics, Mahalanobis, consensus, analysis, manifest | yes |
 | `scripts/` | Thin entry points: `python -m scripts.<name> <config>` | yes |
 | `manifest/` | Selected questions and poison bookkeeping: dev/final/reserve targets, non-targets, exclusions, gold prefix, lengths, target check, paraphrases | yes |
-| `docs/` | Proposal, plan, brief, protocol, gap re-check, old literature-review draft (superseded, Oct 2026), decisions/deviations/AI-use logs | yes |
+| `docs/` | Proposal, plan, brief, protocol, gap re-check, old literature-review draft (superseded, Oct 2026), decisions/deviations logs, handoff | yes |
 | `docs/walkthrough/` | One explanation per code module | yes |
 | `docs/literature/` | One note per paper + index; facts the protocol depends on | yes |
-| `docs/gates/` | Gate reports, reviews, meeting notes, weekly checks | yes |
+| `docs/gates/` | Gate reports, reviews, meeting notes, weekly checks, progress log | yes |
+| `docs/thesis/` | Chapter skeleton, outlines, glossary, style guide | yes |
 | `data/raw/` | BEIR NQ corpus/queries/qrels, PoisonedRAG files, NQ-open (741 MB; fetched and hash-checked by `scripts/fetch_data.py`) | no |
 | `data/processed/` | The 100k clean sample and the trial selection (reused as the clean pool) | no |
 | `data/emb/` | Cached Contriever and BGE embeddings of the 100k sample, trial poison and trial queries (reused; saves ~45 min GPU) | no |
