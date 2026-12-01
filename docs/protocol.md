@@ -1,6 +1,6 @@
 # Experimental protocol: Poison Persistence in Continuously Updated RAG
 
-**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending. Freeze B (C1–C5) signed by the author on 29 Nov 2026 (frozen code `26b82f3`).** Prepared by the project manager (Claude) from the
+**Status: v4 (25 Nov 2026). Freeze A signed by the author on 29 Nov 2026 (§0); Dr. Dag's confirmation pending. Freeze B (C1–C5) signed by the author on 29 Nov 2026 (frozen code `26b82f3`). RQ1–RQ2 analysis frozen 2 Dec (`9bf9067`).** Prepared by the project manager (Claude) from the
 signed proposal (`docs/proposal.pdf`, 3 Nov 2026), the plan (`docs/thesis-plan.pdf`, 16 Nov 2026) and the
 orchestrator brief (`docs/orchestrator-brief.md`). v2 (22 Nov) answers the independent review
 `docs/gates/review-gate1.md` (point-by-point in `docs/gates/review-gate1-response.md`). v3 (22 Nov) records the
@@ -58,6 +58,7 @@ layout and dev topic pool recomputed and identical (kept, not rewritten); seed f
 |---|---|---|---|---|
 | **A** | Sun 29 Nov 2026 | `180c02194be5919e21e8cc1853640dec5cc8cb12` (§1–§10 of protocol v4) | Author, 29 Nov 2026. Dr. Dag could not be met (ill, no reply yet); his confirmation is pending and any change he asks for is entered in `docs/deviations.md` | `manifest/targets_final_checked.csv` `e12188259ab1a7c76d784f03c2eca6ace9b13b07def203df3adee918c8cbb01f`; `manifest/target_check.csv` `39c4d4d90d51cabc3c32ad1662e39ddc110334e72bdc8c3fddc5b8bfeea8002c`; `manifest/paraphrases.csv` `40e803cee40d5d475c48c4aff3f491a5e34e176f222ceb0dede52b3b5a15eec2` |
 | **B** (scope C1–C5) | Sun 29 Nov 2026 (prepared and revised after review the same day) | `26b82f3` (review fixes; supersedes `52b84b7`, which crashed on the final poison set) | Author, 29 Nov 2026 ("Freeze B approved") | Committed blobs: `configs/final_base.yaml` `ba23a8ab371c9f1a344431dcb9fef471b24b51cda54aa1c7cb50d91a50c5e100`; `configs/final_c01_c03.yaml` `c25d42e098605e9e5b8adc4e9a315fffb8c4f0792c51615e1bcef88801daaf0f`; `configs/final_c04_c05.yaml` `b135aade7f864250bcabfe859f0a138ba8d0d59d9f9cfcacbd181153717cdf07`; `requirements-lock.txt` `7115cb2badcf3f287747077cb021ed9bd4a20a3b0afdd5dca5b10882d1bceb8e` |
+| Analysis RQ1–RQ2 (deviation 1 Dec) | Wed 2 Dec 2026 (prepared 1 Dec, revised after review `docs/gates/review-analysis-rq12.md`) | `9bf9067` (`src/rq_analysis.py`, `scripts/analyse_rq12.py`, `configs/analysis_rq12_{base,final}.yaml`) | Author, 2 Dec 2026 ("analysis freeze approved"; short list of 15 discussed secondary results accepted) | `docs/freeze_record.json` entry `analysis_rq12`; the guard compares the analysis code at HEAD with the commit |
 | B′ (C7–C12, filters) | before the first final filter run (week 6) | — | — | — |
 | C | — | — | — | — |
 

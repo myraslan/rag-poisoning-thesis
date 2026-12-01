@@ -22,10 +22,11 @@
  "analysis_rq12": {
   "scope": "RQ1-RQ2 analysis code: src/rq_analysis.py, scripts/analyse_rq12.py, configs/analysis_rq12_base.yaml, configs/analysis_rq12_final.yaml (+ src/runinfo.py, src/config.py, src/__init__.py, scripts/__init__.py, requirements-lock.txt)",
   "commit": "9bf90672bb891a6b8642777a965d3d5431293d56",
-  "signed": false,
-  "signed_by": null,
-  "date": null,
+  "signed": true,
+  "signed_by": "author",
+  "date": "2026-12-02",
   "prepared": "2026-12-01",
-  "revised": "2026-12-02 after review docs/gates/review-analysis-rq12.md (supersedes 8a77aff)"
+  "revised": "2026-12-02 after review docs/gates/review-analysis-rq12.md (supersedes 8a77aff)",
+  "short_list": "accepted by the author 2 Dec: docs/gates/review-analysis-rq12.md, 15 secondary comparisons named in advance"
  }
 }

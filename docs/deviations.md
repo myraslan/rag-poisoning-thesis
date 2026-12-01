@@ -81,7 +81,7 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   final filter run, B′ must reproduce the six `dev_paths` jobs and the final C1 o0 and C3 o0 jobs bit for bit, or the
   difference is a deviation and the affected C1–C5 runs are repeated. §11 items 13, 15, 16, 19 moved out of Freeze B
   (protocol §0). No design value changed · review findings · author (approved the fixes) · reported 29 Nov.
-- 2026-12-01 (prepared, not yet signed) · RQ1–RQ2 analysis code (§11 items 13 cumulative exposure and 15 bootstrap,
+- 2026-12-01 (signed by the author 2 Dec, code `9bf9067`) · RQ1–RQ2 analysis code (§11 items 13 cumulative exposure and 15 bootstrap,
   with the §8.3 labels and the §5.3 index-effect rule) frozen on its own, as "analysis freeze RQ1–RQ2"
   (`docs/freeze_record.json` entry `analysis_rq12`), instead of together with B′ (§0 scope note). Reason: B′ is in
   week 6, the RQ1–RQ2 results are due at gate 4 (8 Dec). The rule "frozen before any thesis number is computed" is

@@ -144,4 +144,6 @@ One line per decision: date · decision — reason. Newest at the bottom.
   `git status --porcelain -z`; the `cell` column in the discrepancy table. The three choices of 1 Dec are unchanged
   (the reviewer recommends keeping them). Proposed short list of discussed secondary results: in the review file,
   for the author.
-
+- 2026-12-02 · Author: short list accepted and analysis freeze approved. The 15 secondary comparisons named in
+  `docs/gates/review-analysis-rq12.md` are the ones the thesis text discusses; all other rows of
+  `rq12_comparisons.csv` are descriptive background, labelled as such.
