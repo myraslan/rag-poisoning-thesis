@@ -135,4 +135,13 @@ One line per decision: date · decision — reason. Newest at the bottom.
   (§5.2 cell counts) and `rq12.run.json`. Every measures file is checked against the SHA-256 of its run.json; final
   jobs must come from one clean commit under the signed Freeze B.
   Printed labels are ASCII (the Windows console is cp1251).
+- 2026-12-02 · RQ1–RQ2 analysis revised after the independent review (`docs/gates/review-analysis-rq12.md`, verdict
+  "sign after fixes"), code `9bf9067`. The values compared with 0, ±Δ or a noise floor are rounded to 12 decimals
+  (one function, `rnd`): this removes float residue, not information, since the outcome lattice is at least 1/4,500.
+  The final guard is now data-based: a job whose run.json carries a Freeze record is refused unless the analysis
+  freeze passed, and a non-final config may not point at `results/final`. Also added: a full-grid check per job;
+  completeness checks of the noise floor; installed numpy, pandas, scipy and pyarrow must equal the lock file;
+  `git status --porcelain -z`; the `cell` column in the discrepancy table. The three choices of 1 Dec are unchanged
+  (the reviewer recommends keeping them). Proposed short list of discussed secondary results: in the review file,
+  for the author.
 

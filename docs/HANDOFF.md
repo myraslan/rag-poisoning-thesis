@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat
 
-Last updated: Tue 1 Dec 2026. For a new Claude Code session acting as project manager.
+Last updated: Wed 2 Dec 2026. For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
@@ -46,7 +46,8 @@ rule (see progress log). Nothing is running.
    `docs/freeze_record.json`; review `docs/gates/review-freeze-b.md`). Filters are frozen later as B′ with the
    regression rule (§0).
 3. Final C1–C5 runs **done 30 Nov** (30 jobs, all records clean, `results/final/`). RQ1–RQ2 analysis code
-   **prepared 1 Dec** (`8a77aff`, checks 23/23 on dev; choices in `docs/decisions.md`). Waiting for the author's
+   **prepared 1 Dec, reviewed and fixed 2 Dec** (`9bf9067`, `check_rq12` 30/30; choices in `docs/decisions.md`;
+   review `docs/gates/review-analysis-rq12.md` with a proposed short list of secondary results for the author). Waiting for the author's
    "analysis freeze approved": then set `analysis_rq12.signed/signed_by/date` in `docs/freeze_record.json` (docs-only
    commit) and run `python -m scripts.analyse_rq12 configs/analysis_rq12_final.yaml --confirm-analysis-freeze`
    (a few minutes) → RQ1–RQ2 results for gate 4 (8 Dec). Re-running a C1–C5 job now needs a checkout of `8b014b7`

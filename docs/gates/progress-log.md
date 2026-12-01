@@ -156,3 +156,12 @@ Newest entries at the bottom. Times are local (Berlin).
   `results/final` refused until the entry `analysis_rq12` in `docs/freeze_record.json` is signed. Nothing computed
   on final outputs.
 
+## Wed 2 Dec 2026
+
+- Independent review of the RQ1–RQ2 analysis code (fresh agent, read-only, no final data): **sign after fixes**;
+  2 MAJOR (float residue at the §8.3 label boundaries; the guard could be bypassed with a non-final config), 4 MINOR,
+  3 NOTE. All fixed in `9bf9067`; `check_rq12` 30/30. The new tests fail without the fixes; the reviewer's
+  final-shape synthetic data runs in 78 s; dev comparison table unchanged. Record:
+  `docs/gates/review-analysis-rq12.md`. Freeze entry `analysis_rq12` now points to `9bf9067` (unsigned). Waiting for the
+  author: the analysis freeze and the proposed short list of secondary results.
+
