@@ -144,3 +144,15 @@ Newest entries at the bottom. Times are local (Berlin).
   No outcome has been computed or viewed yet: the analysis code (§11 items 13, 15) is written on dev outputs and frozen
   before any thesis number is computed (§0).
 
+## Tue 1 Dec 2026
+
+- RQ1–RQ2 analysis code written and tested on dev outputs only (commit `8a77aff`): `src/rq_analysis.py`,
+  `scripts/analyse_rq12.py`, configs `analysis_rq12_{base,dev,final}.yaml`. Per-target values averaged over
+  snapshots, rebuilds, orders, variants; paired percentile bootstrap (10,000, seed 20261124); §8.3 labels; §5.3
+  index-effect rule with a pooled noise floor; cumulative exposure (§7); search discrepancies (§5.2); 306 comparisons
+  (2 primary). `scripts/check_rq12.py` 23/23 (synthetic known answers; primary values, noise floors, trajectories and
+  discrepancies recomputed from the raw dev tables; hash check; final config refused). Choices where the protocol is
+  silent: `docs/decisions.md` (1 Dec). Deviation (prepared): analysis frozen on its own before B′, for gate 4.
+  `results/final` refused until the entry `analysis_rq12` in `docs/freeze_record.json` is signed. Nothing computed
+  on final outputs.
+

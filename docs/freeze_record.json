@@ -18,5 +18,13 @@
   "signed_by": "author",
   "date": "2026-11-29",
   "prepared": "2026-11-29"
+ },
+ "analysis_rq12": {
+  "scope": "RQ1-RQ2 analysis code: src/rq_analysis.py, scripts/analyse_rq12.py, configs/analysis_rq12_base.yaml, configs/analysis_rq12_final.yaml (+ src/runinfo.py, src/config.py, requirements-lock.txt)",
+  "commit": "8a77afffe708b46d2402586654c156f6438b3323",
+  "signed": false,
+  "signed_by": null,
+  "date": null,
+  "prepared": "2026-12-01"
  }
 }

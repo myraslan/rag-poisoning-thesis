@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat
 
-Last updated: Mon 30 Nov 2026. For a new Claude Code session acting as project manager.
+Last updated: Tue 1 Dec 2026. For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
@@ -45,10 +45,12 @@ rule (see progress log). Nothing is running.
 2. Freeze B (scope C1–C5) **signed by the author 29 Nov** (frozen code `26b82f3`; record in protocol §0 and
    `docs/freeze_record.json`; review `docs/gates/review-freeze-b.md`). Filters are frozen later as B′ with the
    regression rule (§0).
-3. Final C1–C5 runs **done 30 Nov** (30 jobs, all records clean, `results/final/`; nothing computed from them yet). Next:
-   RQ1–RQ2 analysis code (cumulative exposure, bootstrap) written and tested on dev outputs, frozen, then run on
-   `results/final/` (30 jobs, ≈ 4.5 h laptop, each < 3 h) → RQ1–RQ2 results
-   for gate 4 (8 Dec).
+3. Final C1–C5 runs **done 30 Nov** (30 jobs, all records clean, `results/final/`). RQ1–RQ2 analysis code
+   **prepared 1 Dec** (`8a77aff`, checks 23/23 on dev; choices in `docs/decisions.md`). Waiting for the author's
+   "analysis freeze approved": then set `analysis_rq12.signed/signed_by/date` in `docs/freeze_record.json` (docs-only
+   commit) and run `python -m scripts.analyse_rq12 configs/analysis_rq12_final.yaml --confirm-analysis-freeze`
+   (a few minutes) → RQ1–RQ2 results for gate 4 (8 Dec). Re-running a C1–C5 job now needs a checkout of `8b014b7`
+   (code = `26b82f3`, Freeze B signed): HEAD has new files under src/ and scripts/, so the Freeze B guard refuses.
 4. Gate 3 (Tue 1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).
 5. Week 6 (9–15 Dec): filters, calibration sets, mixed batch (code currently raises NotImplementedError); answer
    generation on Colab (Freeze C first).
