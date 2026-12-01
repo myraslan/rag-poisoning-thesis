@@ -164,4 +164,16 @@ Newest entries at the bottom. Times are local (Berlin).
   final-shape synthetic data runs in 78 s; dev comparison table unchanged. Record:
   `docs/gates/review-analysis-rq12.md`. Freeze entry `analysis_rq12` now points to `9bf9067` (unsigned). Waiting for the
   author: the analysis freeze and the proposed short list of secondary results.
+- **Analysis freeze RQ1–RQ2 signed by the author** ("List accepted, analysis freeze approved", 2 Dec; commit `63fa0a9`,
+  code `9bf9067`). Final analysis run once: `python -m scripts.analyse_rq12 configs/analysis_rq12_final.yaml
+  --confirm-analysis-freeze` (77 s). Guard passed; 30 jobs, one commit `8b014b7`, clean, Freeze B `26b82f3`; full
+  grid (1,273,500 rows, 50 targets, 50 non-targets); 0 score violations; package versions = lock. Summaries in
+  `results/final/summary/rq12_*.csv`.
+  - RQ1 primary (paraphrase exact hit, C1, s=90 − s=0): 0.000, CI [0, 0], 0/50 changed (CP upper 5.8%): **no change**.
+  - RQ2 primary (inc HNSW ef128 − exact hit, C1, s=90, both variants): −0.006, CI [−0.016, 0], 2/50 changed:
+    **no change**. Index effect (inc − rebuilt): −0.001, CI [−0.006, 0.002], floor 0.01: none.
+  - Short list, notable: margins shrink (−0.062, CI [−0.084, −0.042], 29/50) while the hit stays; the topic stream
+    lowers paraphrase slots/5 (−0.092 from s=0 to s=90, 12/50; −0.082 vs random at s=10) but not the hit; ef 32 misses
+    poison (−0.046, 8/50, change within margin); incremental HNSW ef128 loses non-target clean evidence
+    (recall@5 −0.06, CI [−0.12, −0.012], 7/50).
 

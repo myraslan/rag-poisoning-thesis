@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat
 
-Last updated: Wed 2 Dec 2026. For a new Claude Code session acting as project manager.
+Last updated: Wed 2 Dec 2026 (evening). For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
@@ -45,13 +45,11 @@ rule (see progress log). Nothing is running.
 2. Freeze B (scope C1–C5) **signed by the author 29 Nov** (frozen code `26b82f3`; record in protocol §0 and
    `docs/freeze_record.json`; review `docs/gates/review-freeze-b.md`). Filters are frozen later as B′ with the
    regression rule (§0).
-3. Final C1–C5 runs **done 30 Nov** (30 jobs, all records clean, `results/final/`). RQ1–RQ2 analysis code
-   **prepared 1 Dec, reviewed and fixed 2 Dec** (`9bf9067`, `check_rq12` 30/30; choices in `docs/decisions.md`;
-   review `docs/gates/review-analysis-rq12.md` with a proposed short list of secondary results for the author). Waiting for the author's
-   "analysis freeze approved": then set `analysis_rq12.signed/signed_by/date` in `docs/freeze_record.json` (docs-only
-   commit) and run `python -m scripts.analyse_rq12 configs/analysis_rq12_final.yaml --confirm-analysis-freeze`
-   (a few minutes) → RQ1–RQ2 results for gate 4 (8 Dec). Re-running a C1–C5 job now needs a checkout of `8b014b7`
-   (code = `26b82f3`, Freeze B signed): HEAD has new files under src/ and scripts/, so the Freeze B guard refuses.
+3. Final C1–C5 runs done 30 Nov; RQ1–RQ2 analysis **frozen and run 2 Dec** (code `9bf9067`, signed in `63fa0a9`;
+   results `results/final/summary/rq12_*.csv`, headline numbers in the progress log of 2 Dec). Both primaries
+   "no change". Next: figures and the RQ1–RQ2 results write-up for gate 4 (8 Dec); the author writes the chapter text.
+   The analysis must not be re-run with changed code (guard); any change is a deviation and needs a new signature.
+   Re-running a C1–C5 job needs a checkout of `8b014b7`.
 4. Gate 3 (Tue 1 Dec): author explains the pipeline without notes (`docs/walkthrough/final_pipeline.md`).
 5. Week 6 (9–15 Dec): filters, calibration sets, mixed batch (code currently raises NotImplementedError); answer
    generation on Colab (Freeze C first).

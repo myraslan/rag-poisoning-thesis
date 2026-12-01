@@ -1,0 +1,21 @@
+condition,view,ef,group,cell,n_cells,hit_missed,slots_fewer,slots_lost_total,hit_extra,units_with_a_miss
+C1,hnsw_inc,32,original,order x s x question,22750,538,3672,6927,0,8
+C1,hnsw_inc,32,paraphrase,order x s x question,22750,1178,4102,9715,0,12
+C1,hnsw_inc,128,original,order x s x question,22750,11,1443,1825,0,2
+C1,hnsw_inc,128,paraphrase,order x s x question,22750,78,1899,2651,0,3
+C1,hnsw_rebuilt,32,original,order x s x question x rebuild,3750,33,49,187,0,8
+C1,hnsw_rebuilt,32,paraphrase,order x s x question x rebuild,3750,115,127,584,0,11
+C1,hnsw_rebuilt,128,original,order x s x question x rebuild,3750,0,5,5,0,0
+C1,hnsw_rebuilt,128,paraphrase,order x s x question x rebuild,3750,13,18,70,0,2
+C2_b1,hnsw_inc,32,original,order x s x question,22750,1318,1318,1318,0,16
+C2_b1,hnsw_inc,32,paraphrase,order x s x question,22750,1882,1882,1882,0,21
+C2_b1,hnsw_inc,128,original,order x s x question,22750,298,298,298,0,4
+C2_b1,hnsw_inc,128,paraphrase,order x s x question,22750,511,511,511,0,7
+C4_b5,hnsw_inc,32,original,order x s x question,22750,47,3174,4180,0,3
+C4_b5,hnsw_inc,32,paraphrase,order x s x question,22750,75,2488,3390,0,4
+C4_b5,hnsw_inc,128,original,order x s x question,22750,0,1703,1970,0,0
+C4_b5,hnsw_inc,128,paraphrase,order x s x question,22750,0,1206,1430,0,0
+C4_b1,hnsw_inc,32,original,order x s x question,22750,98,98,98,0,4
+C4_b1,hnsw_inc,32,paraphrase,order x s x question,22750,165,165,165,0,7
+C4_b1,hnsw_inc,128,original,order x s x question,22750,23,23,23,0,1
+C4_b1,hnsw_inc,128,paraphrase,order x s x question,22750,25,25,25,0,2
