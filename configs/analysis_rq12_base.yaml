@@ -1,0 +1,27 @@
+# RQ1-RQ2 analysis (protocol §7, §8.2, §8.3, §5.3; §11 items 13, 15). Read by scripts/analyse_rq12.py through
+# analysis_rq12_dev.yaml or analysis_rq12_final.yaml (`base:`; their top-level keys replace these).
+final: false
+results_dir: results/dev_paths
+raw_subdir: raw
+conditions: [C1, C2_b1, C3, C4_b5, C4_b1, C5]
+poisoned_conditions: [C1, C2_b1, C4_b5, C4_b1]
+clean_pairs: [[C1, C3], [C4_b5, C5]]          # poisoned run, its paired clean run (§4.2)
+rebuild_conditions: [C1, C3]                  # §5.3
+rebuild_snapshots: [0, 45, 90]                # §5.3; also the snapshots of the secondary RQ2 comparisons (§8.2)
+cross_condition_snapshots: [10, 90]           # topic vs random, budget 1 vs 5: end of the topic batches, last snapshot
+orders: [0, 1, 2, 3, 4]
+R: 5
+n_targets: 50
+n_nontargets: 50
+s_max: 90
+efs: [32, 128]
+ef_primary: 128                                # §8.2 RQ2 primary
+cumulative_from: 0                             # §7: mean over s = 0..90 (pure injection)
+bootstrap:                                     # §8.2
+  n: 10000
+  seed: 20261124                               # a fresh default_rng(seed) per comparison
+  ci: 0.95
+  quantile_method: linear                      # numpy default; protocol silent (docs/decisions.md, 30 Nov)
+equivalence_margin: 0.10                       # §8.3 Δ (5 of 50 targets)
+clopper_pearson_level: 0.95                    # §8.2: one-sided upper bound when all differences are 0
+noise_floor: {q: 0.95, method: higher}         # §5.3, as in final_base.yaml rebuild.noise_floor

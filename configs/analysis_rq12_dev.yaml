@@ -1,0 +1,8 @@
+# Development run of the RQ1-RQ2 analysis on the dev_paths outputs (5 pilot dev targets, 5 dev non-target
+# stand-ins, order 0 only). For testing the code; never a thesis number.
+base: configs/analysis_rq12_base.yaml
+final: false
+results_dir: results/dev_paths
+orders: [0]
+n_targets: 5
+n_nontargets: 5

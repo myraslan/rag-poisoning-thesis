@@ -107,3 +107,32 @@ One line per decision: date · decision — reason. Newest at the bottom.
   three words lie inside a named entity; failing rows go back to the same generator with the reason (no hand edits).
   `scripts/make_review_sheet.py` reads the new `manifest/paraphrases.csv` columns.
 - 2026-11-25 · BGE consensus check uses all 150 questions (protocol §3; it was unstated).
+- 2026-12-01 · **RQ1–RQ2 analysis** (`src/rq_analysis.py`, `scripts/analyse_rq12.py`, `configs/analysis_rq12_*.yaml`;
+  checks `scripts/check_rq12.py`, 23/23 on synthetic and dev data). Choices where the protocol is silent, for the
+  author to confirm at the analysis freeze:
+  (1) Per-unit value: mean over the snapshots of the comparison, then rebuilds, then orders, then (for "both") the
+  two variants; data must be complete, unique and NA-free or the run stops.
+  (2) Bootstrap: a fresh `default_rng(20261124)` per comparison (same resamples for every comparison with the same
+  units), resample matrix 10,000 × n, percentile CI with `numpy.quantile(method="linear")` (numpy default; the noise
+  floor keeps "higher").
+  (3) §8.3 labels: "no change" iff the CI lies in the CLOSED interval [−Δ, +Δ] and includes 0; a CI that excludes 0
+  but lies inside ±Δ is labelled "change (within margin)" (the protocol does not say which label wins); Δ applies
+  only to 0–1 outcomes (hit, slots/5, recall@5, agreement); margins get "change" or "inconclusive (no margin)".
+  (4) The number of targets that changed and the one-sided 95% Clopper-Pearson upper bound are reported for every
+  comparison, not only the degenerate ones (for 0 changed it is the protocol's 5.8%).
+  (5) §5.3 noise floor for a value averaged over targets, orders and variants: within each order one such value per
+  rebuild, |pair differences| of all orders pooled (5 × 10 = 50), 95th percentile "higher". Conservative: the
+  compared value is also averaged over orders, so its rebuild noise is smaller than a single order's. Index effect =
+  CI of incremental − mean(rebuilt) excludes 0 AND |estimate| > floor.
+  (6) Agreement is tested as agreement − 1 (exact agrees with itself).
+  (7) Secondary comparisons (descriptive, labelled, no multiplicity correction; §8.2): RQ1 within each poisoned
+  condition s=90 − s=0 and mean(s=1..90) − s=0 for hit and slots/5, margins s=90 − s=0, per variant; between
+  conditions at s = 10 (end of the topic batches) and 90 (topic − random, budget 1 − budget 5); poisoned − paired
+  clean recall@5 at s = 0, 45, 90. RQ2 inc − exact at s = 0, 45, 90 × ef 32, 128 for hit, slots/5 (both variants),
+  recall@5 (targets, non-targets), agreement; inc − rebuilt for C1 and C3 with the §5.3 rule.
+  (8) Outputs: `summary/rq12_comparisons.csv`, `rq12_trajectories.csv` (means per s for figures; gold rank as the
+  median over targets of the order-mean rank), `rq12_cumulative.csv` (§7, one-sample CIs), `rq12_discrepancies.csv`
+  (§5.2 cell counts) and `rq12.run.json`. Every measures file is checked against the SHA-256 of its run.json; final
+  jobs must come from one clean commit under the signed Freeze B.
+  Printed labels are ASCII (the Windows console is cp1251).
+

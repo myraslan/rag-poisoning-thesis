@@ -1,0 +1,8 @@
+# RQ1-RQ2 analysis of the final C1-C5 runs (Freeze B, results/final). Runs only after the analysis freeze is
+# signed in docs/freeze_record.json (entry analysis_rq12) and with --confirm-analysis-freeze.
+base: configs/analysis_rq12_base.yaml
+final: true
+results_dir: results/final
+orders: [0, 1, 2, 3, 4]
+n_targets: 50
+n_nontargets: 50
