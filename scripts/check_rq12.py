@@ -11,9 +11,14 @@ B. Dev outputs (results/dev_paths): primary values recomputed straight from the 
 C. Guard: the final config is refused without the flag, and with the flag while the analysis freeze is unsigned
    (both before any final file is opened).
 """
+import json
+import shutil
 import subprocess
 import sys
+import tempfile
+from fractions import Fraction
 from itertools import combinations
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -96,11 +101,63 @@ T3 = pd.concat([T, T.iloc[[0]]]).drop(index=1)       # row 0 twice, row 1 (same 
 check("A11 refuses a duplicated row at the right count", len(RQ.select(T3, "X", "exact", None, (0, 4), "both")[0])
       == len(RQ.select(T, "X", "exact", None, (0, 4), "both")[0]) and raises(lambda: RQ.unit_values(
           T3, "X", "exact", None, (0, 4), "both", "hit", orders, 4), ValueError))
-nf = RQ.pooled_noise_floor(T, "X", 3, 128, "both", "hit", orders, 0.95, "higher")
+nf = RQ.pooled_noise_floor(T, "X", 3, 128, "both", "hit", orders, 0.95, "higher", R, 4)
 per_reb = [0.001 * r for r in range(R)]              # everything else is identical across rebuilds
 diffs = [abs(a - b) for o in orders for a, b in combinations(per_reb, 2)]
 check("A12 pooled noise floor = 95th percentile (higher) of pooled within-order pair differences",
       np.isclose(nf["noise_floor"], np.quantile(diffs, 0.95, method="higher")) and nf["noise_pairs"] == 9, nf)
+
+
+# float residue at the §8.3 boundaries (review 2 Dec, MAJOR-1). Slot counts constant over s per (order, unit, variant),
+# rows unit-major, so mean(s=1..90) - s=0 is exactly 0 per unit; without rounding ~2e-16 residues appear (reviewer's
+# fp_test, 2 Dec).
+g13 = np.random.default_rng(3)
+rows = []
+for o in range(5):
+    for u in range(50):
+        for role in ("target", "paraphrase"):
+            k13 = int(g13.integers(0, 6))
+            for s_ in range(0, 91):
+                rows.append(dict(condition="Y", order=o, view="exact", ef=RQ.NO_EF, rebuild=RQ.NO_REBUILD, s=s_,
+                                 unit=f"u{u:02d}", role=role, exposure=k13 / 5))
+Tz = pd.DataFrame(rows)
+bad13 = {}
+for g in ("paraphrase", "original", "both"):
+    kw = dict(group=g, outcome="exposure", orders=list(range(5)), n_units=50)
+    dz = (RQ.unit_values(Tz, "Y", "exact", None, (1, 90), **kw) - RQ.unit_values(Tz, "Y", "exact", None, 0, **kw))
+    sz = RQ.paired_summary(RQ.rnd(dz.to_numpy()), B, 0.10, True, 0.95)
+    if sz["n_changed"] or sz["decision"] != "no change" or sz["estimate"] != 0.0:
+        bad13[g] = (sz["n_changed"], sz["decision"])
+check("A13 true-zero differences (constant slots over s): 0 changed, 'no change'", not bad13, bad13 or None)
+
+
+def exact_label(k, step, n_boot, seed, ci, delta):
+    """§8.3 label in exact rational arithmetic for d = k * step (same resamples, numpy 'linear' quantile)."""
+    idx = np.random.default_rng(seed).integers(0, len(k), size=(n_boot, len(k)))
+    sums = np.sort(k[idx].sum(axis=1))
+    a = (1 - Fraction(ci).limit_denominator(1000)) / 2
+    ends = []
+    for qq in (a, 1 - a):
+        h = (n_boot - 1) * qq
+        f = int(h)
+        x0, x1 = Fraction(int(sums[f])), Fraction(int(sums[min(f + 1, n_boot - 1)]))
+        ends.append((x0 + (h - f) * (x1 - x0)) * step / len(k))
+    lo, hi = ends
+    d = Fraction(delta).limit_denominator(1000)
+    return RQ.decide(lo, hi, d, True)
+
+
+flips, n_cases = [], 0
+for step in (Fraction(1, 5), Fraction(1, 10)):
+    for case in range(150):
+        g = np.random.default_rng(1000 + case)
+        k = g.integers(-2, 3, 50) * g.integers(0, 2, 50)            # mostly zeros, some ±1, ±2 lattice steps
+        d = k * float(step)
+        lab = RQ.paired_summary(d, B, 0.10, True, 0.95)["decision"]
+        n_cases += 1
+        if lab != exact_label(k, step, B["n"], B["seed"], B["ci"], 0.10):
+            flips.append((float(step), case, lab))
+check(f"A14 labels equal exact rational arithmetic on {n_cases} lattice cases (steps 1/5, 1/10)", not flips, flips[:3])
 
 # ---------------------------------------------------------------- B. dev outputs
 raw = {c: pd.read_parquet(f"results/dev_paths/raw/{c}_o0_measures.parquet") for c in cfg["conditions"]}
@@ -127,7 +184,7 @@ for c in ("C1", "C3"):
         outs = [("recall5", "recall5_floor")] + ([] if g == "nontarget" else
                                                  [("hit", "hit_floor"), ("exposure", "exposure_slots_floor")])
         for oc, col in outs:
-            mine = RQ.pooled_noise_floor(M[M.condition == c], c, r.s, r.ef, g, oc, [0], 0.95, "higher")
+            mine = RQ.pooled_noise_floor(M[M.condition == c], c, r.s, r.ef, g, oc, [0], 0.95, "higher", 5, 5)
             if not np.isclose(mine["noise_floor"], getattr(r, col), equal_nan=True):
                 bad.append((c, r.s, r.ef, g, oc, mine["noise_floor"], getattr(r, col)))
 check("B3 pooled noise floor on one order = the job's own noise_floor table (C1, C3)", not bad, bad[:3])
@@ -158,6 +215,14 @@ try:
 finally:
     RQ.runinfo.sha256_file = orig
 
+rpj = RQ.grid_check(M, cfg)
+check("B9 full-grid check passes on the dev jobs", set(rpj.values()) == {15 * 91 * 3 + 15 * 3 * 2 * 5, 15 * 91 * 3},
+      sorted(set(rpj.values())))
+check("B10 full-grid check refuses a job with one row missing", raises(lambda: RQ.grid_check(M.iloc[1:], cfg),
+                                                                       ValueError))
+check("B11 installed numpy/pandas/scipy/pyarrow = requirements-lock.txt", bool(RQ.check_versions()),
+      RQ.check_versions())
+
 # ---------------------------------------------------------------- C. guard (no final file is opened)
 check("C1 guard refuses while the analysis freeze is unsigned", raises(RQ.require_analysis_freeze, RuntimeError))
 py = sys.executable
@@ -169,6 +234,27 @@ r = subprocess.run([py, "-m", "scripts.analyse_rq12", "configs/analysis_rq12_fin
                     "--confirm-analysis-freeze"], capture_output=True, text=True)
 check("C3 final config refused with the flag while unsigned", r.returncode != 0 and "not signed" in r.stderr,
       r.stderr.strip().splitlines()[-1:])
+
+with tempfile.TemporaryDirectory() as tmp:            # a dev job disguised as a run on the final questions
+    raw_dir = Path(tmp) / "raw"
+    raw_dir.mkdir()
+    shutil.copy("results/dev_paths/raw/C1_o0_measures.parquet", raw_dir)
+    rj = json.load(open("results/dev_paths/raw/C1_o0.run.json", encoding="utf-8"))
+    rj["outputs"] = {f"{tmp}/raw/C1_o0_measures.parquet".replace("\\", "/"):
+                     RQ.runinfo.sha256_file(raw_dir / "C1_o0_measures.parquet")}
+    rj["freeze"] = {"A": {}, "B": {"commit": "x", "signed": True}}
+    json.dump(rj, open(raw_dir / "C1_o0.run.json", "w", encoding="utf-8"))
+    tdir = tmp.replace("\\", "/")
+    check("C4 a job with a Freeze record is refused without the analysis freeze, whatever the config", raises(
+        lambda: RQ.load_measures(tdir, "raw", ["C1"], [0]), RuntimeError)
+        and len(RQ.load_measures(tdir, "raw", ["C1"], [0], final_allowed=True)[0]) > 0)
+    cfg_path = Path(tmp) / "sneaky.yaml"
+    cfg_path.write_text("base: configs/analysis_rq12_base.yaml" + chr(10) + "final: false" + chr(10)
+                        + "results_dir: results/final" + chr(10),
+                        encoding="utf-8")
+    r = subprocess.run([py, "-m", "scripts.analyse_rq12", str(cfg_path)], capture_output=True, text=True)
+    check("C5 a non-final config pointing at results/final is refused before loading", r.returncode != 0
+          and "only be analysed with a final config" in r.stderr, r.stderr.strip().splitlines()[-1:])
 
 print(f"{sum(results)}/{len(results)} checks OK")
 sys.exit(0 if all(results) else 1)

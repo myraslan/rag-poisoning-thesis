@@ -32,17 +32,28 @@ GROUPS = {"original": ("target",), "paraphrase": ("paraphrase",), "both": ("targ
           "nontarget": ("nontarget",)}
 RATES = {"hit", "exposure", "recall5", "agreement"}       # outcomes on a 0-1 scale: the margin Δ of §8.3 applies
 NO_EF, NO_REBUILD = 0, -1                                 # stand-ins for NA in the key columns
+DECIMALS = 12        # every value compared with 0, ±Δ or a noise floor is rounded to 12 decimals (review 2 Dec, MAJOR-1):
+                     # outcomes lie on a lattice of at least 1/4,500, so rounding removes ~1e-17 float residue only
+
+
+def rnd(x):
+    return np.round(x, DECIMALS)
 
 
 # ---------------------------------------------------------------- loading
-def load_measures(results_dir, raw_subdir, conditions, orders):
+def load_measures(results_dir, raw_subdir, conditions, orders, final_allowed=False):
     """All measures tables, with every file checked against the SHA-256 its run.json recorded.
+    A job whose run.json carries a Freeze record (= it ran on the final questions) is refused unless
+    `final_allowed` (set only after require_analysis_freeze passed), whatever the config says (review 2 Dec, MAJOR-2).
     Returns (M, records): M prepared for analysis; records = per job: commit, dirty, freeze B commit, file hash."""
     frames, records = [], []
     for cond in conditions:
         for o in orders:
             stem = f"{results_dir}/{raw_subdir}/{cond}_o{o}"
             rec = json.load(open(f"{stem}.run.json", encoding="utf-8"))
+            if rec.get("freeze") is not None and not final_allowed:
+                raise RuntimeError(f"{stem}: a run on the FINAL questions; analysable only through the signed "
+                                   "analysis freeze (final config, --confirm-analysis-freeze)")
             path = f"{stem}_measures.parquet"
             recorded = {k.replace("\\", "/"): v for k, v in rec["outputs"].items()}
             h = runinfo.sha256_file(path)
@@ -102,7 +113,7 @@ def unit_values(M, cond, view, ef, s, group, outcome, orders, n_units, R=None):
          .groupby("unit").mean())                                            # over variants
     if len(v) != n_units:
         raise ValueError(f"{where}: {len(v)} units")
-    return v.sort_index()
+    return rnd(v.sort_index())
 
 
 # ---------------------------------------------------------------- statistics
@@ -112,10 +123,10 @@ def bootstrap(d, n_boot, seed, ci, method):
     d = np.asarray(d, dtype=float)
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(d), size=(n_boot, len(d)))
-    means = d[idx].mean(axis=1)
-    a = (1 - ci) / 2
-    lo, hi = np.quantile(means, [a, 1 - a], method=method)
-    return float(lo), float(hi)
+    means = rnd(d[idx].mean(axis=1))
+    a = round((1 - ci) / 2, DECIMALS)
+    lo, hi = np.quantile(means, [a, round(1 - a, DECIMALS)], method=method)
+    return float(rnd(lo)), float(rnd(hi))
 
 
 def clopper_pearson_upper(k, n, level):
@@ -137,29 +148,35 @@ def decide(lo, hi, delta, is_rate):
 
 
 def paired_summary(d, bcfg, delta, is_rate, cp_level):
-    d = np.asarray(d, dtype=float)
+    d = rnd(np.asarray(d, dtype=float))
     lo, hi = bootstrap(d, bcfg["n"], bcfg["seed"], bcfg["ci"], bcfg["quantile_method"])
     k = int((d != 0).sum())
-    return dict(n_units=len(d), estimate=float(d.mean()), ci_lo=lo, ci_hi=hi, n_changed=k,
+    return dict(n_units=len(d), estimate=float(rnd(d.mean())), ci_lo=lo, ci_hi=hi, n_changed=k,
                 n_up=int((d > 0).sum()), n_down=int((d < 0).sum()), degenerate=bool(k == 0),
                 cp_upper_changed=clopper_pearson_upper(k, len(d), cp_level),
                 decision=decide(lo, hi, delta, is_rate))
 
 
-def pooled_noise_floor(M, cond, s, ef, group, outcome, orders, q, method):
+def pooled_noise_floor(M, cond, s, ef, group, outcome, orders, q, method, R, n_units):
     """Noise floor (§5.3) for a value averaged over targets (and over both variants for 'both'): within each order,
     one value per rebuild; |difference| over the R(R-1)/2 pairs of rebuilds of that order; pairs of all orders
     pooled; quantile q with `method`. Pooling per-order pairs is conservative for a value that is also averaged
     over the 5 orders (its rebuild noise is smaller)."""
     X, _ = select(M, cond, "hnsw_rebuilt", ef, s, group)
+    where = f"noise floor {cond} ef={ef} s={s} {group} {outcome}"
+    if len(X) != len(orders) * R * n_units * len(GROUPS[group]) or X[outcome].isna().any()             or X.duplicated(["order", "rebuild", "role", "unit"]).any() or X.unit.nunique() != n_units:
+        raise ValueError(f"{where}: incomplete, duplicated or NA rebuilt rows ({len(X)} rows)")
     per = (X.groupby(["order", "rebuild", "unit"])[outcome].mean()          # over variants
            .groupby(["order", "rebuild"]).mean())                           # over units
     diffs = []
     for o in orders:
         v = per.loc[o].sort_index().to_numpy()
-        diffs += [abs(a - b) for a, b in combinations(v, 2)]
-    return dict(noise_floor=float(np.quantile(diffs, q, method=method)), noise_pairs=len(diffs),
-                noise_maxdiff=float(max(diffs)))
+        if len(v) != R:
+            raise ValueError(f"{where}: order {o} has {len(v)} rebuilds, expected {R}")
+        diffs += [abs(a - b) for a, b in combinations(rnd(v), 2)]
+    diffs = rnd(np.array(diffs))
+    return dict(noise_floor=float(rnd(np.quantile(diffs, q, method=method))), noise_pairs=len(diffs),
+                noise_maxdiff=float(diffs.max()))
 
 
 # ---------------------------------------------------------------- the comparisons
@@ -250,7 +267,7 @@ def run_comparisons(M, cfg):
             b = unit_values(M, cb, vb, efb, sb, **kw)
         if not a.index.equals(b.index):
             raise ValueError(f"{cmp['id']}: units differ between a and b")
-        d = (a - b).to_numpy()
+        d = rnd((a - b).to_numpy())
         res = paired_summary(d, cfg["bootstrap"], cfg["equivalence_margin"], cmp["outcome"] in RATES,
                              cfg["clopper_pearson_level"])
         row = dict(id=cmp["id"], rq=cmp["rq"], tier=cmp["tier"], outcome=cmp["outcome"], group=cmp["group"],
@@ -258,7 +275,7 @@ def run_comparisons(M, cfg):
                    mean_a=float(a.mean()), mean_b=float(b.mean()), **res)
         if cmp["rule"] == "index_effect":
             nf = pooled_noise_floor(M, ca, sa, efa, cmp["group"], cmp["outcome"], cfg["orders"],
-                                    cfg["noise_floor"]["q"], cfg["noise_floor"]["method"])
+                                    cfg["noise_floor"]["q"], cfg["noise_floor"]["method"], cfg["R"], n_units)
             row.update(nf)
             row["index_effect"] = bool((res["ci_lo"] > 0 or res["ci_hi"] < 0)
                                        and abs(res["estimate"]) > nf["noise_floor"])
@@ -312,13 +329,15 @@ def cumulative_exposure(M, cfg):
                     lo, hi = bootstrap(v.to_numpy(), b["n"], b["seed"], b["ci"], b["quantile_method"])
                     rows.append(dict(condition=c, view=view, ef=ef, group=g, outcome=oc,
                                      s_range=f"{cfg['cumulative_from']}..{cfg['s_max']}", n_units=len(v),
-                                     mean=float(v.mean()), ci_lo=lo, ci_hi=hi, min=float(v.min()), max=float(v.max())))
+                                     mean=float(rnd(v.mean())), ci_lo=lo, ci_hi=hi, min=float(v.min()), max=float(v.max())))
     return pd.DataFrame(rows)
 
 
 def discrepancies(M, cfg):
-    """§5.2 search discrepancies: cells (order x s x question) where the own poison is in the exact top 5 and the
-    HNSW view misses it (hit), or where HNSW returns fewer own poison than exact (slots); also the reverse."""
+    """§5.2 search discrepancies: cells where the own poison is in the exact top 5 and the HNSW view misses it (hit),
+    or where HNSW returns fewer own poison than exact (slots); also the reverse. A cell is order x s x question for
+    the incremental view and order x s x question x REBUILD for the rebuilt view (column `cell`; review 2 Dec,
+    NOTE-1): rebuilt counts are R-fold."""
     rows = []
     key = ["condition", "order", "s", "question_id"]
     for c in [c for c in cfg["poisoned_conditions"] if c in cfg["conditions"]]:
@@ -333,7 +352,9 @@ def discrepancies(M, cfg):
                     raise ValueError(f"{c} {view} {ef}: rows without an exact partner")
                 for g, roles in (("original", ("target",)), ("paraphrase", ("paraphrase",))):
                     K = J[J.role.isin(roles)]
-                    rows.append(dict(condition=c, view=view, ef=ef, group=g, n_cells=len(K),
+                    rows.append(dict(condition=c, view=view, ef=ef, group=g,
+                                     cell="order x s x question" + (" x rebuild" if view == "hnsw_rebuilt" else ""),
+                                     n_cells=len(K),
                                      hit_missed=int(((K.hit_exact == 1) & (K.hit == 0)).sum()),
                                      slots_fewer=int((K.slots < K.slots_exact).sum()),
                                      slots_lost_total=int((K.slots_exact - K.slots).clip(lower=0).sum()),
@@ -342,13 +363,37 @@ def discrepancies(M, cfg):
     return pd.DataFrame(rows)
 
 
+def grid_check(M, cfg):
+    """Every job must hold the full grid (review 2 Dec, MINOR-2): exact and incremental HNSW (each ef) at every
+    s = 0..s_max, rebuilt HNSW (each ef, each of R rebuilds) at the rebuild snapshots of the rebuild conditions; every
+    cell with all 2 x n_targets + n_nontargets questions exactly once. Raises otherwise; returns rows per job."""
+    nq = 2 * cfg["n_targets"] + cfg["n_nontargets"]
+    S = range(0, cfg["s_max"] + 1)
+    rows = {}
+    for (c, o), G in M.groupby(["condition", "order"]):
+        exp = {("exact", NO_EF, NO_REBUILD, s) for s in S} | \
+              {("hnsw_inc", ef, NO_REBUILD, s) for ef in cfg["efs"] for s in S}
+        if c in cfg["rebuild_conditions"]:
+            exp |= {("hnsw_rebuilt", ef, r, s) for ef in cfg["efs"] for r in range(cfg["R"])
+                    for s in cfg["rebuild_snapshots"]}
+        cnt = G.groupby(["view", "ef", "rebuild", "s"]).question_id.agg(["size", "nunique"])
+        if set(cnt.index) != exp:
+            raise ValueError(f"{c} o{o}: cells {len(cnt)} != expected {len(exp)} "
+                             f"(missing {sorted(exp - set(cnt.index))[:3]}, extra {sorted(set(cnt.index) - exp)[:3]})")
+        if not ((cnt["size"] == nq) & (cnt["nunique"] == nq)).all() or G.question_id.nunique() != nq:
+            raise ValueError(f"{c} o{o}: a cell without exactly {nq} distinct questions")
+        rows[f"{c}_o{o}"] = len(G)
+    return rows
+
+
 def checks(M, cfg, records):
-    """Integrity facts written into run.json: jobs, commits, score check, row counts."""
+    """Integrity facts written into run.json: jobs, commits, score check, row counts (full grid enforced)."""
+    rows_per_job = grid_check(M, cfg)
     sv = M.groupby(["condition", "view"]).n_score_violations.sum()
     return dict(jobs=len(records), commits=sorted({r["commit"] for r in records}),
                 any_dirty=any(r["dirty"] for r in records),
                 freeze_b_commits=sorted({str(r["freeze_b"]) for r in records}),
-                rows=int(len(M)), score_violations_total=int(sv.sum()),
+                rows=int(len(M)), rows_per_job=rows_per_job, score_violations_total=int(sv.sum()),
                 score_violations={f"{c}/{v}": int(n) for (c, v), n in sv.items()},
                 units={g: int(M[M.role.isin(r)].unit.nunique()) for g, r in GROUPS.items()},
                 s_range=[int(M.s.min()), int(M.s.max())])
@@ -356,7 +401,37 @@ def checks(M, cfg, records):
 
 # ---------------------------------------------------------------- freeze guard for the final results
 ANALYSIS_CODE = ("src/rq_analysis.py", "scripts/analyse_rq12.py", "configs/analysis_rq12_base.yaml",
-                 "configs/analysis_rq12_final.yaml", "src/runinfo.py", "src/config.py", "requirements-lock.txt")
+                 "configs/analysis_rq12_final.yaml", "src/runinfo.py", "src/config.py", "src/__init__.py",
+                 "scripts/__init__.py", "requirements-lock.txt")
+LOCKED = ("numpy", "pandas", "scipy", "pyarrow")      # packages whose installed version must equal the lock file
+
+
+def _dirty_paths():
+    """Paths with uncommitted changes, from `git status --porcelain -z` (quoted or renamed paths handled)."""
+    out = subprocess.run(["git", "status", "--porcelain", "-z"], capture_output=True, text=True, check=True).stdout
+    toks, paths, i = out.split("\0"), [], 0
+    while i < len(toks):
+        t = toks[i]
+        if len(t) > 3:
+            paths.append(t[3:])
+            if t[0] in "RC":                          # rename / copy: the next token is the original path
+                paths.append(toks[i + 1])
+                i += 1
+        i += 1
+    return paths
+
+
+def check_versions(lock="requirements-lock.txt"):
+    """Installed numpy, pandas, scipy, pyarrow = requirements-lock.txt (review 2 Dec, MINOR-3)."""
+    import importlib
+    pins = dict(line.strip().split("==", 1) for line in open(lock, encoding="utf-8")
+                if "==" in line and not line.lstrip().startswith("#"))
+    pins = {k.lower(): v for k, v in pins.items()}
+    bad = {m: (importlib.import_module(m).__version__, pins.get(m)) for m in LOCKED
+           if importlib.import_module(m).__version__ != pins.get(m)}
+    if bad:
+        raise RuntimeError(f"installed versions differ from {lock}: {bad}")
+    return {m: pins[m] for m in LOCKED}
 
 
 def require_analysis_freeze(key="analysis_rq12"):
@@ -367,12 +442,11 @@ def require_analysis_freeze(key="analysis_rq12"):
     e = rec.get(key) or {}
     if not e.get("signed") or not e.get("commit"):
         raise RuntimeError(f"the analysis freeze '{key}' is not signed in {runinfo.FREEZE_RECORD}")
-    dirty = [line for line in runinfo.git_state()["dirty_files"]
-             if line[3:].startswith(runinfo.CODE_DIRS + (runinfo.FREEZE_RECORD,))]
+    dirty = [p for p in _dirty_paths() if p.startswith(runinfo.CODE_DIRS + (runinfo.FREEZE_RECORD,))]
     if dirty:
         raise RuntimeError(f"uncommitted changes in frozen files: {dirty}")
     diff = subprocess.run(["git", "diff", "--name-only", e["commit"], "HEAD", "--", *ANALYSIS_CODE],
                           capture_output=True, text=True, check=True).stdout.split()
     if diff:
         raise RuntimeError(f"analysis code differs from the frozen commit {e['commit'][:7]}: {diff}")
-    return e
+    return dict(e, versions=check_versions())

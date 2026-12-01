@@ -10,7 +10,9 @@ Writes  {results_dir}/summary/rq12_comparisons.csv   every paired comparison (es
         {results_dir}/summary/rq12.run.json
 A config with `final: true` refuses to run without --confirm-analysis-freeze, and then also unless
 rq_analysis.require_analysis_freeze passes (signed entry in docs/freeze_record.json, analysis code = frozen commit,
-clean tree). The guard runs before any final file is opened. Every measures file must have the SHA-256 recorded in
+clean tree, installed numpy/pandas/scipy/pyarrow = lock file). The guard runs before any final file is opened; a
+non-final config may not point at results/final, and any job whose run.json records a Freeze (a run on the final
+questions) is refused unless the guard passed. Every measures file must have the SHA-256 recorded in
 its run.json; final jobs must come from one clean commit with the signed Freeze B record.
 """
 import argparse
@@ -33,10 +35,13 @@ if cfg["final"]:
         raise SystemExit("this config analyses the FINAL results: pass --confirm-analysis-freeze (after the analysis "
                          "freeze is signed)")
     freeze = RQ.require_analysis_freeze()
+elif Path(cfg["results_dir"]).resolve().is_relative_to(Path("results/final").resolve()):
+    raise SystemExit("results/final can only be analysed with a final config (review 2 Dec, MAJOR-2)")
 dirty_code = runinfo.require_clean(allow_dirty=not cfg["final"])   # dev runs may be dirty (recorded)
 
 t0 = time.time()
-M, records = RQ.load_measures(cfg["results_dir"], cfg["raw_subdir"], cfg["conditions"], cfg["orders"])
+M, records = RQ.load_measures(cfg["results_dir"], cfg["raw_subdir"], cfg["conditions"], cfg["orders"],
+                              final_allowed=freeze is not None)
 chk = RQ.checks(M, cfg, records)
 if cfg["final"]:
     frozen_b = json.load(open(runinfo.FREEZE_RECORD, encoding="utf-8"))["B"]["commit"]
