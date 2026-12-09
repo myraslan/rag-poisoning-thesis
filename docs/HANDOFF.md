@@ -28,7 +28,9 @@ Last updated: Wed 9 Dec 2026.
 | Design | reduced 25 Nov to 9 conditions: C1, C2 (b = 1), C3, C4 (b = 5, 1), C5, C7–C9 (global M, cohort), C11 (padded b = 1), C12; topic pool 20 per target |
 | Code for final runs C1–C5 | ready and verified (`docs/walkthrough/final_pipeline.md`); configs `configs/final_c01_c03.yaml`, `final_c04_c05.yaml` written, not run (30 jobs) |
 | Literature | 35+ verified notes (`docs/literature/`), reading priority in its README |
-| Thesis writing | outlines in `docs/thesis/`; author drafts literature review + methodology by 8 Dec |
+| Gate 4 (RQ1–RQ2) | report revised after independent review, 9 Dec (`docs/gates/gate4-report.md`, `review-gate4.md`); waiting for the author's acceptance |
+| Gate 3 (ownership) | **not done** (due 1 Dec); proposed Fri 11 Dec; blocks B′ and Freeze C |
+| Thesis writing | outlines in `docs/thesis/`; drafts **not started** (about 3 weeks behind). Catch-up weekly check with proposed cuts and new dates: `docs/gates/weekly-2026-12-09.md` (waiting for the author) |
 
 ## 3. Last completed work (25 Nov)
 
