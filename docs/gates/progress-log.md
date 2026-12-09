@@ -183,10 +183,6 @@ Newest entries at the bottom. Times are local (Berlin).
   (`scripts/plot_rq12.py`), draft captions in `docs/thesis/figures/README.md`.
 - Branches merged to one at the author's request: `main` fast-forwarded to `exp-final` (identical at `1b3916b`);
   `exp-final` deleted locally and on GitHub. All work now on `main`.
-
-
-## Wed 9 Dec 2026
-
 - Gate 4 report written (`docs/gates/gate4-report.md`), one day after the gate date: the RQ1–RQ2 numbers from the
   frozen summaries, checked against the forest plot. Open items for the author: the chapter drafts (not in the repo),
   the Gate 3 record, an independent review of the figures and report, and acceptance of the RQ1–RQ2 results.
