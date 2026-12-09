@@ -187,3 +187,12 @@ Newest entries at the bottom. Times are local (Berlin).
   frozen summaries, checked against the forest plot. Open items for the author: the chapter drafts (not in the repo),
   the Gate 3 record, an independent review of the figures and report, and acceptance of the RQ1–RQ2 results.
   Weekly checks for 29 Nov and 6 Dec were missed.
+- Author: the chapter drafts have not been started, and Gate 3 has not been done. Catch-up weekly check written
+  (`docs/gates/weekly-2026-12-09.md`): writing about 3 weeks behind; proposed cuts C11 and the duplicate-rich controls
+  (topic stream in the answer stage to be decided at Freeze C); Gate 3 proposed for Fri 11 Dec. Waiting for the author.
+- Independent review of the Gate 4 report and figures (`docs/gates/review-gate4.md`): accept after fixes; no wrong
+  number; 4 MAJOR findings on interpretation, confirmed by the manager and fixed in the report and the captions:
+  (1) one exact-search burial: C4_b1, 1/50 targets, its paraphrase loses its only poison by s = 5 in all orders;
+  (2) the recall@5 loss comes from approximate search (rebuilt ef 128 = incremental ef 128, 0.70);
+  (3) on slots/5, incremental − rebuilt meets the §5.3 index-effect rule (descriptive rows; ef 128 −0.028 at
+  s = 90). The figures are unchanged.
