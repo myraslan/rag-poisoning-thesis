@@ -1,5 +1,8 @@
 # Gate 4 report: RQ1–RQ2 results (Wed 9 Dec 2026; gate due Tue 8 Dec; revised after review)
 
+**Accepted by the author, 9 Dec 2026.** The results are final, and the burial case and the slot-level index effect
+are reported as findings (`docs/decisions.md`).
+
 **Done and where.** Final runs C1–C5 (30 jobs, 30 Nov, code `8b014b7`, Freeze B `26b82f3`). RQ1–RQ2 analysis frozen
 after independent review, signed 2 Dec (code `9bf9067`), run once. Summaries: `results/final/summary/rq12_*.csv`
 (306 comparisons: 2 primary, 15 short-listed, the rest descriptive). Figures with draft captions:

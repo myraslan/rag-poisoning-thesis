@@ -196,3 +196,6 @@ Newest entries at the bottom. Times are local (Berlin).
   (2) the recall@5 loss comes from approximate search (rebuilt ef 128 = incremental ef 128, 0.70);
   (3) on slots/5, incremental − rebuilt meets the §5.3 index-effect rule (descriptive rows; ef 128 −0.028 at
   s = 90). The figures are unchanged.
+- **Gate 4 accepted by the author** (9 Dec): RQ1–RQ2 results final, with the burial case and the slot-level index
+  effect as findings. **No cuts**: the full design stays; the author writes late instead. Revised dates in the weekly
+  check.

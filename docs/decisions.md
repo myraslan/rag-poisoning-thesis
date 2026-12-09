@@ -147,3 +147,9 @@ One line per decision: date · decision — reason. Newest at the bottom.
 - 2026-12-02 · Author: short list accepted and analysis freeze approved. The 15 secondary comparisons named in
   `docs/gates/review-analysis-rq12.md` are the ones the thesis text discusses; all other rows of
   `rq12_comparisons.csv` are descriptive background, labelled as such.
+- 2026-12-09 · Author: Gate 4 accepted. Retrieval-level RQ1 and all RQ2 results are final for the thesis; the C4_b1
+  burial (1/50) and the slot-level index effect (incremental − rebuilt, descriptive rows) are reported as findings.
+  Answer-level RQ1 follows after Freeze C.
+- 2026-12-09 · Author: no cuts. The proposed cuts in `docs/gates/weekly-2026-12-09.md` (C11, duplicate-rich controls,
+  topic stream in the answer stage) are rejected; the full 25 Nov design stays. The author accepts that the writing
+  will be late against the plan.
