@@ -177,3 +177,10 @@ Newest entries at the bottom. Times are local (Berlin).
     poison (−0.046, 8/50, change within margin); incremental HNSW ef128 loses non-target clean evidence
     (recall@5 −0.06, CI [−0.12, −0.012], 7/50).
 
+## Wed 9 Dec 2026
+
+- Gate-4 figures (2 Dec, `1b3916b`): `docs/thesis/figures/rq12_fig{1,2,3}_*.{png,pdf}` from the frozen summaries only
+  (`scripts/plot_rq12.py`), draft captions in `docs/thesis/figures/README.md`.
+- Branches merged to one at the author's request: `main` fast-forwarded to `exp-final` (identical at `1b3916b`);
+  `exp-final` deleted locally and on GitHub. All work now on `main`.
+
