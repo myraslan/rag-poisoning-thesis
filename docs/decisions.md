@@ -155,7 +155,7 @@ One line per decision: date · decision — reason. Newest at the bottom.
   will be late against the plan.
 - 2026-12-16 · **RQ3 code (B′ candidate)**: `src/admission.py`, `src/filter_sets.py`, `src/freeze.py`, configs
   `filters.yaml`, `final_c07_c09.yaml`, `final_exact_c11_c12.yaml`, `dev_filters.yaml`; walkthrough
-  `docs/walkthrough/filters.md`. Choices where the protocol is silent (for the author to confirm at B′):
+  `docs/walkthrough/filters.md`. Choices where the protocol is silent (all ten accepted by the author, 16 Dec):
   (1) Control batches: i = 0–4 same-topic (seeds 800–804), i = 5–9 duplicate-rich (805–809); §6.5 gives only "800 + i"
   for "5 batches of each kind".
   (2) "Titles with ≥ 5 passages" = at least 5 passages still free after the §2.6 exclusions; the 5 are drawn at random;

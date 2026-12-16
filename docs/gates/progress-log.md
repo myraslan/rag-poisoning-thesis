@@ -243,3 +243,4 @@ Newest entries at the bottom. Times are local (Berlin).
 - Author, 16 Dec: separate freezes for the RQ3 analysis and the consensus check; C11_none added (5 final jobs, 1 dev
   job); Gate 3 postponed, no longer blocking. After the change: `check_dev_filters` 92/92 with the same stand-in data,
   schema check passed. `run_b_prime_checks` now refuses to start when `git status` is not empty.
+- Author, 16 Dec: the ten implementation choices for the RQ3 code accepted as recommended.

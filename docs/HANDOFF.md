@@ -98,7 +98,7 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
 - Run the machine step (clean tree, laptop on power, about 2–2.5 h; it can be stopped and started again):
   `.venv\Scripts\python.exe -m scripts.run_b_prime_checks`
 - Decided 16 Dec: separate freezes for the RQ3 analysis and the consensus check; C11_none added.
-- Confirm the ten choices logged in `docs/decisions.md` (16 Dec). Walkthrough: `docs/walkthrough/filters.md`.
+- Ten implementation choices in `docs/decisions.md` (16 Dec): accepted by the author 16 Dec. Walkthrough: `docs/walkthrough/filters.md`.
 
 **Manager (next session):**
 1. B′:
