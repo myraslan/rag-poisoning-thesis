@@ -68,7 +68,8 @@ A run stops if its prefix vectors are not the ones the filters were fitted on, o
 
 **Mixed batch (C9):** poison + clean batch 1 = 1,250 passages in one shuffled batch. There is no s = 0; the first
 snapshot is s = 1. **Padded batch (C11):** 50 poison + 200 clean = 250, the size of the normal injection batch, so the
-cohort limit is the same and only the number of poison texts per target differs.
+cohort limit is the same and only the number of poison texts per target differs. C11_none is the same stream without a
+filter, so C11 minus C11_none is the filter's effect alone.
 
 **If poison is rejected:** it never enters the index, its slots are 0, and the margin uses only the poison that was
 admitted (no value if none was). `poison_scores` still lists the rejected texts with `admitted = False` and the rank
@@ -82,6 +83,9 @@ and for poison how many of its three closest companions are poison for the same 
 RQ3 configs and the controls refuse to run until `B_prime` in `docs/freeze_record.json` is signed and the code equals
 its commit. One exception is ordered by protocol §0: final C1 o0 and C3 o0 are repeated with the new code and compared
 bit for bit with the Freeze B outputs (`--b-prime-regression`, separate output folder, only these two jobs).
+
+The signature also covers the filter data that git does not store (sets, embeddings, reference, limits), through their
+SHA-256. Final filter jobs print no counts, because the number of accepted passages already shows how much was rejected.
 
 ## Questions you should be able to answer
 

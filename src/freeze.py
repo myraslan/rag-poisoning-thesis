@@ -108,6 +108,15 @@ def _diff(commit, paths):
                           capture_output=True, text=True, check=True).stdout.split()
 
 
+def same_code(commit):
+    """True if code, configs and requirements at HEAD equal those of `commit` (later commits of documents or result
+    summaries do not matter). An unknown commit counts as different."""
+    try:
+        return not _diff(commit, runinfo.FROZEN_CODE)
+    except subprocess.CalledProcessError:
+        return False
+
+
 def require_b_prime(config_path, allow_dirty=False, allowed=CONFIGS_B_PRIME):
     _same_file(config_path, allowed)
     rec = _common(allow_dirty)
@@ -147,6 +156,10 @@ def require_regression(config_path, jobs, out, allow_dirty=False):
 def require_final(config_path, cfg, allow_dirty=False, regression=False, jobs=None, out=None):
     """The check for a config on the final questions. Returns the freeze entries for run.json."""
     rq3 = uses_rq3(cfg)
+    listed = {(j["condition"], j["order"]) for j in cfg.get("jobs", [])}
+    if jobs is not None and not set(jobs) <= listed:
+        raise RuntimeError(f"only the jobs listed in the config may run on the final questions, not "
+                           f"{sorted(set(jobs) - listed)}")
     if regression:
         if rq3:
             raise RuntimeError("the B' regression repeats Freeze B jobs only")

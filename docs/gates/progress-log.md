@@ -244,3 +244,7 @@ Newest entries at the bottom. Times are local (Berlin).
   job); Gate 3 postponed, no longer blocking. After the change: `check_dev_filters` 92/92 with the same stand-in data,
   schema check passed. `run_b_prime_checks` now refuses to start when `git status` is not empty.
 - Author, 16 Dec: the ten implementation choices for the RQ3 code accepted as recommended.
+- Second independent review of the RQ3 code, before the machine step (author's request): fix before run; 2 MAJOR, 2 MINOR,
+  3 NOTE, all answered (`docs/gates/review-b-prime.md`). The machine step is on hold until the author releases it.
+- Meeting with Dr. Dag on 16 Dec: deck updated, preparation notes written. Open question for him: the cost of a filter
+  hardly shows in answer accuracy, because all gold passages are in the unfiltered prefix.

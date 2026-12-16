@@ -27,3 +27,28 @@ stopping, except the wrong shuffle seed, which is now covered (finding 8). Neith
 Verified by the reviewer: C1–C5 paths unchanged (21 tables bit-identical, s ≤ 2); a gate that rejects nothing equals C1
 exactly; thresholds and reference use clean passages outside the stream, with no question, poison or outcome; the
 cases where all poison, one target's poison or a whole batch is rejected; C7 and C8 accept the same clean passages.
+
+## Second independent review, 16 Dec 2026
+
+A new agent, again working in a copy, reviewed the code at `e20d82c`, including the fixes above and C11_none. Verdict:
+**FIX BEFORE RUN**. No error in the filters, streams or measures. It confirmed the first review's fixes that it could
+test, simulated the whole signing sequence, and confirmed C11_none as the right counterpart of C11.
+
+| # | Severity | Finding | Response (manager, 16 Dec) |
+|---|---|---|---|
+| 1 | MAJOR (process) | Final jobs printed the number of accepted passages, which reveals the rejection rates before the analysis is frozen | Fixed: final RQ3 jobs print no counts |
+| 2 | MAJOR | The check step did not test which code made the outputs; a deliberately broken filter passed on older outputs | Fixed: new `scripts/check_outputs.py` (clean tree, full length, unchanged files, same code as HEAD), first in the check step |
+| 3 | MINOR | Any commit, even of a document, blocked resuming | Fixed: a finished job counts if code, configs and requirements are unchanged; instructions clarified |
+| 4 | MINOR | A new file under `scripts/` or `configs/` blocks the B′ jobs | Kept strict; order of work in HANDOFF §4 |
+| 5 | NOTE | `run_filter_controls` writes a CSV that git sees | Runs last (HANDOFF §4) |
+| 6 | NOTE | An interruption while writing the filter files blocked a restart | Fixed: files are written completely, then renamed |
+| 7 | NOTE | Arrival orders outside the design passed the guard | Fixed: only jobs listed in the config run on final questions |
+
+**For the RQ3 analysis freeze:** a p-value for Holm, a criterion for the C9 condition, a definition of realised clean
+rejection (HANDOFF §4).
+
+**Limitations to state in the thesis:** the pure injection batch holds the same 250 passages in every order, so the
+arrival orders do not replicate the filter's decisions on poison; the 50 targets share that batch, so their cohort
+decisions are not independent, although the bootstrap treats targets as independent; the cohort thresholds come from one
+calibration sample of 5,000 passages; C7 and C9 differ in both dilution and threshold; the Mahalanobis reference contains
+the gold passages; one 100,000-passage sample; development targets come from the trial.

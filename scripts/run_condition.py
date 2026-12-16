@@ -6,8 +6,8 @@ Usage:  python -m scripts.run_condition CONFIG --job N [--job M ...]         # f
                                         [--max-s 5 --out DIR] [--force] [--allow-dirty] [--confirm-freeze-b]
 One job = one condition x one arrival order (review gate 2, M2(ii)): a config with a `jobs` list must be run job by
 job (--job, or explicit --conditions/--orders); without a `jobs` list the config's `run` section is the default.
-A job whose run.json exists is skipped only if it was written by the same merged config (SHA-256) at the same
-clean commit and every input and output file still has its recorded SHA-256; otherwise the script stops unless
+A job whose run.json exists is skipped only if it was written by the same merged config (SHA-256) from a clean tree
+with the same code (src/, scripts/, configs/, requirements; later commits of documents do not matter) and every input and output file still has its recorded SHA-256; otherwise the script stops unless
 --force (review gate 2, MINOR 4; review 29 Nov, MINOR 5). Code and config changes must
 be committed first (MINOR 5) unless --allow-dirty (recorded in run.json). Configs whose questions are the final
 targets / paraphrases / non-targets refuse to run without --confirm-freeze-b and unless runinfo.require_freeze_b
@@ -84,11 +84,16 @@ if freeze_guard.uses_final(cfg):
         raise SystemExit("this config searches the FINAL questions: allowed only after "
                          + ("Freeze B' (pass --confirm-freeze-b-prime once it is signed)" if rq3 else
                             "Freeze B (pass --confirm-freeze-b once Freeze B is recorded)"))
+    if args.max_s is not None:
+        raise SystemExit("--max-s is for development runs only")
     freeze = freeze_guard.require_final(args.config, cfg, args.allow_dirty, args.b_prime_regression,   # signed record, frozen code,
                                         [(j["condition"], j["order"]) for j in jobs], args.out)   # clean tree, A hashes
 elif args.b_prime_regression:
     raise SystemExit("--b-prime-regression is for the final C1 o0 and C3 o0 jobs; dev jobs run normally")
 dirty_code = freeze_guard.require_clean(args.allow_dirty)
+# RQ3 runs on the final questions print no counts: the number of accepted passages already shows the rejection rates,
+# which may not be read before the RQ3 analysis is frozen (review 16 Dec). They stay in run.json.
+blind = freeze_guard.uses_final(cfg) and freeze_guard.uses_rq3(cfg)
 
 out = Path(args.out or Path(cfg["results_dir"]) / "raw")
 out.mkdir(parents=True, exist_ok=True)
@@ -102,7 +107,8 @@ def todo(stem):
     if not p.exists() or args.force:
         return True
     j = json.load(open(p, encoding="utf-8"))
-    if j.get("config_merged_sha256") == cfg_hash and j["commit"] == head["commit"] and not j["dirty"] \
+    if j.get("config_merged_sha256") == cfg_hash and not j["dirty"] \
+            and (j["commit"] == head["commit"] or freeze_guard.same_code(j["commit"])) \
             and args.max_s == j.get("max_s"):
         # same config and commit: skip only if every input still has the hash it had then and every output is
         # unchanged (review 29 Nov, MINOR 5: a cache rebuilt after the job must not leave stale outputs in place)
@@ -181,7 +187,7 @@ for job in jobs:
     if gate is not None:
         rec["filter_thresholds"] = F["thresholds"]
     res = stream_final.run_stream(U, Q, qmeta, c, cfg["conditions"][c], o, cfg, max_s=args.max_s,
-                                  log=lambda m: print(m, flush=True), gate=gate)
+                                  log=(lambda m: None) if blind else (lambda m: print(m, flush=True)), gate=gate)
     rec["runtimes_s"]["stream"] = res["runtimes"]
     rec["exact_checks"] = res["exact_checks"]
     meas = stream_final.Measurer(U, Q, qmeta, sc["k"], sc["hnsw_flat_tol"])
@@ -226,4 +232,6 @@ for job in jobs:
                                              f"/{len(res['exact_checks'])}")
     rec["outputs"] = {f"{stem}_{s}.parquet": runinfo.sha256_file(f"{stem}_{s}.parquet") for s in tables}
     runinfo.write(f"{stem}.run.json", rec)
-    print(f"{c} o{o}: done in {rec['runtimes_s']['total']} s; {rec['counts']}", flush=True)
+    print(f"{c} o{o}: done in {rec['runtimes_s']['total']} s; "
+          + (f"exact checks {rec['counts']['exact_checks_passed']}; other counts only in run.json, not to be read before "
+             "the RQ3 analysis is frozen" if blind else str(rec["counts"])), flush=True)

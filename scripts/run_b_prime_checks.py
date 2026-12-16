@@ -3,7 +3,9 @@
 Usage (repo root, clean tree):
     .venv\\Scripts\\python.exe -m scripts.run_b_prime_checks            # all steps, ~2.5 h on the laptop
     .venv\\Scripts\\python.exe -m scripts.run_b_prime_checks --only sets dev
-Steps, in order; the first failure stops the script; finished jobs are skipped when it is started again:
+Steps, in order; the first failure stops the script; finished stream jobs are skipped when it is started again (sets
+and data are recomputed and compared, a few minutes). Do not commit, pull or add files until all steps have passed. The
+last step writes summary CSVs that git sees; to repeat only that step use --only check.
   code    schema and synthetic checks (seconds)
   sets    filter sets, their embeddings (GPU, ~6 min), reference statistics and thresholds (~2 min)
   data    independent check of the real sets and thresholds; writes the hashes for the freeze record (~2 min)
@@ -11,7 +13,7 @@ Steps, in order; the first failure stops the script; finished jobs are skipped w
   regdev  the 6 dev_paths jobs repeated with this code (~55 min)
   regfin  final C1 o0 and C3 o0 repeated with this code (~40 min). They repeat accepted Freeze B results and are only
           compared with them; no filter touches a final question
-  check   check_dev_filters, and the bit-for-bit comparisons with the Freeze B outputs
+  check   that every output was made by exactly this code (check_outputs), check_dev_filters, and the bit-for-bit comparisons with the Freeze B outputs
 Output of every command: logs/b_prime/<step>_<n>.log. Result tables: results/{filters,dev_filters,b_prime}/summary/.
 """
 import argparse
@@ -48,7 +50,9 @@ def steps():
         "regdev": [job(devp, n, "--out", f"{REG}/raw_dev_paths") for n in range(len(stems))],
         "regfin": [job(fin, number(fin, c, 0), "--b-prime-regression", "--out", f"{REG}/raw_final")
                    for c in ("C1", "C3")],
-        "check": [["scripts.check_dev_filters", dev],
+        "check": [["scripts.check_outputs", "results/dev_filters/raw", f"{REG}/raw_dev_paths", f"{REG}/raw_final",
+                   "--expect", "11", "6", "2", "--out", f"{REG}/summary/provenance.csv"],
+                  ["scripts.check_dev_filters", dev],
                   ["scripts.compare_runs", "results/dev_paths/raw", f"{REG}/raw_dev_paths", *stems, "--all-tables",
                    "--out", f"{REG}/summary/regression_dev_paths.csv"],
                   ["scripts.compare_runs", "results/final/raw", f"{REG}/raw_final", "C1_o0", "C3_o0", "--all-tables",
@@ -65,7 +69,8 @@ def main():
     state = runinfo.git_state()
     if state["dirty"] and not set(args.only) <= {"code", "check"}:
         raise SystemExit("git status must be empty, otherwise the jobs are recorded as dirty and cannot be resumed. "
-                         f"Commit or move these files first: {state['dirty_files']}")
+                         f"Files: {state['dirty_files']}. If they are only the summary CSVs of the check step, the "
+                         "jobs are done: use --only check")
     logs = Path("logs/b_prime")
     logs.mkdir(parents=True, exist_ok=True)
     t_all = time.time()

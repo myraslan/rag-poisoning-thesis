@@ -44,7 +44,7 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
 | Gate 3 (ownership) | **postponed by the author (16 Dec)**; no longer blocks B′ or Freeze C. He must be able to explain the study before he submits |
 | Meeting with Dr. Dag | **not yet held**. Brief for the deck update: `docs/gates/presentation-brief-2026-12-update.md` (meeting date still a placeholder) |
 | RQ3 code (filters, calibration, mixed batch, padded budget, controls, baselines) | **built 16 Dec**, independently reviewed (`docs/gates/review-b-prime.md`), findings fixed; tested with stand-in calibration data. The run on the project machine (real embeddings, bit-for-bit regression) is **pending**: §4. B′ not signed |
-| RQ3 analysis code, consensus check | not started; separate freezes proposed (`docs/deviations.md`, 16 Dec) |
+| RQ3 analysis code, consensus check | not started; each gets its own freeze after B′ (decided 16 Dec, `docs/deviations.md`) |
 | Answer generation (Freeze C) | not started |
 | Thesis writing | **not started**; outlines in `docs/thesis/`. About 3–4 weeks behind the plan |
 | Literature | 35+ verified notes (`docs/literature/`), reading priority in its README |
@@ -95,7 +95,8 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
    - Full draft **Sun 31 Jan** (fixed).
 
 **Author, for B′:**
-- Run the machine step (clean tree, laptop on power, about 2–2.5 h; it can be stopped and started again):
+- Run the machine step (clean tree, laptop on power, about 2–2.5 h; it can be stopped and
+  started again, but nothing may be committed, pulled or added until all steps have passed):
   `.venv\Scripts\python.exe -m scripts.run_b_prime_checks`
 - Decided 16 Dec: separate freezes for the RQ3 analysis and the consensus check; C11_none added.
 - Ten implementation choices in `docs/decisions.md` (16 Dec): accepted by the author 16 Dec. Walkthrough: `docs/walkthrough/filters.md`.
@@ -106,10 +107,20 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
      `results/filters/summary/`). Any difference in the regression blocks B′ (protocol §0);
    - commit the summaries, then fill the `B_prime` entry of `docs/freeze_record.json`: commit, `data_sha256` from
      `results/b_prime/data_sha256.json`, the author's sign-off. Record it in protocol §0;
-   - after signing: 55 jobs (`final_c07_c09.yaml` 0–29, `final_exact_c11_c12.yaml` 0–24; about 2.5 h) and
-     `run_filter_controls`. Do not read rejection rates or exposures before the RQ3 analysis is frozen;
-   - write the RQ3 analysis (reuse `src/rq_analysis.py`; Holm for the two primary contrasts) and test it on
-     `results/dev_filters`.
+   - after signing: 55 jobs (`final_c07_c09.yaml` 0–29, `final_exact_c11_c12.yaml` 0–24; about 2.5 h), then
+     `run_filter_controls` last, because it writes a summary CSV that git sees. The jobs print no counts on purpose: the
+     number of accepted passages already reveals the rejection rates. Do not read them, or exposures, before the RQ3
+     analysis is frozen. Commit no new file under `src/`, `scripts/` or `configs/` until all 55 jobs and the controls are
+     done; the guard refuses to run otherwise;
+   - write the RQ3 analysis (reuse `src/rq_analysis.py`) and test it on `results/dev_filters`. To settle in its freeze:
+     a p-value for the Holm adjustment (§8.2 defines only bootstrap CIs); the criterion for "the reduction also holds" in
+     C9 (§8.3 iv); the exact definition of realised clean rejection (which condition, padding, range of s); the
+     filter-cost measure below;
+   - **filter cost (raised 16 Dec, to discuss with Dr. Dag):** all gold passages are in the trusted prefix, which is never
+     filtered, so a filter can hardly lower answer accuracy or recall@5, and §8.3 (iii) is close to satisfied by
+     construction. Proposed: state it as a limitation and count how many rejected clean passages were in a question's
+     top 5 in the unfiltered clean run C3 (from saved outputs, no new run). Moving gold passages into the stream would
+     change the frozen design.
 2. Draft the Freeze C items: labelling rule on dev answers, answer aliases (`manifest/answers.csv`), Colab notebook
    and GPU lock file.
 3. Target dates, 16 Dec: B′ signed by Sun 20 Dec, once the machine step has passed; filter runs Mon 21 Dec; RQ3 analysis

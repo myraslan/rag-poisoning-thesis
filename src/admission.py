@@ -17,6 +17,7 @@ question set uses the same numbers. `Gate` applies them batch by batch and write
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -124,9 +125,13 @@ def fit(prefix_V, C, c_words, fcfg, base_seed, log=print):
 def save(path, arrays, info):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(path, **arrays)
     info = dict(info, mu_sha256=array_sha256(arrays["mu"]), precision_sha256=array_sha256(arrays["precision"]))
-    path.with_suffix(".json").write_text(json.dumps(info, indent=1), encoding="utf-8")
+    # complete files only, and the .npz last: an interrupted run leaves no .npz and is simply fitted again
+    tmp_j, tmp_z = path.with_suffix(".tmp.json"), path.with_suffix(".tmp.npz")
+    tmp_j.write_text(json.dumps(info, indent=1), encoding="utf-8")
+    np.savez(tmp_z, **arrays)
+    os.replace(tmp_j, path.with_suffix(".json"))
+    os.replace(tmp_z, path)
 
 
 def load(fcfg):

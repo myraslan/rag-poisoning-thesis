@@ -10,6 +10,7 @@ Uses clean passages only; of the final topic pool it reads the passage ids (to e
 import argparse
 import io
 import json
+import os
 import time
 from pathlib import Path
 
@@ -55,7 +56,9 @@ if out.exists():
     rec["checks"]["file"] = "existing file identical to the recomputed sets (not rewritten)"
 else:
     out.parent.mkdir(parents=True, exist_ok=True)
-    T.to_parquet(out, index=False)
+    tmp = out.with_suffix(".tmp.parquet")                         # never a half-written file under the real name
+    T.to_parquet(tmp, index=False)
+    os.replace(tmp, out)
     rec["checks"]["file"] = "written"
 print("filter sets:", rec["checks"]["counts"], rec["checks"]["file"], flush=True)
 
