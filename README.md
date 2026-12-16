@@ -15,10 +15,11 @@ and rebuilt HNSW), and how much do two admission filters (global Mahalanobis, co
 | Pilot on 5 development targets (gate 2) | done and independently reviewed (`docs/gates/gate2-report.md`) |
 | Final runs C1–C5 (RQ1, RQ2) | **done 30 Nov** (Freeze B, 30 jobs); analysis frozen and run 2 Dec |
 | RQ1–RQ2 results (gate 4) | **accepted 9 Dec** (`docs/gates/gate4-report.md`, figures in `docs/thesis/figures/`): both primary tests "no change"; one burial case (topic stream, budget 1, 1/50) |
-| Admission filters, calibration sets, answer generation (RQ3) | not built yet (next) |
+| Admission filters, calibration sets (RQ3) | built 16 Dec, reviewed; Freeze B′ not signed, no final run yet |
+| RQ3 analysis, answer generation | not built yet |
 | Thesis text | outlines only (`docs/thesis/`); drafting starts now, full draft 31 Jan |
 
-**Next:** RQ3 code (filters, controls, baselines) → Freeze B′ and Freeze C → RQ3 runs and answers → experiments
+**Next:** checks of the RQ3 code on the project machine → Freeze B′ and Freeze C → RQ3 runs and answers → experiments
 frozen 12 Jan.
 
 ## For reviewers: what to read, in order

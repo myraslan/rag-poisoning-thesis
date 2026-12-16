@@ -28,5 +28,14 @@
   "prepared": "2026-12-01",
   "revised": "2026-12-02 after review docs/gates/review-analysis-rq12.md (supersedes 8a77aff)",
   "short_list": "accepted by the author 2 Dec: docs/gates/review-analysis-rq12.md, 15 secondary comparisons named in advance"
+ },
+ "B_prime": {
+  "scope": "C7-C9, C11, C12 and the filter controls (RQ3 runs)",
+  "commit": null,
+  "signed": false,
+  "signed_by": null,
+  "date": null,
+  "prepared": "2026-12-16",
+  "data_sha256": {}
  }
 }

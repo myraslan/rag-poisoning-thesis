@@ -12,6 +12,9 @@ b = 1) and C5: 30 jobs, ≈ 4.5 h. C6 (prefix-stripped poison) and budgets 2 and
 capped at **20** per target, with same-article passages **ranked by BM25** (§1b). Where this file still says C1–C6,
 45 jobs or 50 topic passages, it describes the 22 Nov state.
 
+**Update 16 Dec (RQ3).** Filters, mixed and padded batches and exact-only runs now exist: see `filters.md`. Where this file
+says they raise `NotImplementedError`, it describes the state before that.
+
 | Stage | Command | Module(s) | Output |
 |---|---|---|---|
 | 0. Stand-in questions (dry run only) | `python -m scripts.make_standin configs/dryrun_standin.yaml` | – | `data/processed/standin_questions.csv` |

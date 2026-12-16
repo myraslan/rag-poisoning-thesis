@@ -217,3 +217,26 @@ Newest entries at the bottom. Times are local (Berlin).
 - Open, per the author on 16 Dec: Gate 3 not done; meeting with Dr. Dag not yet held; literature review not started.
   The weekly check of Sun 13 Dec was missed. Week 6's RQ3 code was not started, so B′ and Freeze C (planned for
   about 18 Dec) will slip, and answer generation moves into the holidays (GPU risk).
+
+## Wed 16 Dec 2026: RQ3 code (B′ candidate)
+
+- Built: calibration, padding and control sets; global Mahalanobis, cohort, L2-norm and length filters; mixed and padded
+  batches; exact-only runs; per-passage admission log; configs for C7–C9 (30 jobs) and C11–C12 (20 jobs); the B′ guard;
+  the filter controls. Walkthrough `docs/walkthrough/filters.md`, choices in `docs/decisions.md`.
+- Tested away from the project machine (Linux, same package versions, no GPU):
+  - `check_filters` 27/27; `check_condition_schema` 41/41;
+  - the 10 RQ3 development jobs, full length, with STAND-IN calibration and padding passages taken from the stream,
+    because the real ones are not embedded yet: `check_dev_filters` 83/83 (before the review fixes, which do not touch
+    the filter or stream code). Their numbers mean nothing and are not results;
+  - the set draw on the real corpus (16,000 texts, same file when repeated) and `check_filter_data` 18/18, with random
+    vectors in place of the embeddings;
+  - old code (`7c2db69`) against the new code on the same machine: the six `dev_paths` jobs, full length, 32 tables
+    bit-identical.
+- Independent review: sign after fixes; 3 MAJOR, 7 MINOR, 3 NOTE. All fixed except two that need the author
+  (`docs/gates/review-b-prime.md`).
+- Found on the way: the old clean-tree guard could miss one modified file. No earlier result is affected
+  (`docs/decisions.md`).
+- **Pending on the project machine:** `python -m scripts.run_b_prime_checks` (real embeddings, dev runs, and the
+  bit-for-bit regression that protocol §0 requires, including final C1 o0 and C3 o0). Linux does not reproduce the
+  Windows outputs bit for bit (scores differ by about 1e-7), so this step cannot be done elsewhere.
+- No final question was searched and no filter result on final data or on the control batches was computed.

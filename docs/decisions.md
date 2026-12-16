@@ -153,3 +153,32 @@ One line per decision: date · decision — reason. Newest at the bottom.
 - 2026-12-09 · Author: no cuts. The proposed cuts in `docs/gates/weekly-2026-12-09.md` (C11, duplicate-rich controls,
   topic stream in the answer stage) are rejected; the full 25 Nov design stays. The author accepts that the writing
   will be late against the plan.
+- 2026-12-16 · **RQ3 code (B′ candidate)**: `src/admission.py`, `src/filter_sets.py`, `src/freeze.py`, configs
+  `filters.yaml`, `final_c07_c09.yaml`, `final_exact_c11_c12.yaml`, `dev_filters.yaml`; walkthrough
+  `docs/walkthrough/filters.md`. Choices where the protocol is silent (for the author to confirm at B′):
+  (1) Control batches: i = 0–4 same-topic (seeds 800–804), i = 5–9 duplicate-rich (805–809); §6.5 gives only "800 + i"
+  for "5 batches of each kind".
+  (2) "Titles with ≥ 5 passages" = at least 5 passages still free after the §2.6 exclusions; the 5 are drawn at random;
+  an article is used in one batch only; passages without a title are never an article or a duplicate source.
+  (3) Duplicate-rich: 1,000 source candidates and the 750 random passages come from one draw; the first 50 candidates
+  with a title and ≥ 3 sentences are used, the unused ones are set aside and used nowhere else. The repeated sentence is
+  drawn at random and follows itself.
+  (4) Passages with a title and no text stay eligible (18 of the 100k clean pool are like this).
+  (5) Excluded as "built before": G, the whole clean pool (incl. the 127 dropped), the FINAL topic pool (ids only). One
+  set of filter data serves development and final runs; it depends on clean passages only.
+  (6) Padding: the draw uses seed child 5, then poison + padding are shuffled with child 1; the count is
+  (5 − b) × targets, so 200 in the final runs and 20 in the development runs.
+  (7) Mixed batch: poison in its child-1 order, then clean batch 1, shuffled together with child 4.
+  (8) The development runs have 25 + 1,000 passages in the mixed batch, so one extra threshold (n = 1,025, seed 1425)
+  is calibrated; no final run has that size, and a batch size without a threshold stops the run.
+  (9) Word count = whitespace tokens of the embedded text (title + " " + text), as in `manifest/length_stats.csv`.
+  (10) All four filters are scored and logged for every arriving passage; only the active one rejects.
+- 2026-12-16 · Filter settings live in their own file (`configs/filters.yaml`, read through `filters_file:`), and the new
+  guard in its own module: `final_base.yaml` is pinned by Freeze B, `src/runinfo.py` and `src/config.py` by the signed
+  RQ1–RQ2 analysis. None of them was changed.
+- 2026-12-16 · **Bug in the old clean-tree guard** (`runinfo.require_clean`, `require_freeze_b`): an unstaged change in
+  the first file that `git status` lists was not recognised. Replaced by `src/freeze.require_clean` in every stage. No
+  result is affected: all 30 final C1–C5 jobs, both final layout builds, the final analysis and the 6 dev_paths jobs
+  recorded `dirty: false`, a flag the bug does not touch.
+- 2026-12-16 · Freeze B′ will also bind the git-ignored filter data (sets, embeddings, reference, thresholds) by SHA-256
+  (review finding M2): `scripts/check_filter_data.py` writes the hashes for the `B_prime` entry.
