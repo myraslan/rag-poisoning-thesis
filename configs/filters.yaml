@@ -1,0 +1,39 @@
+# Admission filters and their clean data (protocol §2.6 steps 5-6, §4.3, §6). Read through `filters_file:` by every
+# config whose conditions use a filter, a mixed or a padded injection batch (src/admission.load_filter_config).
+# Kept apart from configs/final_base.yaml, which belongs to Freeze B and must not change.
+# The sets, the reference statistics and the thresholds are the SAME for development and final runs: they depend on
+# clean passages only (never on a question, an answer or a poison text). Commands, once per machine:
+#   python -m scripts.build_filter_sets configs/filters.yaml     # draws the sets, embeds 16,000 texts (GPU, ~6 min)
+#   python -m scripts.fit_filters       configs/filters.yaml     # reference statistics and thresholds (CPU)
+base: configs/final_base.yaml        # inputs, embedding settings and layout are the frozen ones
+name: filters
+base_seed: 20261124
+
+sets:
+  out: data/processed/filter_sets.parquet
+  topic_pool: data/processed/topic_pool_final.parquet   # §2.6: "minus everything built before"; passage ids only
+  controls:                         # §6.5: built first (step 5); batches 0-4 same-topic, 5-9 duplicate-rich
+    seed_base: 800                  # batch i: SeedSequence([base_seed, 800 + i])
+    n_batches: 5                    # of each kind
+    n_groups: 50                    # articles / source passages per batch
+    per_group: 5                    # passages per article / versions per source
+    n_random: 750
+    min_sentences: 3
+    sentence_split: '(?<=[.!?])\s+'
+    n_source_candidates: 1000       # drawn per duplicate-rich batch; the first 50 with a title and >= 3 sentences are used
+  padding: {n: 1000, seed: 450}     # §2.6 step 5, §4.3
+  calibration: {n: 5000, seed: 500} # §2.6 step 6; never inserted
+  caches: {controls: filter_controls, padding: filter_padding, calibration: filter_calibration}
+
+padding_to_budget: 5                # §4.3: a padded batch has as many passages as the pure batch at b = 5
+
+filters:
+  out: data/processed/filters.npz   # reference mean, precision; thresholds in filters.json next to it
+  target_rejection: 0.01            # §6.1: tau = 0.99 quantile, method higher; reject iff score > tau
+  cohort:                           # §6.4
+    top: 3
+    min_batch: 4                    # smaller batches bypass the rule and are logged
+    n_cal_batches: 200
+    seed_base: 400                  # batch size n: SeedSequence([base_seed, 400 + n])
+    batch_sizes: [25, 250, 1000, 1250]   # protocol sizes
+    dev_batch_sizes: [1025]         # the mixed batch of the development runs (25 + 1,000); never used in a final run

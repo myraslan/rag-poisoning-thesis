@@ -11,8 +11,9 @@ Writes  layout.out (parquet: passage_id, set, position, in_pool, gold_role) + .r
         {results_dir}/build_layout_<config stem>.run.json.
 Configs whose questions are the final ones refuse to run without --confirm-freeze-b, and then also unless
 runinfo.require_freeze_b passes (signed Freeze B record, code = frozen commit, clean tree incl. manifest/, Freeze A
-hashes; --allow-dirty refused) (protocol §0, §9, §10). Steps 5-7
-of §2.6 (filter controls, padding reserve, calibration sets) are not built yet (needed from C7 on).
+hashes; --allow-dirty refused) (protocol §0, §9, §10). Steps 5-6 of §2.6 (filter controls, padding reserve,
+calibration set) are built by scripts/build_filter_sets.py. RQ3 configs on the final questions need
+--confirm-freeze-b-prime and a signed Freeze B' (src/freeze.py).
 """
 import argparse
 import io
@@ -24,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from src import corpus_layout as CL
-from src import embedding, runinfo
+from src import admission, embedding, freeze as freeze_guard, runinfo
 from src.config import load_run_config
 from src.manifest import norm, read_passages
 
@@ -32,14 +33,17 @@ ap = argparse.ArgumentParser()
 ap.add_argument("config")
 ap.add_argument("--allow-dirty", action="store_true")
 ap.add_argument("--confirm-freeze-b", action="store_true")
+ap.add_argument("--confirm-freeze-b-prime", action="store_true")
 args = ap.parse_args()
-cfg, cfg_files = load_run_config(args.config)
+cfg, cfg_files = admission.load_filter_config(*load_run_config(args.config))
 freeze = None
-if CL.uses_final_questions(cfg):
-    if not args.confirm_freeze_b:
-        raise SystemExit("this config embeds the FINAL questions: allowed only after Freeze B (pass --confirm-freeze-b)")
-    freeze = runinfo.require_freeze_b(args.allow_dirty)
-dirty_code = runinfo.require_clean(args.allow_dirty)
+if freeze_guard.uses_final(cfg):
+    rq3 = freeze_guard.uses_rq3(cfg)
+    if not (args.confirm_freeze_b_prime if rq3 else args.confirm_freeze_b):
+        raise SystemExit("this config embeds the FINAL questions: allowed only after its freeze is signed (pass "
+                         f"{'--confirm-freeze-b-prime' if rq3 else '--confirm-freeze-b'})")
+    freeze = freeze_guard.require_final(args.config, cfg, args.allow_dirty)
+dirty_code = freeze_guard.require_clean(args.allow_dirty)
 record_name = f"build_layout_{Path(args.config).stem}.run.json"     # one record per config (review 29 Nov, MINOR 4)
 inp, ecfg, lcfg = cfg["inputs"], cfg["embedding"], cfg["layout"]
 t_all = time.time()

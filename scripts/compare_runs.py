@@ -1,7 +1,7 @@
 """Compare the raw tables of two run directories (e.g. a re-run of the pilot with new code against the original
 pilot outputs). NEW code.
 
-Usage:  python -m scripts.compare_runs REF_DIR NEW_DIR STEM [STEM ...] [--max-s S] [--out CSV]
+Usage:  python -m scripts.compare_runs REF_DIR NEW_DIR STEM [STEM ...] [--max-s S] [--out CSV] [--all-tables]
 For each stem (e.g. C1_o0) and each table that exists in REF_DIR (measures, graph_poison, graph_summary,
 insertion), the NEW table restricted to REF's columns must be identical: same rows in the same order, same values
 (lists element-wise, floats bit for bit, NA in the same places) and same dtypes. Columns that exist only in NEW
@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 TABLES = ("measures", "graph_poison", "graph_summary", "insertion")
+ALL_TABLES = TABLES + ("poison_scores", "noise_floor")          # --all-tables: the B' regression rule (protocol §0)
 
 
 def column_equal(x, y):
@@ -40,12 +41,21 @@ def main():
     ap.add_argument("stems", nargs="+")
     ap.add_argument("--max-s", type=int, default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--all-tables", action="store_true", help="also poison_scores and noise_floor")
     args = ap.parse_args()
     rows = []
     for stem in args.stems:
-        for t in TABLES:
+        for t in (ALL_TABLES if args.all_tables else TABLES):
             pr, pn = Path(args.ref) / f"{stem}_{t}.parquet", Path(args.new) / f"{stem}_{t}.parquet"
-            if not pr.exists():
+            if not pr.exists() or not pn.exists():
+                # --all-tables (a blocking rule): a missing table is a failure, except the noise floor of a run without
+                # rebuilds, which neither side has
+                needed = args.all_tables and (t != "noise_floor" or pr.exists() or pn.exists()
+                                              or stem.split("_")[0] in ("C1", "C3"))
+                if needed or pr.exists():
+                    rows.append(dict(stem=stem, table=t, identical=False, new_only_columns="",
+                                     detail=f"missing: {[str(p) for p in (pr, pn) if not p.exists()]}"))
+                    print(f"{stem} {t}: MISSING", flush=True)
                 continue
             A, B = pd.read_parquet(pr), pd.read_parquet(pn)
             if args.max_s is not None and "s" in A:

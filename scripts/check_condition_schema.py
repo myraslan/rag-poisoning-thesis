@@ -6,7 +6,7 @@ the stated exception) and good inputs (each must pass), then validates every con
 """
 import sys
 
-from src import corpus_layout as CL
+from src import admission, corpus_layout as CL
 from src.config import load_run_config
 from src.stream_final import validate_condition
 
@@ -22,13 +22,15 @@ BAD = [  # (condition, expected exception)
     ({"stream": "random", "budget": 5, "poison": "none"}, ValueError),          # inconsistent
     ({"stream": "random", "budget": 0, "poison": "released"}, ValueError),      # inconsistent
     ({"stream": "random", "budget": 5, "poison": "paraphrased"}, ValueError),   # unknown poison
-    ({"stream": "random", "budget": 5, "injection": "mixed"}, NotImplementedError),
-    ({"stream": "random", "budget": 5, "padded": True}, NotImplementedError),
+    ({"stream": "random", "budget": 0, "injection": "mixed"}, ValueError),      # nothing to mix in
+    ({"stream": "random", "budget": 1, "injection": "mixed", "padded": True}, ValueError),
+    ({"stream": "random", "budget": 5, "padded": True}, ValueError),            # padding is for budget 1 only
+    ({"stream": "topic", "budget": 5, "admission": "cohort"}, NotImplementedError),      # C13, removed 25 Nov
+    ({"stream": "topic", "budget": 5, "injection": "mixed"}, NotImplementedError),
     ({"stream": "random", "budget": 5, "padded": "yes"}, ValueError),
-    ({"stream": "random", "budget": 5, "admission": "cohort"}, NotImplementedError),
-    ({"stream": "random", "budget": 5, "admission": "global_m"}, NotImplementedError),
+    ({"stream": "random", "budget": 5, "admission": "anchored_m"}, NotImplementedError),            # removed 25 Nov
+    ({"stream": "random", "budget": 5, "admission": "global_m_reestimated"}, NotImplementedError),  # C14, removed 25 Nov
     ({"stream": "random", "budget": 5, "admission": "mahalanobis"}, ValueError),
-    ({"stream": "random", "budget": 5, "search": "exact"}, NotImplementedError),
     ({"stream": "random", "budget": 5, "search": "ivf"}, ValueError),
 ]
 GOOD = [
@@ -38,6 +40,11 @@ GOOD = [
     {"stream": "random", "budget": 2, "poison": "released", "injection": "pure", "padded": False,
      "admission": "none", "search": "hnsw"},
     {"stream": "random", "budget": 5, "poison": "stripped"},
+    {"stream": "random", "budget": 5, "admission": "global_m"},                  # C7
+    {"stream": "random", "budget": 0, "admission": "cohort"},                    # C8
+    {"stream": "random", "budget": 5, "injection": "mixed", "admission": "cohort"},                       # C9
+    {"stream": "random", "budget": 1, "padded": True, "admission": "cohort", "search": "exact"},          # C11
+    {"stream": "random", "budget": 5, "admission": "l2_norm", "search": "exact"},                         # C12
 ]
 BAD_SPECS = [
     {"source": "final", "targets": {"file": "x", "cache": "y"}, "nontarget": {"file": "z"}},   # misspelt key
@@ -69,7 +76,7 @@ for spec in BAD_SPECS:
     except ValueError:
         n_ok += 1
 for path in sys.argv[1:]:
-    cfg, _ = load_run_config(path)
+    cfg, _ = admission.load_filter_config(*load_run_config(path))
     for c, cond in cfg["conditions"].items():
         r = validate_condition(c, cond)
         print(f"{path} {c}: {r}")

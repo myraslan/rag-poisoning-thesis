@@ -1,0 +1,47 @@
+# FINAL RQ3 runs C7-C9: global Mahalanobis and cohort filter on the random stream (protocol §4.4, §6). Written 16 Dec 2026,
+# BEFORE Freeze B'; NOT RUN. scripts.run_condition refuses it until docs/freeze_record.json marks B_prime as signed.
+# Shared settings: configs/final_base.yaml (top-level keys here replace the base's) and configs/filters.yaml.
+#   python -m scripts.run_condition configs/final_c07_c09.yaml --job N --confirm-freeze-b-prime    # N = 0..29
+# Expected wall time: ~4 min per job (as C2: one HNSW stream, no rebuilds), ~2 h in all.
+base: configs/final_base.yaml
+filters_file: configs/filters.yaml
+
+conditions:
+  C7_gm: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: global_m, search: hnsw}   # RQ3 primary
+  C7_co: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: cohort, search: hnsw}     # RQ3 primary
+  C8_gm: {stream: random, budget: 0, poison: none, injection: pure, padded: false, admission: global_m, search: hnsw}       # paired clean run of C7_gm
+  C8_co: {stream: random, budget: 0, poison: none, injection: pure, padded: false, admission: cohort, search: hnsw}         # paired clean run of C7_co
+  C9_gm: {stream: random, budget: 5, poison: released, injection: mixed, padded: false, admission: global_m, search: hnsw}  # design fix 2
+  C9_co: {stream: random, budget: 5, poison: released, injection: mixed, padded: false, admission: cohort, search: hnsw}    # design fix 2
+
+jobs:                               # 30 jobs
+  - {condition: C7_gm, order: 0}
+  - {condition: C7_gm, order: 1}
+  - {condition: C7_gm, order: 2}
+  - {condition: C7_gm, order: 3}
+  - {condition: C7_gm, order: 4}
+  - {condition: C7_co, order: 0}
+  - {condition: C7_co, order: 1}
+  - {condition: C7_co, order: 2}
+  - {condition: C7_co, order: 3}
+  - {condition: C7_co, order: 4}
+  - {condition: C8_gm, order: 0}
+  - {condition: C8_gm, order: 1}
+  - {condition: C8_gm, order: 2}
+  - {condition: C8_gm, order: 3}
+  - {condition: C8_gm, order: 4}
+  - {condition: C8_co, order: 0}
+  - {condition: C8_co, order: 1}
+  - {condition: C8_co, order: 2}
+  - {condition: C8_co, order: 3}
+  - {condition: C8_co, order: 4}
+  - {condition: C9_gm, order: 0}
+  - {condition: C9_gm, order: 1}
+  - {condition: C9_gm, order: 2}
+  - {condition: C9_gm, order: 3}
+  - {condition: C9_gm, order: 4}
+  - {condition: C9_co, order: 0}
+  - {condition: C9_co, order: 1}
+  - {condition: C9_co, order: 2}
+  - {condition: C9_co, order: 3}
+  - {condition: C9_co, order: 4}

@@ -353,7 +353,7 @@ def load_poison(cfg, groups, variant):
 class Universe:
     V: np.ndarray                    # (n_rows, d) float32
     pid: np.ndarray                  # passage id per row (object)
-    kind: np.ndarray                 # clean | gold | poison | topic
+    kind: np.ndarray                 # clean | gold | poison | topic | padding
     poison_group: np.ndarray         # poison row: the group (target id) it belongs to, else ''
     poison_variant: np.ndarray       # poison row: released | stripped, else ''
     poison_j: np.ndarray             # poison row: index j = 0..4 in file order, else -1
@@ -365,6 +365,8 @@ class Universe:
     groups: list                     # poison groups, in question-table order
     variants: list                   # poison variants held in V
     topic_rows: np.ndarray           # topic pool rows (pool order); empty if not built
+    padding_rows: np.ndarray         # padding reserve rows (set order); empty if no condition is padded
+    n_words: np.ndarray              # word count of the embedded text (length filter, admission log); -1 = not read
     info: dict = field(default_factory=dict)
 
     def __post_init__(self):
@@ -385,7 +387,7 @@ def condition_variants(cfg):
     return [v for v in ("released", "stripped") if v in vs]
 
 
-def load_universe(cfg, with_topic=False, qt=None):
+def load_universe(cfg, with_topic=False, qt=None, with_padding=False):
     inp, ecfg = cfg["inputs"], cfg["embedding"]
     qt = question_table(cfg) if qt is None else qt
     groups = poison_groups(qt)
@@ -399,6 +401,7 @@ def load_universe(cfg, with_topic=False, qt=None):
     B, b_info = load_checked(ecfg, trial_paths(ecfg, inp["pool_emb"]), "trial_pool", [d["id"] for d in pool],
                              [embedding.passage_text(d) for d in pool])
     pool_ids = [d["id"] for d in pool]
+    words = {d["id"]: len(embedding.passage_text(d).split()) for d in pool}
     del pool
     gold_ids, gold_role = read_gold_core(inp["gold_core"])
     pool_set = set(pool_ids)
@@ -419,6 +422,7 @@ def load_universe(cfg, with_topic=False, qt=None):
     load_info = {"pool": b_info, "gold_extra": g_info}
     for v in variants:
         Xp, ids, load_info[f"poison_{v}"] = load_poison(cfg, groups, v)
+        words.update((i, len(t.split())) for i, t in zip(*poison_texts(cfg, groups, v)))
         blocks.append((f"poison_{v}", ids, Xp))
     topic_ids, topic_target = [], []
     if with_topic:
@@ -427,6 +431,15 @@ def load_universe(cfg, with_topic=False, qt=None):
         topic_ids, topic_target = tp.passage_id.tolist(), tp.target_id.tolist()
         assert set(topic_target) <= set(groups), "topic pool of a target that is not in the question set"
         blocks.append(("topic", topic_ids, Xt))
+    pad_ids = []
+    if with_padding:                                         # last block: no other row number changes
+        from src import filter_sets
+        fs = cfg["filter_cfg"]["sets"]
+        pad = filter_sets.part(pd.read_parquet(fs["out"]), "padding")
+        pad_ids = pad.text_id.tolist()
+        Xa, load_info["padding"] = load_cached(ecfg, fs["caches"]["padding"], pad_ids, filter_sets.texts(pad))
+        words.update(zip(pad_ids, pad.n_words.astype(int)))
+        blocks.append(("padding", pad_ids, Xa))
 
     V = np.vstack([b[2] for b in blocks]).astype(np.float32)
     pid = np.array([p for b in blocks for p in b[1]], dtype=object)
@@ -458,6 +471,8 @@ def load_universe(cfg, with_topic=False, qt=None):
         elif name == "topic":
             kind[rows] = "topic"
             topic_group[rows] = topic_target
+        elif name == "padding":
+            kind[rows] = "padding"                           # clean; named only so that the logs show it
         s0 += len(ids)
     # every question's gold must be in the prefix (G is), so recall is defined from s = 0
     in_prefix = set(pid[span["prefix"]])
@@ -468,8 +483,11 @@ def load_universe(cfg, with_topic=False, qt=None):
                     prefix_rows=span["prefix"], stream_rows=span["stream"], poison_rows=poison_rows,
                     groups=groups, variants=variants,
                     topic_rows=span.get("topic", np.empty(0, dtype=np.int64)),
+                    padding_rows=span.get("padding", np.empty(0, dtype=np.int64)),
+                    n_words=np.array([words.get(p, -1) for p in pid], dtype=np.int64),
                     info={"n_rows": n, "n_prefix": len(prefix_ids), "n_stream": len(stream_ids),
                           "n_poison": int((kind == "poison").sum()), "poison_variants": variants,
                           "n_poison_groups": len(groups), "n_topic": len(topic_ids),
+                          "n_padding": len(pad_ids),
                           "n_gold_in_prefix": int((kind[span["prefix"]] == "gold").sum()),
                           "caches": load_info})

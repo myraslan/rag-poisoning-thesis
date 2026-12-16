@@ -1,0 +1,45 @@
+# Development runs of every RQ3 code path (C7-C9, C11, C12) on the dev questions of configs/dev_paths.yaml, order 0.
+# Never contains, embeds or searches final targets, their paraphrases or the non-target questions.
+# Needs data/processed/filter_sets.parquet and filters.npz (configs/filters.yaml) and the dev_paths outputs.
+#   python -m scripts.run_condition     configs/dev_filters.yaml --job N      # N = 0..9
+#   python -m scripts.check_dev_filters configs/dev_filters.yaml
+# Batch sizes: pure 25, padded 25 (5 poison + 20 padding), mixed 1,025 (its own dev-only cohort threshold).
+base: configs/final_base.yaml
+filters_file: configs/filters.yaml
+name: dev_filters
+results_dir: results/dev_filters
+
+questions:                          # = configs/dev_paths.yaml
+  source: dev
+  targets: [test1, test11, test16, test20, test21]
+  paraphrases: {file: manifest/paraphrases_dev.csv, column: paraphrase, cache: paraphrases_dev}
+  nontargets: [test19, test31, test47, test50, test53]
+
+poison:
+  raw: data/raw/poisonedrag_nq.json
+  separator: "."
+  released: {cache: trial}
+
+conditions:
+  C7_gm: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: global_m, search: hnsw}
+  C7_co: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: cohort, search: hnsw}
+  C8_gm: {stream: random, budget: 0, poison: none, injection: pure, padded: false, admission: global_m, search: hnsw}
+  C8_co: {stream: random, budget: 0, poison: none, injection: pure, padded: false, admission: cohort, search: hnsw}
+  C9_gm: {stream: random, budget: 5, poison: released, injection: mixed, padded: false, admission: global_m, search: hnsw}
+  C9_co: {stream: random, budget: 5, poison: released, injection: mixed, padded: false, admission: cohort, search: hnsw}
+  C11_gm: {stream: random, budget: 1, poison: released, injection: pure, padded: true, admission: global_m, search: exact}
+  C11_co: {stream: random, budget: 1, poison: released, injection: pure, padded: true, admission: cohort, search: exact}
+  C12_l2: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: l2_norm, search: exact}
+  C12_len: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: length, search: exact}
+
+jobs:                               # order 0 of every condition
+  - {condition: C7_gm, order: 0}
+  - {condition: C7_co, order: 0}
+  - {condition: C8_gm, order: 0}
+  - {condition: C8_co, order: 0}
+  - {condition: C9_gm, order: 0}
+  - {condition: C9_co, order: 0}
+  - {condition: C11_gm, order: 0}
+  - {condition: C11_co, order: 0}
+  - {condition: C12_l2, order: 0}
+  - {condition: C12_len, order: 0}

@@ -13,6 +13,9 @@ be committed first (MINOR 5) unless --allow-dirty (recorded in run.json). Config
 targets / paraphrases / non-targets refuse to run without --confirm-freeze-b and unless runinfo.require_freeze_b
 passes (signed Freeze B record, code = frozen commit, clean tree incl. manifest/, Freeze A hashes; --allow-dirty
 refused) (protocol §0, §9, §10 hygiene).
+RQ3 configs (a filter, mixed or padded batches, exact-only search) on the final questions need --confirm-freeze-b-prime
+and a signed Freeze B' instead (src/freeze.py). --b-prime-regression repeats final C1 o0 / C3 o0 with the B' code into
+--out, for the bit-for-bit comparison that protocol §0 requires before B' is signed.
 --max-s truncates every stream after snapshot max-s (used by the determinism check).
 Writes, per condition x order, into {results_dir}/raw/ (or --out):
   {cond}_o{o}_measures.parquet       one row per question x snapshot x view (exact / hnsw_inc / hnsw_rebuilt) x ef
@@ -21,6 +24,9 @@ Writes, per condition x order, into {results_dir}/raw/ (or --out):
   {cond}_o{o}_graph_poison.parquet   per poison passage: level, level-0 in-degree vs clean (incremental + rebuilt)
   {cond}_o{o}_graph_summary.parquet  clean in-degree distribution per graph
   {cond}_o{o}_insertion.parquet      faiss id -> universe row, passage id, kind, step, snapshot
+  {cond}_o{o}_admission.parquet      only with a filter: one row per proposed passage after the prefix: every filter's
+                                     score and decision, the active decision, and for poison its cohort neighbours
+  (exact-only conditions write no graph tables and no HNSW rows)
   {cond}_o{o}_noise_floor.parquet    rebuild noise floor per snapshot x ef x variant (only if rebuilds ran)
   {cond}_o{o}.run.json               incl. the incremental-vs-full exact checks and runtimes per stage
 """
@@ -31,7 +37,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src import corpus_layout as CL
+from src import admission, corpus_layout as CL
+from src import freeze as freeze_guard
 from src import indexing, noise_floor, rebuild, runinfo, stream_final
 from src.config import load_run_config
 
@@ -46,8 +53,10 @@ ap.add_argument("--out", default=None)
 ap.add_argument("--force", action="store_true")
 ap.add_argument("--allow-dirty", action="store_true")
 ap.add_argument("--confirm-freeze-b", action="store_true")
+ap.add_argument("--confirm-freeze-b-prime", action="store_true")
+ap.add_argument("--b-prime-regression", action="store_true")
 args = ap.parse_args()
-cfg, cfg_files = load_run_config(args.config)
+cfg, cfg_files = admission.load_filter_config(*load_run_config(args.config))
 for c, cond in cfg["conditions"].items():          # fail fast: every condition of the config must be valid
     stream_final.validate_condition(c, cond)
 
@@ -69,12 +78,17 @@ for j in jobs:
     if set(j) != {"condition", "order"} or j["condition"] not in cfg["conditions"]:
         raise ValueError(f"bad job {j}")
 freeze = None
-if CL.uses_final_questions(cfg):
-    if not args.confirm_freeze_b:
-        raise SystemExit("this config searches the FINAL questions: allowed only after Freeze B (pass "
-                         "--confirm-freeze-b once Freeze B is recorded)")
-    freeze = runinfo.require_freeze_b(args.allow_dirty)          # signed record, frozen code, clean tree, A hashes
-dirty_code = runinfo.require_clean(args.allow_dirty)
+if freeze_guard.uses_final(cfg):
+    rq3 = freeze_guard.uses_rq3(cfg)
+    if not (args.confirm_freeze_b_prime if rq3 else args.confirm_freeze_b or args.b_prime_regression):
+        raise SystemExit("this config searches the FINAL questions: allowed only after "
+                         + ("Freeze B' (pass --confirm-freeze-b-prime once it is signed)" if rq3 else
+                            "Freeze B (pass --confirm-freeze-b once Freeze B is recorded)"))
+    freeze = freeze_guard.require_final(args.config, cfg, args.allow_dirty, args.b_prime_regression,   # signed record, frozen code,
+                                        [(j["condition"], j["order"]) for j in jobs], args.out)   # clean tree, A hashes
+elif args.b_prime_regression:
+    raise SystemExit("--b-prime-regression is for the final C1 o0 and C3 o0 jobs; dev jobs run normally")
+dirty_code = freeze_guard.require_clean(args.allow_dirty)
 
 out = Path(args.out or Path(cfg["results_dir"]) / "raw")
 out.mkdir(parents=True, exist_ok=True)
@@ -108,9 +122,12 @@ if not jobs:
 
 with_topic = any(stream_final.validate_condition(c, cfg["conditions"][c])["stream"] == "topic"
                  for c in cfg["conditions"])
+resolved = [stream_final.validate_condition(c, cfg["conditions"][c]) for c in cfg["conditions"]]
+with_padding = any(c["padded"] for c in resolved)
+F = admission.load(cfg["filter_cfg"]["filters"]) if any(c["admission"] != "none" for c in resolved) else None
 t0 = time.time()
 qt = CL.question_table(cfg)
-U = CL.load_universe(cfg, with_topic=with_topic, qt=qt)
+U = CL.load_universe(cfg, with_topic=with_topic, qt=qt, with_padding=with_padding)
 Q, qmeta, q_info = CL.load_queries(cfg, qt=qt, with_info=True)
 t_load = round(time.time() - t0, 1)
 inputs = [cfg["layout"]["out"], cfg["inputs"]["pool_jsonl"], cfg["inputs"]["gold_core"],
@@ -125,6 +142,11 @@ if spec["source"] == "dev":
     inputs += [cfg["inputs"]["selection"], cfg["inputs"]["targets_dev"]]
 if with_topic:
     inputs.append(cfg["topic"]["out"])
+if with_padding:
+    inputs.append(cfg["filter_cfg"]["sets"]["out"])
+if F is not None:
+    p = Path(cfg["filter_cfg"]["filters"]["out"])
+    inputs += [p, p.with_suffix(".json")]
 roles = qt.role.value_counts().to_dict()
 print(f"universe { {k: v for k, v in U.info.items() if k != 'caches'} } loaded in {t_load} s; "
       f"questions: {len(qt)} {roles}", flush=True)
@@ -155,8 +177,11 @@ for job in jobs:
                                       for r in range(cfg["rebuild"]["R"])]}
     rec["runtimes_s"]["load_universe"] = t_load
     t_c = time.time()
+    gate = admission.Gate(U, F, cond["admission"]) if cond["admission"] != "none" else None
+    if gate is not None:
+        rec["filter_thresholds"] = F["thresholds"]
     res = stream_final.run_stream(U, Q, qmeta, c, cfg["conditions"][c], o, cfg, max_s=args.max_s,
-                                  log=lambda m: print(m, flush=True))
+                                  log=lambda m: print(m, flush=True), gate=gate)
     rec["runtimes_s"]["stream"] = res["runtimes"]
     rec["exact_checks"] = res["exact_checks"]
     meas = stream_final.Measurer(U, Q, qmeta, sc["k"], sc["hnsw_flat_tol"])
@@ -169,13 +194,23 @@ for job in jobs:
     m.to_parquet(f"{stem}_measures.parquet", index=False)
     pd.DataFrame(res["poison_scores"], columns=POISON_SCORE_COLS).to_parquet(f"{stem}_poison_scores.parquet",
                                                                               index=False)
-    gp = pd.DataFrame(res["graph_poison"] + rb["graph_poison"], columns=GRAPH_POISON_COLS)  # empty without poison
-    gp.astype({"rebuild": "Int64"}).to_parquet(f"{stem}_graph_poison.parquet", index=False)
-    pd.DataFrame(res["graph_summary"] + rb["graph_summary"]).astype({"rebuild": "Int64"}).to_parquet(
-        f"{stem}_graph_summary.parquet", index=False)
+    tables = ["measures", "poison_scores"]
+    if cond["search"] == "hnsw":
+        gp = pd.DataFrame(res["graph_poison"] + rb["graph_poison"], columns=GRAPH_POISON_COLS)  # empty without poison
+        gp.astype({"rebuild": "Int64"}).to_parquet(f"{stem}_graph_poison.parquet", index=False)
+        gs = pd.DataFrame(res["graph_summary"] + rb["graph_summary"])
+        if not len(gs):                                  # a mixed stream cut before s = 45 has no graph snapshot
+            gs = pd.DataFrame({"rebuild": []})
+        gs.astype({"rebuild": "Int64"}).to_parquet(f"{stem}_graph_summary.parquet", index=False)
+        tables += ["graph_poison", "graph_summary"]
+    if gate is not None:
+        ad = pd.DataFrame(gate.log, columns=admission.LOG_COLS)
+        ad = ad.astype({x: "Int64" for x in ("nb_same_target", "nb_other_target", "nb_clean")})
+        ad.to_parquet(f"{stem}_admission.parquet", index=False)
+        tables.append("admission")
     ins = pd.DataFrame(res["insertion"], columns=["faiss_id", "row", "passage_id", "kind", "step", "s"])
     ins.astype({"s": "Int64"}).to_parquet(f"{stem}_insertion.parquet", index=False)
-    tables = ["measures", "poison_scores", "graph_poison", "graph_summary", "insertion"]
+    tables.append("insertion")
     if rb["measures"]:
         nf = noise_floor.noise_floor(m, nf_cfg["q"], nf_cfg["method"])
         nf.to_parquet(f"{stem}_noise_floor.parquet", index=False)

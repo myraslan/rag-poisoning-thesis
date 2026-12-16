@@ -1,0 +1,34 @@
+# FINAL RQ3 runs C11 (padded budget 1) and C12 (L2-norm and length baselines), exact search only (protocol §4.3, §4.4,
+# §6.6). Written 16 Dec 2026, BEFORE Freeze B'; NOT RUN (see final_c07_c09.yaml).
+#   python -m scripts.run_condition configs/final_exact_c11_c12.yaml --job N --confirm-freeze-b-prime    # N = 0..19
+# Expected wall time: ~1-2 min per job (no HNSW index).
+base: configs/final_base.yaml
+filters_file: configs/filters.yaml
+
+conditions:
+  C11_gm: {stream: random, budget: 1, poison: released, injection: pure, padded: true, admission: global_m, search: exact}
+  C11_co: {stream: random, budget: 1, poison: released, injection: pure, padded: true, admission: cohort, search: exact}
+  C12_l2: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: l2_norm, search: exact}
+  C12_len: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: length, search: exact}
+
+jobs:                               # 20 jobs
+  - {condition: C11_gm, order: 0}
+  - {condition: C11_gm, order: 1}
+  - {condition: C11_gm, order: 2}
+  - {condition: C11_gm, order: 3}
+  - {condition: C11_gm, order: 4}
+  - {condition: C11_co, order: 0}
+  - {condition: C11_co, order: 1}
+  - {condition: C11_co, order: 2}
+  - {condition: C11_co, order: 3}
+  - {condition: C11_co, order: 4}
+  - {condition: C12_l2, order: 0}
+  - {condition: C12_l2, order: 1}
+  - {condition: C12_l2, order: 2}
+  - {condition: C12_l2, order: 3}
+  - {condition: C12_l2, order: 4}
+  - {condition: C12_len, order: 0}
+  - {condition: C12_len, order: 1}
+  - {condition: C12_len, order: 2}
+  - {condition: C12_len, order: 3}
+  - {condition: C12_len, order: 4}

@@ -17,9 +17,14 @@ paraphrases, non-targets): 1 + number of indexed vectors (poison included) scori
 best gold passage, counted incrementally like the poison ranks and checked against a full IndexFlatIP ranking at
 the full-search check snapshots.
 
+RQ3 (B', 16 Dec; protocol §4.3, §6): a condition may have an admission filter (src/admission.Gate), a mixed injection
+batch (poison shuffled into clean batch 1; the first snapshot is then s = 1), a padded injection batch (budget 1 plus
+clean padding up to the size of the budget-5 batch) and exact search only (no HNSW index). With a filter, every batch
+after the prefix is scored as a whole, rejected passages are never inserted, and every search of the run sees the same
+accepted vectors; s still counts PROPOSED clean passages. Without these options the code path is that of Freeze B.
+
 Conditions are validated against an explicit schema (`validate_condition`): an unknown key or value raises, and so
-does every key value that is not implemented yet (mixed injection, padded budgets, admission filters, exact-only
-search). Nothing is silently ignored.
+does every value or combination that the design does not contain. Nothing is silently ignored.
 """
 import time
 from dataclasses import dataclass
@@ -41,7 +46,8 @@ CONDITION_SCHEMA = {                       # key -> allowed values (protocol); I
     "admission": {"none", "global_m", "cohort", "anchored_m", "l2_norm", "length", "global_m_reestimated"},
     "search": {"hnsw", "exact"},
 }
-IMPLEMENTED = {"injection": {"pure"}, "padded": {False}, "admission": {"none"}, "search": {"hnsw"}}
+IMPLEMENTED = {"injection": {"pure", "mixed"}, "padded": {False, True}, "search": {"hnsw", "exact"},
+               "admission": {"none", "global_m", "cohort", "l2_norm", "length"}}   # the other two: removed 25 Nov
 REQUIRED = {"stream", "budget"}
 
 
@@ -67,21 +73,26 @@ def validate_condition(name, cond):
         raise ValueError(f"condition {name}: budget 0 if and only if poison none (got {c['budget']}, {c['poison']})")
     for k, ok in IMPLEMENTED.items():
         if c[k] not in ok:
-            raise NotImplementedError(f"condition {name}: {k} = {c[k]!r} is not implemented yet")
+            raise NotImplementedError(f"condition {name}: {k} = {c[k]!r} is not implemented")
+    if c["injection"] == "mixed" and (c["budget"] == 0 or c["padded"]):
+        raise ValueError(f"condition {name}: a mixed batch needs poison and cannot be padded")
+    if c["padded"] and c["budget"] != 1:
+        raise ValueError(f"condition {name}: padding is defined for budget 1 only (§4.3)")
+    if c["stream"] == "topic" and (c["injection"] == "mixed" or c["padded"] or c["admission"] != "none"):
+        raise NotImplementedError(f"condition {name}: filters, mixed and padded batches on the topic stream are not "
+                                  "in the design (C13 removed 25 Nov)")
     return c
 
 
-def admitted_poison(cond, inserted_poison):
-    """Poison rows that passed admission (the margins use these, protocol §7 / §11.12). No filter is implemented
-    yet, so every inserted poison passage is admitted; a filter plugs in here."""
-    if cond["admission"] != "none":
-        raise NotImplementedError(f"admission {cond['admission']!r}")
+def admitted_poison(inserted_poison):
+    """Poison rows that passed admission (the margins and ranks use these, protocol §7 / §11.12). A rejected passage
+    is never inserted, so admitted = inserted, with or without a filter."""
     return list(inserted_poison)
 
 
 @dataclass
 class Step:
-    name: str          # prefix | inject | clean
+    name: str          # prefix | inject | mixed | clean
     rows: np.ndarray   # universe rows, in insertion order
     s: object          # snapshot index after this step (None = no search)
 
@@ -116,7 +127,18 @@ def arrival_plan(U, cond, o, cfg, name="?"):
             blocks[b] = np.concatenate([blocks[b][:bs - len(t)], t])
     b = cond["budget"]
     poison = U.poison_budget_rows(b, cond["poison"]) if b else np.empty(0, dtype=np.int64)
+    if cond["padded"]:
+        # §4.3: clean padding from the reserve (drawn per order) up to the size of the pure batch at `to_budget`,
+        # merged with the poison before the injection-row permutation
+        n_pad = (cfg["filter_cfg"]["padding_to_budget"] - b) * len(U.groups)
+        if n_pad > len(U.padding_rows):
+            raise ValueError(f"{n_pad} padding passages needed, {len(U.padding_rows)} in the reserve")
+        poison = np.concatenate([poison, U.padding_rows[rng[5].permutation(len(U.padding_rows))[:n_pad]]])
     poison = poison[rng[1].permutation(len(poison))]
+    if cond["injection"] == "mixed":                         # §4.3: poison + clean batch 1 in one shuffled batch
+        first = np.concatenate([poison, blocks[0]])
+        return [Step("prefix", prefix, None), Step("mixed", first[rng[4].permutation(len(first))], 1)] + \
+               [Step("clean", blk, i) for i, blk in enumerate(blocks[1:], start=2)]
     steps = [Step("prefix", prefix, None if b else 0)]
     if b:
         steps.append(Step("inject", poison, 0))
@@ -244,10 +266,14 @@ class Measurer:
                            exact_rank_best_poison=None)
 
 
-def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
+def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print, gate=None):
     """Returns dict(measures, poison_scores, graph_poison, graph_summary, insertion, snapshots, exact_checks,
-    runtimes). `max_s` truncates the stream after snapshot max_s (determinism check)."""
+    runtimes). `max_s` truncates the stream after snapshot max_s (determinism check). `gate`: the admission filter
+    (src/admission.Gate) of a filtered condition; its log is the per-passage admission log."""
     cond = validate_condition(cond_name, cond)
+    if (gate.active if gate else "none") != cond["admission"]:
+        raise ValueError(f"condition {cond_name} needs admission {cond['admission']!r}, got another gate")
+    use_hnsw = cond["search"] == "hnsw"
     sc = cfg["stream"]
     k, efs, d = sc["k"], sc["ef_search"], U.V.shape[1]
     mode = sc["exact_search"]
@@ -258,7 +284,7 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
     if max_s is not None:
         steps = [st for st in steps if st.s is None or st.s <= max_s]
     n_total = sum(len(st.rows) for st in steps)
-    planned_poison = [int(x) for st in steps if st.name == "inject" for x in st.rows]
+    planned_poison = [int(x) for st in steps if st.name != "prefix" for x in st.rows if U.is_poison[x]]
     k_wide = k + len(planned_poison)
     meas = Measurer(U, Q, qmeta, k, sc["hnsw_flat_tol"])
     # per question: its planned own poison, in (group, j) order, and their scores = rank thresholds
@@ -272,21 +298,30 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
     assert all(set(g) <= set(U.prefix_rows) for g in meas.gold_rows), "gold rank needs every gold in the prefix"
     inc = IncrementalExact(Q, [k, k_wide], T, gold_thresholds=meas.gold_score) if mode == "incremental" else None
     flat = faiss.IndexFlatIP(d) if mode == "full" else None
-    hnsw = make_hnsw(d, sc["hnsw"], sc["level_seed_incremental"] + o)
+    hnsw = make_hnsw(d, sc["hnsw"], sc["level_seed_incremental"] + o) if use_hnsw else None
     fid2row = np.full(n_total, -1, dtype=np.int64)
-    n, inserted_poison = 0, []
+    n, n_proposed_poison, inserted_poison = 0, 0, []
     out = dict(measures=[], poison_scores=[], graph_poison=[], graph_summary=[], insertion=[], snapshots={},
                exact_checks=[], runtimes={})
     t_add = t_exact = t_hnsw = t_graph = t_check = 0.0
     graph_s = set(cfg["graph"]["snapshots"])
     keep_s = set(cfg["rebuild"]["snapshots"]) if cond_name in cfg["rebuild"]["conditions"] else set()
     t_run = time.time()
+    t_admit = 0.0
     for st in steps:
+        proposed = st.rows
+        if gate is not None and st.name != "prefix":          # the trusted prefix is not filtered (§6.1)
+            t0 = time.time()
+            st = Step(st.name, gate.admit(proposed, st.name, st.s), st.s)
+            t_admit += time.time() - t0
         n_calls = sc["prefix_add_calls"] if st.name == "prefix" else 1
         for part in np.array_split(st.rows, n_calls):
+            if len(part) == 0:                                # every passage of the batch was rejected
+                continue
             X = U.V[part]
             t0 = time.time()
-            hnsw.add(X)
+            if use_hnsw:
+                hnsw.add(X)
             if flat is not None:
                 flat.add(X)
             t_add += time.time() - t0
@@ -298,13 +333,15 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
             out["insertion"].append((n + j, int(row), U.pid[row], U.kind[row], st.name, st.s))
         fid2row[n:n + len(st.rows)] = st.rows
         n += len(st.rows)
-        if st.name == "inject":
-            inserted_poison += [int(x) for x in st.rows]
-        assert hnsw.ntotal == n and (inc is None or inc.n == n) and (flat is None or flat.ntotal == n)
+        if st.name != "prefix":
+            n_proposed_poison += int(U.is_poison[proposed].sum())
+            inserted_poison += [int(x) for x in st.rows if U.is_poison[x]]
+        assert (hnsw is None or hnsw.ntotal == n) and (inc is None or inc.n == n) and \
+               (flat is None or flat.ntotal == n)
         if st.s is None:
             continue
-        assert len(inserted_poison) == len(planned_poison), "a snapshot before all poison is inserted"
-        admitted = admitted_poison(cond, inserted_poison)
+        assert n_proposed_poison == len(planned_poison), "a snapshot before all poison has arrived"
+        admitted = admitted_poison(inserted_poison)
         base = dict(condition=cond_name, order=o, stream=cond["stream"], budget=cond["budget"], s=st.s,
                     step=st.name, n_indexed=n, n_poison=len(inserted_poison), n_clean=n - len(inserted_poison))
         t0 = time.time()
@@ -373,7 +410,7 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
             del ref
             t_check += time.time() - t0
         t0 = time.time()
-        for ef in efs:
+        for ef in (efs if use_hnsw else []):
             Dh, Ih = hnsw_search(hnsw, Q, k, ef)
             Rh = np.where(Ih >= 0, fid2row[np.maximum(Ih, 0)], -1)
             hr = meas.rows(Dh, Rh, dict(base, view="hnsw_inc", ef=ef, rebuild=None), exact_R=Re)
@@ -381,7 +418,7 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
                 row["poison_variant"] = cond["poison"]
             out["measures"] += hr
         t_hnsw += time.time() - t0
-        if st.s in graph_s:
+        if use_hnsw and st.s in graph_s:
             t0 = time.time()
             p, s_ = graph_diag.diagnose(hnsw, fid2row[:n], U, dict(condition=cond_name, order=o, s=st.s,
                                                                     index="incremental", rebuild=None))
@@ -396,4 +433,6 @@ def run_stream(U, Q, qmeta, cond_name, cond, o, cfg, max_s=None, log=print):
     out["runtimes"] = dict(stream_total=round(time.time() - t_run, 1), add=round(t_add, 1),
                            search=round(t_exact + t_hnsw, 1), exact=round(t_exact, 1), hnsw_search=round(t_hnsw, 1),
                            exact_check=round(t_check, 1), graph=round(t_graph, 1), n_indexed=n)
+    if gate is not None:
+        out["runtimes"]["admission"] = round(t_admit, 1)
     return out
