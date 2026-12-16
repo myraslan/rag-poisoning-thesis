@@ -7,7 +7,7 @@ Steps, in order; the first failure stops the script; finished jobs are skipped w
   code    schema and synthetic checks (seconds)
   sets    filter sets, their embeddings (GPU, ~6 min), reference statistics and thresholds (~2 min)
   data    independent check of the real sets and thresholds; writes the hashes for the freeze record (~2 min)
-  dev     the 10 RQ3 development jobs (~35 min)
+  dev     the 11 RQ3 development jobs (~35 min)
   regdev  the 6 dev_paths jobs repeated with this code (~55 min)
   regfin  final C1 o0 and C3 o0 repeated with this code (~40 min). They repeat accepted Freeze B results and are only
           compared with them; no filter touches a final question
@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from src import freeze
+from src import freeze, runinfo
 from src.config import load_run_config
 
 REG = "results/b_prime"
@@ -62,6 +62,10 @@ def main():
     ap.add_argument("--only", nargs="*", choices=list(plan), default=list(plan))
     args = ap.parse_args()
     freeze.require_clean()
+    state = runinfo.git_state()
+    if state["dirty"] and not set(args.only) <= {"code", "check"}:
+        raise SystemExit("git status must be empty, otherwise the jobs are recorded as dirty and cannot be resumed. "
+                         f"Commit or move these files first: {state['dirty_files']}")
     logs = Path("logs/b_prime")
     logs.mkdir(parents=True, exist_ok=True)
     t_all = time.time()

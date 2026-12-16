@@ -88,12 +88,15 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
   kept: `scripts/analyse_rq12.py` refuses `results/final` until the entry is signed and the analysis code at HEAD
   equals the signed commit. The RQ3 comparisons use the same functions and are frozen with B′ · manager (proposed),
   author (to sign) · reported 1 Dec.
-- 2026-12-16 (**PROPOSED, not decided**) · Freeze B′ covers the filter runs and controls only. The RQ3 analysis (Holm-adjusted
+- 2026-12-16 · Freeze B′ covers the filter runs and controls only. The RQ3 analysis (Holm-adjusted
   primary contrasts, secondary contrasts, definition of realised clean rejection) gets its own signed freeze before any
   C7–C12 or control output is read, as was done for RQ1–RQ2; the consensus check (§11 item 19) gets its own entry before
   it runs. §0 and the 1 Dec entry say both are frozen with B′ · the runs do not depend on either, and waiting would move
-  B′ further · manager proposes, author decides at B′ · reported 16 Dec.
-- 2026-12-16 (**PROPOSED, not decided**) · Add C11_none: padded budget 1 without a filter, exact search, 5 orders (about
-  2 min of compute each). §4.4 gives C11 no unfiltered counterpart; the nearest run, C2_b1, lacks the 200 padding
-  passages, so C11 − C2_b1 mixes the filter's effect with the padding's · review finding 5 · manager proposes, author
-  decides before B′ · reported 16 Dec.
+  B′ further · author (on the manager's recommendation) · reported 16 Dec.
+- 2026-12-16 · C11_none added: padded budget 1 without a filter, exact search, 5 orders (jobs
+  20–24 of `final_exact_c11_c12.yaml`). §4.4 gives C11 no unfiltered counterpart; the nearest run, C2_b1, lacks the 200 padding
+  passages, so C11 − C2_b1 mixes the filter's effect with the padding's · review finding 5; decided before any
+  filter run on final data · author (on the manager's recommendation) · reported 16 Dec.
+- 2026-12-16 · Gate 3 (ownership check, due 1 Dec) postponed; it no longer blocks signing B′ and Freeze C. The author
+  understands the main idea and has not read all papers yet; the requirement is that he can explain the whole study
+  before he submits · author · reported 16 Dec.

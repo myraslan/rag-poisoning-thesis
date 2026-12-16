@@ -240,3 +240,6 @@ Newest entries at the bottom. Times are local (Berlin).
   bit-for-bit regression that protocol §0 requires, including final C1 o0 and C3 o0). Linux does not reproduce the
   Windows outputs bit for bit (scores differ by about 1e-7), so this step cannot be done elsewhere.
 - No final question was searched and no filter result on final data or on the control batches was computed.
+- Author, 16 Dec: separate freezes for the RQ3 analysis and the consensus check; C11_none added (5 final jobs, 1 dev
+  job); Gate 3 postponed, no longer blocking. After the change: `check_dev_filters` 92/92 with the same stand-in data,
+  schema check passed. `run_b_prime_checks` now refuses to start when `git status` is not empty.

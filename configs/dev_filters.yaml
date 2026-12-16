@@ -1,7 +1,7 @@
 # Development runs of every RQ3 code path (C7-C9, C11, C12) on the dev questions of configs/dev_paths.yaml, order 0.
 # Never contains, embeds or searches final targets, their paraphrases or the non-target questions.
 # Needs data/processed/filter_sets.parquet and filters.npz (configs/filters.yaml) and the dev_paths outputs.
-#   python -m scripts.run_condition     configs/dev_filters.yaml --job N      # N = 0..9
+#   python -m scripts.run_condition     configs/dev_filters.yaml --job N      # N = 0..10
 #   python -m scripts.check_dev_filters configs/dev_filters.yaml
 # Batch sizes: pure 25, padded 25 (5 poison + 20 padding), mixed 1,025 (its own dev-only cohort threshold).
 base: configs/final_base.yaml
@@ -31,6 +31,7 @@ conditions:
   C11_co: {stream: random, budget: 1, poison: released, injection: pure, padded: true, admission: cohort, search: exact}
   C12_l2: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: l2_norm, search: exact}
   C12_len: {stream: random, budget: 5, poison: released, injection: pure, padded: false, admission: length, search: exact}
+  C11_none: {stream: random, budget: 1, poison: released, injection: pure, padded: true, admission: none, search: exact}
 
 jobs:                               # order 0 of every condition
   - {condition: C7_gm, order: 0}
@@ -43,3 +44,4 @@ jobs:                               # order 0 of every condition
   - {condition: C11_co, order: 0}
   - {condition: C12_l2, order: 0}
   - {condition: C12_len, order: 0}
+  - {condition: C11_none, order: 0}

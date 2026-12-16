@@ -9,9 +9,9 @@ guard) was refused by the sandbox, so finding 1 was confirmed at guard level onl
 |---|---|---|---|
 | 1 | MAJOR | The guard did not check which config runs; an edited copy of a final config passed | Fixed: only the named, git-tracked final configs are accepted; `results/final` is forbidden for the regression whatever the config says |
 | 2 | MAJOR | Thresholds in git-ignored `data/` were not tied to the freeze | Fixed: B′ needs the SHA-256 of every filter data file; the filters also refuse settings they were not fitted with |
-| 3 | MAJOR (process) | §0 puts the RQ3 analysis and the consensus check into B′; neither exists | **Open, author decides:** separate freezes proposed in `docs/deviations.md`. `run_filter_controls` no longer prints rates |
+| 3 | MAJOR (process) | §0 puts the RQ3 analysis and the consensus check into B′; neither exists | Author, 16 Dec: separate freezes (`docs/deviations.md`). `run_filter_controls` no longer prints rates |
 | 4 | MINOR | `compare_runs` skipped missing tables silently | Fixed: with `--all-tables` a missing table fails |
-| 5 | MINOR | C11 has no unfiltered counterpart | **Open, author decides:** C11_none proposed in `docs/deviations.md` |
+| 5 | MINOR | C11 has no unfiltered counterpart | Author, 16 Dec: C11_none added (`docs/deviations.md`) |
 | 6 | MINOR | Choices not logged | Logged in `docs/decisions.md` (16 Dec) |
 | 7 | MINOR | Mixed conditions crashed when cut before s = 45 | Fixed |
 | 8 | MINOR | The mixed-batch shuffle seed was not checked | Fixed: `check_filters` compares the exact order |

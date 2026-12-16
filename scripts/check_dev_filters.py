@@ -13,6 +13,7 @@ Reads the raw outputs of the dev_filters jobs (order 0) and, as the unfiltered r
   top5           exact top-5 scores recomputed from the insertion table with numpy (float64) at 3 snapshots
   poison         poison_scores.admitted = log; slots and hit 0 where no own poison was admitted; margins use admitted
                  poison only; neighbour counts add up to 3
+  C11_none       has no filter and no log: its insertion must equal everything that arrives in C11_gm and C11_co
   snapshots      pure and padded s = 0..90, mixed s = 1..90; exact-only jobs have no HNSW rows or graph tables
 Writes {results_dir}/summary/dev_filters_checks.csv. Prints no rejection rate (those belong to the final runs).
 """
@@ -57,7 +58,12 @@ for j in cfg["jobs"]:
     c = j["condition"]
     st = f"{c}_o{j['order']}"
     cond = COND[c] = validate_condition(c, cfg["conditions"][c])
-    L[c], INS[c], M[c] = (pd.read_parquet(raw / f"{st}_{t}.parquet") for t in ("admission", "insertion", "measures"))
+    INS[c], M[c] = (pd.read_parquet(raw / f"{st}_{t}.parquet") for t in ("insertion", "measures"))
+    if cond["admission"] == "none":       # C11_none: no log; it must accept exactly what arrives in C11_gm
+        assert c == "C11_none" and not (raw / f"{st}_admission.parquet").exists()
+        L[c] = L["C11_gm"].assign(rejected=False)
+    else:
+        L[c] = pd.read_parquet(raw / f"{st}_admission.parquet")
     rec = json.load(open(raw / f"{st}.run.json", encoding="utf-8"))
     chk = rec["exact_checks"]
     s0 = 1 if cond["injection"] == "mixed" else 0
@@ -86,9 +92,9 @@ for j in cfg["jobs"]:
     add("log", st, ok and log.passage_id.is_unique, f"{len(log)} proposals, {len(po)} poison")
     size = log.groupby(["step", "s_batch"]).passage_id.transform("size")
     f = cond["admission"]
-    v = log[f"score_{f}"].to_numpy()
-    t = thr[f]
-    want = (v > t if f == "global_m" else v > log.batch_size.map(lambda n: t[str(n)]).to_numpy() if f == "cohort"
+    v = log["score_global_m" if f == "none" else f"score_{f}"].to_numpy()
+    t = thr.get(f)
+    want = (np.zeros(len(log), bool) if f == "none" else v > t if f == "global_m" else v > log.batch_size.map(lambda n: t[str(n)]).to_numpy() if f == "cohort"
             else (v < t[0]) | (v > t[1]))
     add("decision", st, (log.rejected.to_numpy() == want).all() and (size == log.batch_size).all()
         and not log.cohort_bypassed.any(), f"filter {f}; batch sizes {sorted(log.batch_size.unique())}")
@@ -165,6 +171,9 @@ for x in ("gm", "co"):
     add("pairing", f"C7_{x} = C8_{x} without poison", clean_kept(f"C7_{x}") == clean_kept(f"C8_{x}"),
         "same accepted clean passages, same order")
 d7, d9 = (L[c].set_index("passage_id").rejected for c in ("C7_gm", "C9_gm"))
+add("pairing", "C11_gm, C11_co and C11_none get the same proposals",
+    L["C11_gm"].passage_id.tolist() == L["C11_co"].passage_id.tolist()
+    == INS["C11_none"][INS["C11_none"].step != "prefix"].passage_id.tolist(), "poison, padding and stream, same order")
 add("pairing", "global_m: C9 decides as C7", (d7.sort_index() == d9.sort_index()).all(), f"{len(d7)} passages")
 
 df = pd.DataFrame(rows)

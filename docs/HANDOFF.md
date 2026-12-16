@@ -41,7 +41,7 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
 | Final runs C1–C5 | done 30 Nov (30 jobs at `8b014b7`); re-running a job needs a checkout of `8b014b7` |
 | RQ1–RQ2 analysis | frozen and run once 2 Dec (code `9bf9067`); must not be re-run with changed code; summaries in `results/final/summary/rq12_*.csv` |
 | Gate 4 (RQ1–RQ2) | **accepted by the author 9 Dec** (`docs/gates/gate4-report.md`, independent review `review-gate4.md`); figures in `docs/thesis/figures/` |
-| Gate 3 (ownership) | **not done** (due 1 Dec). It blocks signing B′ and Freeze C |
+| Gate 3 (ownership) | **postponed by the author (16 Dec)**; no longer blocks B′ or Freeze C. He must be able to explain the study before he submits |
 | Meeting with Dr. Dag | **not yet held**. Brief for the deck update: `docs/gates/presentation-brief-2026-12-update.md` (meeting date still a placeholder) |
 | RQ3 code (filters, calibration, mixed batch, padded budget, controls, baselines) | **built 16 Dec**, independently reviewed (`docs/gates/review-b-prime.md`), findings fixed; tested with stand-in calibration data. The run on the project machine (real embeddings, bit-for-bit regression) is **pending**: §4. B′ not signed |
 | RQ3 analysis code, consensus check | not started; separate freezes proposed (`docs/deviations.md`, 16 Dec) |
@@ -74,14 +74,15 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
 ## 4. Next steps
 
 **Author:**
-1. **Gate 3 as soon as possible:** explain the study without notes. Reading order:
+1. **Gate 3, before submission** (postponed 16 Dec; manager suggests before the full draft of 31 Jan): explain the study
+   without notes. The open part is the papers (item 2). Reading order:
    - `docs/proposal.pdf`
    - protocol §1, §2, §4, §5, §7, §8.2–8.3
    - `docs/walkthrough/final_pipeline.md` (answer its 11 questions)
    - the Gate 4 report
 
    The manager offered a 15-question self-test with a separate answer key (not written yet).
-2. Read the papers the design rests on before signing B′ and Freeze C:
+2. Read the papers the design rests on (first those that the literature review due 27 Dec needs):
    - Foundations: Zou (PoisonedRAG), Lewis, Izacard, Malkov.
    - RQ3: Lee 2018, Xian 2025, Pathak & Sharma, Kumar & Sahaym.
 3. Meeting with Dr. Dag: update the deck from the December brief, ask for his confirmation of Freeze A, and fill in
@@ -96,27 +97,25 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
 **Author, for B′:**
 - Run the machine step (clean tree, laptop on power, about 2–2.5 h; it can be stopped and started again):
   `.venv\Scripts\python.exe -m scripts.run_b_prime_checks`
-- Decide the two proposals of 16 Dec in `docs/deviations.md`: a separate freeze for the RQ3 analysis and the consensus
-  check; the extra condition C11_none.
+- Decided 16 Dec: separate freezes for the RQ3 analysis and the consensus check; C11_none added.
 - Confirm the ten choices logged in `docs/decisions.md` (16 Dec). Walkthrough: `docs/walkthrough/filters.md`.
 
 **Manager (next session):**
 1. B′:
    - read `logs/b_prime/` and the summary tables (`results/b_prime/summary/`, `results/dev_filters/summary/`,
      `results/filters/summary/`). Any difference in the regression blocks B′ (protocol §0);
-   - if C11_none is approved, add it to `final_exact_c11_c12.yaml` and `dev_filters.yaml`. The dev jobs then have to be
-     repeated, because the config and the commit change (about 20 min);
    - commit the summaries, then fill the `B_prime` entry of `docs/freeze_record.json`: commit, `data_sha256` from
      `results/b_prime/data_sha256.json`, the author's sign-off. Record it in protocol §0;
-   - after signing: 50 jobs (`final_c07_c09.yaml` 0–29, `final_exact_c11_c12.yaml` 0–19; about 2.5 h) and
+   - after signing: 55 jobs (`final_c07_c09.yaml` 0–29, `final_exact_c11_c12.yaml` 0–24; about 2.5 h) and
      `run_filter_controls`. Do not read rejection rates or exposures before the RQ3 analysis is frozen;
    - write the RQ3 analysis (reuse `src/rq_analysis.py`; Holm for the two primary contrasts) and test it on
      `results/dev_filters`.
 2. Draft the Freeze C items: labelling rule on dev answers, answer aliases (`manifest/answers.csv`), Colab notebook
    and GPU lock file.
-3. Dates proposed to the author on 16 Dec (not confirmed): B′ signed Sun 20 Dec, after Gate 3; filter runs Mon 21 Dec;
-   Freeze C Tue 29 Dec; answer generation 30 Dec – 5 Jan, which leaves a week before Gate 5 (12 Jan). Colab GPU
-   availability over the holidays stays a risk.
+3. Target dates, 16 Dec: B′ signed by Sun 20 Dec, once the machine step has passed; filter runs Mon 21 Dec; RQ3 analysis
+   frozen Wed 23 Dec; Freeze C Sun 27 Dec; answer generation 28 Dec – 3 Jan; Gate 5 on 12 Jan. The author travels to
+   Kazakhstan on 17 Dec or 6 Jan and takes the laptop. Colab GPU availability over the holidays stays a risk.
+   Submission in person is assumed (USB, deadline 24 Feb, 16:00); the author is asking whether that can change.
 4. Weekly check on Sun 20 Dec (`docs/gates/weekly-2026-12-20.md`).
 5. Optional, descriptive, for the results chapter:
    - the burial case study (which target, which topic passage overtook the poison);
