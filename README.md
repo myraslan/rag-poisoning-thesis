@@ -4,20 +4,22 @@ How long do knowledge-poisoning passages (PoisonedRAG black-box attack, BEIR NQ,
 top-5 of their target questions while clean passages keep streaming into a FAISS index (exact search vs incremental
 and rebuilt HNSW), and how much do two admission filters (global Mahalanobis, cohort similarity) help, at what cost?
 
-## Status (29 Nov 2026, week 3 of 15)
+## Status (16 Dec 2026, week 7 of 15)
 
 | Step | State |
 |---|---|
 | October trial ported and reproduced bit for bit (N = 20k, 100k) | done (`docs/reproduction.md`) |
 | Research gap re-checked against 35+ papers (16 and 22 Nov) | done: narrower than in the proposal but holds (`docs/gap-recheck-2026-11-16.md`) |
-| Experimental protocol | **v4, design frozen (Freeze A) 29 Nov** (`docs/protocol.md` §0); 9 conditions after the 25 Nov reduction; supervisor's confirmation pending |
+| Experimental protocol | **v4, frozen (Freeze A) 29 Nov** (`docs/protocol.md` §0); 9 conditions; supervisor's confirmation pending |
 | 50 final targets, 50 paraphrases, 50 non-target questions | done and checked (`manifest/`) |
 | Pilot on 5 development targets (gate 2) | done and independently reviewed (`docs/gates/gate2-report.md`) |
-| Code for final runs C1–C5 (RQ1, RQ2) | ready and verified, not run (30 jobs, ≈ 4.5 h) |
-| Admission filters, calibration sets, answer generation (RQ3) | not built yet (planned 9–15 Dec) |
-| Thesis text | outlines only (`docs/thesis/`); literature review and methodology drafts due 8 Dec |
+| Final runs C1–C5 (RQ1, RQ2) | **done 30 Nov** (Freeze B, 30 jobs); analysis frozen and run 2 Dec |
+| RQ1–RQ2 results (gate 4) | **accepted 9 Dec** (`docs/gates/gate4-report.md`, figures in `docs/thesis/figures/`): both primary tests "no change"; one burial case (topic stream, budget 1, 1/50) |
+| Admission filters, calibration sets, answer generation (RQ3) | not built yet (next) |
+| Thesis text | outlines only (`docs/thesis/`); drafting starts now, full draft 31 Jan |
 
-**Next:** Freeze B (implementation values, 30 Nov) → final runs C1–C5 → RQ1/RQ2 results (8 Dec).
+**Next:** RQ3 code (filters, controls, baselines) → Freeze B′ and Freeze C → RQ3 runs and answers → experiments
+frozen 12 Jan.
 
 ## For reviewers: what to read, in order
 
@@ -28,7 +30,7 @@ and rebuilt HNSW), and how much do two admission filters (global Mahalanobis, co
 | 3 | `docs/protocol.md` | **Methodology**: the full experiment (§1.3 expected results, §4.4 condition grid, §5 index comparison, §6 filters, §8 analysis and decision rules) | 30–45 min |
 | 4 | `docs/gap-recheck-2026-11-16.md`, `docs/literature/README.md` | The narrowed research gap; verified notes on each related paper | 30 min |
 | 5 | `docs/reproduction.md` | Trial results (test21 under HNSW, efSearch, Mahalanobis 0/50) and how the re-run matched them | 15 min |
-| 6 | `docs/gates/gate2-report.md` | Pilot results on 5 development targets | 10 min |
+| 6 | `docs/gates/gate2-report.md`, `docs/gates/gate4-report.md` | Pilot results on 5 development targets; final RQ1–RQ2 results | 20 min |
 | 7 | `docs/thesis/skeleton.md`, `outline-methodology.md`, `outline-literature-review.md` | **Plan** of the thesis chapters | 20 min |
 | 8 | `docs/thesis-plan.pdf`, `docs/gates/progress-log.md` | Weekly schedule; dated record of what was done | 10 min |
 | 9 | `src/`, `docs/walkthrough/*.md` | The code, with a line-by-line explanation of each module | 1–2 h |

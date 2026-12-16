@@ -199,3 +199,21 @@ Newest entries at the bottom. Times are local (Berlin).
 - **Gate 4 accepted by the author** (9 Dec): RQ1–RQ2 results final, with the burial case and the slot-level index
   effect as findings. **No cuts**: the full design stays; the author writes late instead. Revised dates in the weekly
   check.
+
+## Fri 11 – Wed 16 Dec 2026
+
+- Presentation brief for the next meeting with Dr. Dag written (`docs/gates/presentation-brief-2026-12-update.md`).
+  The 24 Nov deck becomes part 1; part 2 covers the freezes, final runs, RQ1–RQ2 results and figures, and asks him
+  to confirm the 29 Nov decisions. The meeting date is still a placeholder.
+- Q&A with the author on the results, the figures, paired differences and the topic stream. All 50 final targets
+  received exactly 20 topic passages: 733 from their own article, 267 from BM25; the lowest usable count was 46
+  (test166).
+- The author asked whether to raise the topic cap from 20 to 40. The manager advised against it: it would change the
+  design after the analysis freeze, against protocol §1.3, and would mostly add weaker BM25 competitors. The manager
+  suggested descriptive analyses of the existing data instead (burial case study, source of the passages that took
+  slots). No change was made.
+- 16 Dec docs check before a new chat: the HANDOFF and README status were rewritten. Whitespace-only editor changes to
+  `docs/protocol.md` (frozen) were reverted; the text was unchanged.
+- Open, per the author on 16 Dec: Gate 3 not done; meeting with Dr. Dag not yet held; literature review not started.
+  The weekly check of Sun 13 Dec was missed. Week 6's RQ3 code was not started, so B′ and Freeze C (planned for
+  about 18 Dec) will slip, and answer generation moves into the holidays (GPU risk).
