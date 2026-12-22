@@ -1,0 +1,13 @@
+stem,table,identical,detail,new_only_columns
+C1_o0,measures,True,45450 rows x 40 columns identical,
+C1_o0,graph_poison,True,4500 rows x 12 columns identical,
+C1_o0,graph_summary,True,18 rows x 24 columns identical,
+C1_o0,insertion,True,100250 rows x 6 columns identical,
+C1_o0,poison_scores,True,45500 rows x 10 columns identical,
+C1_o0,noise_floor,True,18 rows x 17 columns identical,
+C3_o0,measures,True,45450 rows x 40 columns identical,
+C3_o0,graph_poison,True,0 rows x 12 columns identical,
+C3_o0,graph_summary,True,18 rows x 24 columns identical,
+C3_o0,insertion,True,100000 rows x 6 columns identical,
+C3_o0,poison_scores,True,0 rows x 10 columns identical,
+C3_o0,noise_floor,True,18 rows x 17 columns identical,

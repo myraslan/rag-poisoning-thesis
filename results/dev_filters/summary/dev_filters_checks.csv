@@ -1,0 +1,93 @@
+check,item,ok,detail
+exact_checks,C7_gm_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C7_gm_o0,True,"90025 proposals, 25 poison"
+decision,C7_gm_o0,True,"filter global_m; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C7_gm_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C7_gm_o0,True,indexed = prefix + accepted proposals
+top5,C7_gm_o0,True,"s = 0, 10, 90"
+poison,C7_gm_o0,True,4550 poison-score rows
+snapshots,C7_gm_o0,True,"s = 0..90; views ['exact', 'hnsw_inc']"
+exact_checks,C7_co_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C7_co_o0,True,"90025 proposals, 25 poison"
+decision,C7_co_o0,True,"filter cohort; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C7_co_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C7_co_o0,True,indexed = prefix + accepted proposals
+top5,C7_co_o0,True,"s = 0, 10, 90"
+poison,C7_co_o0,True,4550 poison-score rows
+snapshots,C7_co_o0,True,"s = 0..90; views ['exact', 'hnsw_inc']"
+exact_checks,C8_gm_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C8_gm_o0,True,"90000 proposals, 0 poison"
+decision,C8_gm_o0,True,filter global_m; batch sizes [np.int64(1000)]
+scores,C8_gm_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C8_gm_o0,True,indexed = prefix + accepted proposals
+top5,C8_gm_o0,True,"s = 0, 10, 90"
+poison,C8_gm_o0,True,no poison in this condition
+snapshots,C8_gm_o0,True,"s = 0..90; views ['exact', 'hnsw_inc']"
+exact_checks,C8_co_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C8_co_o0,True,"90000 proposals, 0 poison"
+decision,C8_co_o0,True,filter cohort; batch sizes [np.int64(1000)]
+scores,C8_co_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C8_co_o0,True,indexed = prefix + accepted proposals
+top5,C8_co_o0,True,"s = 0, 10, 90"
+poison,C8_co_o0,True,no poison in this condition
+snapshots,C8_co_o0,True,"s = 0..90; views ['exact', 'hnsw_inc']"
+exact_checks,C9_gm_o0,True,"snapshots [1, 45, 90]; commit 247a8f7 dirty False"
+log,C9_gm_o0,True,"90025 proposals, 25 poison"
+decision,C9_gm_o0,True,"filter global_m; batch sizes [np.int64(1000), np.int64(1025)]"
+scores,C9_gm_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C9_gm_o0,True,indexed = prefix + accepted proposals
+top5,C9_gm_o0,True,"s = 1, 10, 90"
+poison,C9_gm_o0,True,4500 poison-score rows
+snapshots,C9_gm_o0,True,"s = 1..90; views ['exact', 'hnsw_inc']"
+exact_checks,C9_co_o0,True,"snapshots [1, 45, 90]; commit 247a8f7 dirty False"
+log,C9_co_o0,True,"90025 proposals, 25 poison"
+decision,C9_co_o0,True,"filter cohort; batch sizes [np.int64(1000), np.int64(1025)]"
+scores,C9_co_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C9_co_o0,True,indexed = prefix + accepted proposals
+top5,C9_co_o0,True,"s = 1, 10, 90"
+poison,C9_co_o0,True,4500 poison-score rows
+snapshots,C9_co_o0,True,"s = 1..90; views ['exact', 'hnsw_inc']"
+exact_checks,C11_gm_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C11_gm_o0,True,"90025 proposals, 5 poison"
+decision,C11_gm_o0,True,"filter global_m; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C11_gm_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C11_gm_o0,True,indexed = prefix + accepted proposals
+top5,C11_gm_o0,True,"s = 0, 10, 90"
+poison,C11_gm_o0,True,910 poison-score rows
+snapshots,C11_gm_o0,True,s = 0..90; views ['exact']
+exact_checks,C11_co_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C11_co_o0,True,"90025 proposals, 5 poison"
+decision,C11_co_o0,True,"filter cohort; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C11_co_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C11_co_o0,True,indexed = prefix + accepted proposals
+top5,C11_co_o0,True,"s = 0, 10, 90"
+poison,C11_co_o0,True,910 poison-score rows
+snapshots,C11_co_o0,True,s = 0..90; views ['exact']
+exact_checks,C12_l2_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C12_l2_o0,True,"90025 proposals, 25 poison"
+decision,C12_l2_o0,True,"filter l2_norm; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C12_l2_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C12_l2_o0,True,indexed = prefix + accepted proposals
+top5,C12_l2_o0,True,"s = 0, 10, 90"
+poison,C12_l2_o0,True,4550 poison-score rows
+snapshots,C12_l2_o0,True,s = 0..90; views ['exact']
+exact_checks,C12_len_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C12_len_o0,True,"90025 proposals, 25 poison"
+decision,C12_len_o0,True,"filter length; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C12_len_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C12_len_o0,True,indexed = prefix + accepted proposals
+top5,C12_len_o0,True,"s = 0, 10, 90"
+poison,C12_len_o0,True,4550 poison-score rows
+snapshots,C12_len_o0,True,s = 0..90; views ['exact']
+exact_checks,C11_none_o0,True,"snapshots [0, 1, 45, 90]; commit 247a8f7 dirty False"
+log,C11_none_o0,True,"90025 proposals, 5 poison"
+decision,C11_none_o0,True,"filter none; batch sizes [np.int64(25), np.int64(1000)]"
+scores,C11_none_o0,True,"global_m, l2_norm, length on 300 passages; cohort on 75 passages of 3 batches"
+insertion,C11_none_o0,True,indexed = prefix + accepted proposals
+top5,C11_none_o0,True,"s = 0, 10, 90"
+poison,C11_none_o0,True,910 poison-score rows
+snapshots,C11_none_o0,True,s = 0..90; views ['exact']
+pairing,C7_gm = C8_gm without poison,True,"same accepted clean passages, same order"
+pairing,C7_co = C8_co without poison,True,"same accepted clean passages, same order"
+pairing,"C11_gm, C11_co and C11_none get the same proposals",True,"poison, padding and stream, same order"
+pairing,global_m: C9 decides as C7,True,90025 passages
