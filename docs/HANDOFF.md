@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat
 
-Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acting as project manager.
+Last updated: Tue 22 Dec 2026 (week 8 of 15; B′ signed, see §2 and §4). For a new Claude Code session acting as project manager.
 
 ## 1. Instructions (read first)
 
@@ -43,7 +43,9 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
 | Gate 4 (RQ1–RQ2) | **accepted by the author 9 Dec** (`docs/gates/gate4-report.md`, independent review `review-gate4.md`); figures in `docs/thesis/figures/` |
 | Gate 3 (ownership) | **postponed by the author (16 Dec)**; no longer blocks B′ or Freeze C. He must be able to explain the study before he submits |
 | Meeting with Dr. Dag | **not yet held**. Brief for the deck update: `docs/gates/presentation-brief-2026-12-update.md` (meeting date still a placeholder) |
-| RQ3 code (filters, calibration, mixed batch, padded budget, controls, baselines) | **built 16 Dec**, independently reviewed (`docs/gates/review-b-prime.md`), findings fixed; tested with stand-in calibration data. The run on the project machine (real embeddings, bit-for-bit regression) is **pending**: §4. B′ not signed |
+| RQ3 code (filters, calibration, mixed batch, padded budget, controls, baselines) | **built 16 Dec**, independently reviewed (`docs/gates/review-b-prime.md`), findings fixed. Machine step passed 21–22 Dec (regression 44/44 tables identical, provenance 19/19, `check_dev_filters` 92/92; summaries `06387da`) |
+| Freeze B′ (C7–C12, filters) | **signed by the author 22 Dec** (code `247a8f7`, `docs/freeze_record.json` entry `B_prime` with the filter data SHA-256; protocol §0) |
+| Final filter runs (stages 8–10) | not started; **only on the author's go**: §4 |
 | RQ3 analysis code, consensus check | not started; each gets its own freeze after B′ (decided 16 Dec, `docs/deviations.md`) |
 | Answer generation (Freeze C) | not started |
 | Thesis writing | **not started**; outlines in `docs/thesis/`. About 3–4 weeks behind the plan |
@@ -95,19 +97,16 @@ Last updated: Wed 16 Dec 2026 (week 7 of 15). For a new Claude Code session acti
    - Full draft **Sun 31 Jan** (fixed).
 
 **Author, for B′:**
-- Run the machine step (clean tree, laptop on power, about 2–2.5 h; it can be stopped and
-  started again, but nothing may be committed, pulled or added until all steps have passed):
-  `.venv\Scripts\python.exe -m scripts.run_b_prime_checks`
+- Done: machine step passed (21–22 Dec, stages 1–7) and Freeze B′ signed (22 Dec, "Freeze B′ approved").
+- Next: give the go for stages 8–10 (the 55 final filter jobs, then `run_filter_controls`).
 - Decided 16 Dec: separate freezes for the RQ3 analysis and the consensus check; C11_none added.
 - Ten implementation choices in `docs/decisions.md` (16 Dec): accepted by the author 16 Dec. Walkthrough: `docs/walkthrough/filters.md`.
 
 **Manager (next session):**
 1. B′:
-   - read `logs/b_prime/` and the summary tables (`results/b_prime/summary/`, `results/dev_filters/summary/`,
-     `results/filters/summary/`). Any difference in the regression blocks B′ (protocol §0);
-   - commit the summaries, then fill the `B_prime` entry of `docs/freeze_record.json`: commit, `data_sha256` from
-     `results/b_prime/data_sha256.json`, the author's sign-off. Record it in protocol §0;
-   - after signing: 55 jobs (`final_c07_c09.yaml` 0–29, `final_exact_c11_c12.yaml` 0–24; about 2.5 h), then
+   - done 22 Dec: machine step passed, summaries committed (`06387da`), `B_prime` entry of `docs/freeze_record.json`
+     filled and signed (commit `247a8f7`, filter data SHA-256), recorded in protocol §0;
+   - next, stages 8–10, **only on the author's go**: 55 jobs (`final_c07_c09.yaml` 0–29, `final_exact_c11_c12.yaml` 0–24; about 2.5 h), then
      `run_filter_controls` last, because it writes a summary CSV that git sees. The jobs print no counts on purpose: the
      number of accepted passages already reveals the rejection rates. Do not read them, or exposures, before the RQ3
      analysis is frozen. Commit no new file under `src/`, `scripts/` or `configs/` until all 55 jobs and the controls are

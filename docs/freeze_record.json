@@ -31,11 +31,22 @@
  },
  "B_prime": {
   "scope": "C7-C9, C11, C12 and the filter controls (RQ3 runs)",
-  "commit": null,
-  "signed": false,
-  "signed_by": null,
-  "date": null,
+  "commit": "247a8f74228b79a8793602b0e0b24ffea9342fe6",
+  "signed": true,
+  "signed_by": "author",
+  "date": "2026-12-22",
   "prepared": "2026-12-16",
-  "data_sha256": {}
+  "note": "Signed after the machine step on the project machine (run_b_prime_checks stages 1-7, 21-22 Dec, all passed at 247a8f7): regression 44/44 tables identical (32 dev_paths, 12 final C1 o0 and C3 o0), provenance 19/19 jobs made by 247a8f7, check_dev_filters 92/92. Summaries committed in 06387da39838cd5ebe4f47b80b6eca85bc481242.",
+  "data_sha256": {
+   "data/processed/filter_sets.parquet": "a50836cf7f492f0e126982e556ba99eaaaa30ed14a03750f61dcdbb9ead31230",
+   "data/processed/filters.npz": "0824faa88da4c6fa9779c0e36138eed7167969b6f61df27809b304ed0e8bd9c8",
+   "data/processed/filters.json": "10c2b4d3f26e6b92afaabed4c9b2e2fb8ac2405c22a308002d3216c73798702c",
+   "data/emb/contriever_filter_controls.npy": "4daf2524976e6f5e1709eb680bd86ad838ec12c43a425c9793aed3639699e81a",
+   "data/emb/contriever_filter_controls_ids.json": "8f5c638f16bd2e8401fb750ad37dddc61b8d761acd2e37405a3d01db1c223a77",
+   "data/emb/contriever_filter_padding.npy": "a845833c30df6411fd9d55226ad1c4776b2e6f56e967a40c56e7fdeeb547ec43",
+   "data/emb/contriever_filter_padding_ids.json": "09569ba85791df1791f1ce533b05af6eba94f668df613100aa08235fb052e5b6",
+   "data/emb/contriever_filter_calibration.npy": "1bdad5b3478b1831b14697c08ad62e2c06c95a97337c058a45116b9cb9fa85f7",
+   "data/emb/contriever_filter_calibration_ids.json": "eb4126b7939aa4b02c292864f95594a973de16d474897e86eaae901991aa6501"
+  }
  }
 }

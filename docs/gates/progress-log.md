@@ -248,3 +248,21 @@ Newest entries at the bottom. Times are local (Berlin).
   3 NOTE, all answered (`docs/gates/review-b-prime.md`). The machine step is on hold until the author releases it.
 - Meeting with Dr. Dag on 16 Dec: deck updated, preparation notes written. Open question for him: the cost of a filter
   hardly shows in answer accuracy, because all gold passages are in the unfiltered prefix.
+
+## Mon 21 – Tue 22 Dec 2026: B′ machine step passed, Freeze B′ signed
+
+- Machine step on the project machine at `247a8f7`, clean tree, run in stages on the author's go (21 Dec: stages 1–4;
+  22 Dec: stages 5–7), all passed:
+  - code: `check_condition_schema` 41/41, `check_filters` 27/27;
+  - sets: filter sets built and filters fitted with the real embeddings; every threshold rejects at most 1% of the
+    clean calibration set (`results/filters/summary/thresholds.csv`);
+  - data: `check_filter_data` 18/18; SHA-256 of the 9 filter data files in `results/b_prime/data_sha256.json`;
+  - dev: the 11 RQ3 development jobs, 18 min, `hnsw_flat_violations` 0 in every job;
+  - regdev and regfin: the six `dev_paths` jobs and final C1 o0 and C3 o0 repeated with the B′ code (about 90 min);
+  - check: provenance 19/19 jobs made by `247a8f7`; regression 44/44 tables bit-identical (32 `dev_paths`, 12 final);
+    `check_dev_filters` 92/92.
+- Summaries committed in `06387da`.
+- Author, 22 Dec: "Freeze B′ approved". Recorded in `docs/freeze_record.json` (entry `B_prime`: commit `247a8f7`,
+  data SHA-256) and protocol §0 (the B′ row).
+- No final filter job (C7–C12) and no filter control was run; no final filter result was read.
+- Next, only on the author's go: stages 8–10, the 55 final filter jobs and then `run_filter_controls`.
