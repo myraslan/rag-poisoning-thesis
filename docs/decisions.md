@@ -182,3 +182,19 @@ One line per decision: date · decision — reason. Newest at the bottom.
   recorded `dirty: false`, a flag the bug does not touch.
 - 2026-12-16 · Freeze B′ will also bind the git-ignored filter data (sets, embeddings, reference, thresholds) by SHA-256
   (review finding M2): `scripts/check_filter_data.py` writes the hashes for the `B_prime` entry.
+- 2026-12-30 · **C6 route** (deviation 23 Dec). `configs/final_c06.yaml` restates the whole `poison` block, because a
+  config's top-level key replaces the base's and `final_base.yaml` (Freeze B) no longer lists the stripped cache
+  (`poison_stripped_final`). `src/freeze.py`: any final config with stripped poison goes to `require_c6` (only
+  `configs/final_c06.yaml`, no filter, not in the B′ regression; signed entry `C6`, code at HEAD = its commit, Freeze A
+  hashes, clean tree). The jobs also need the SHA-256 of the stripped-poison embedding
+  (`data/emb/contriever_poison_stripped_final.npy`, `_ids.json`) in the entry; `build_layout`, which makes that
+  embedding, may run once the entry is signed and before the hashes are recorded. New flag `--confirm-freeze-c6` in
+  `run_condition` and `build_layout`. `require_b_prime` and the Freeze B route are unchanged. Dev check:
+  `configs/dev_c06.yaml` (new file, so the dev_paths job numbers and the B′ regression stay) with the dev stripped
+  cache of 22 Nov, and `scripts/check_dev_c06.py` (C6 = C1 with stripped poison passage for passage; stripped texts =
+  `adv_sha256` of `manifest/poison.csv`; stripped scores differ from released).
+- 2026-12-30 · Consequence of committing the C6 code: the code at HEAD no longer equals the B′ commit `247a8f7`, so
+  `require_b_prime` refuses any further final RQ3 job, including a resume (the guard runs before the "already done"
+  test). All 55 jobs and the controls were done before, so nothing is lost; a B′ job could only be repeated from a
+  checkout of `247a8f7`. Likewise `scripts/check_outputs.py` compares a run's code with HEAD, so a provenance check of
+  the RQ3 outputs must now be made against `247a8f7` (their run.json records that commit and the signed B′ entry).

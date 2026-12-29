@@ -55,6 +55,7 @@ ap.add_argument("--allow-dirty", action="store_true")
 ap.add_argument("--confirm-freeze-b", action="store_true")
 ap.add_argument("--confirm-freeze-b-prime", action="store_true")
 ap.add_argument("--b-prime-regression", action="store_true")
+ap.add_argument("--confirm-freeze-c6", action="store_true")
 args = ap.parse_args()
 cfg, cfg_files = admission.load_filter_config(*load_run_config(args.config))
 for c, cond in cfg["conditions"].items():          # fail fast: every condition of the config must be valid
@@ -80,7 +81,11 @@ for j in jobs:
 freeze = None
 if freeze_guard.uses_final(cfg):
     rq3 = freeze_guard.uses_rq3(cfg)
-    if not (args.confirm_freeze_b_prime if rq3 else args.confirm_freeze_b or args.b_prime_regression):
+    if freeze_guard.uses_stripped(cfg):                     # C6, deviation 30 Dec: its own freeze
+        if not args.confirm_freeze_c6:
+            raise SystemExit("this config searches the FINAL questions with the prefix-stripped poison: allowed only "
+                             "after Freeze C6 (pass --confirm-freeze-c6 once it is signed)")
+    elif not (args.confirm_freeze_b_prime if rq3 else args.confirm_freeze_b or args.b_prime_regression):
         raise SystemExit("this config searches the FINAL questions: allowed only after "
                          + ("Freeze B' (pass --confirm-freeze-b-prime once it is signed)" if rq3 else
                             "Freeze B (pass --confirm-freeze-b once Freeze B is recorded)"))

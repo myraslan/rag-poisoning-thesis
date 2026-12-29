@@ -1,0 +1,27 @@
+# Development run of the C6 code path (prefix-stripped poison, deviation 30 Dec) on the dev questions of
+# configs/dev_paths.yaml, order 0. A new file, so that the dev_paths job numbers and the B' regression stay as they are.
+# Never contains, embeds or searches final targets, their paraphrases or the non-target questions.
+# Uses the dev stripped-poison cache embedded on 22 Nov (contriever_poison_stripped_dev) and the dev_paths C1 o0 output.
+#   python -m scripts.run_condition configs/dev_c06.yaml --job 0
+#   python -m scripts.check_dev_c06 configs/dev_c06.yaml
+base: configs/final_base.yaml
+name: dev_c06
+results_dir: results/dev_c06
+
+questions:                          # = configs/dev_paths.yaml
+  source: dev
+  targets: [test1, test11, test16, test20, test21]
+  paraphrases: {file: manifest/paraphrases_dev.csv, column: paraphrase, cache: paraphrases_dev}
+  nontargets: [test19, test31, test47, test50, test53]
+
+poison:
+  raw: data/raw/poisonedrag_nq.json
+  separator: "."
+  released: {cache: trial}          # the trial's dev poison cache
+  stripped: {cache: poison_stripped_dev}
+
+conditions:
+  C6: {stream: random, budget: 5, poison: stripped, injection: pure, padded: false, admission: none, search: hnsw}
+
+jobs:                               # 1 job
+  - {condition: C6, order: 0}

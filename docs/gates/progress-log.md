@@ -266,3 +266,17 @@ Newest entries at the bottom. Times are local (Berlin).
   data SHA-256) and protocol §0 (the B′ row).
 - No final filter job (C7–C12) and no filter control was run; no final filter result was read.
 - Next, only on the author's go: stages 8–10, the 55 final filter jobs and then `run_filter_controls`.
+
+## Tue 29 – Wed 30 Dec 2026: final RQ3 runs done; C6 prepared
+
+- Author's go, 29 Dec: stages 8–10 under the signed Freeze B′, all exit code 0, about 2 h 8 min:
+  `final_c07_c09.yaml` jobs 0–29 (102 min), `final_exact_c11_c12.yaml` jobs 0–24 (26 min), `run_filter_controls`
+  (10 s). Blind: no output, count or summary was opened. `results/filters/summary/controls.csv` committed unread.
+- C6 (prefix-stripped poison, retrieval only; author's decision 23 Dec, `docs/deviations.md`) prepared, not run:
+  `configs/final_c06.yaml`, `configs/dev_c06.yaml`, `scripts/check_dev_c06.py`, the C6 route in `src/freeze.py`,
+  `--confirm-freeze-c6` in `run_condition` and `build_layout`, placeholder entry `C6` (unsigned) in
+  `docs/freeze_record.json`. Static checks only (schema, filters, guard routing).
+- From now on the B′ guard refuses further RQ3 jobs (code at HEAD ≠ `247a8f7`); all were done before
+  (`docs/decisions.md`, 30 Dec).
+- Next, each on the author's go: the dev C6 run and `check_dev_c06`, then sign Freeze C6, embed the stripped poison
+  (`build_layout`), record its SHA-256, run the 5 jobs. The RQ3 analysis freeze comes before any RQ3 output is read.

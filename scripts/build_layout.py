@@ -13,7 +13,9 @@ Configs whose questions are the final ones refuse to run without --confirm-freez
 runinfo.require_freeze_b passes (signed Freeze B record, code = frozen commit, clean tree incl. manifest/, Freeze A
 hashes; --allow-dirty refused) (protocol §0, §9, §10). Steps 5-6 of §2.6 (filter controls, padding reserve,
 calibration set) are built by scripts/build_filter_sets.py. RQ3 configs on the final questions need
---confirm-freeze-b-prime and a signed Freeze B' (src/freeze.py).
+--confirm-freeze-b-prime and a signed Freeze B' (src/freeze.py). The C6 config (prefix-stripped poison, deviation
+30 Dec) needs --confirm-freeze-c6 and a signed Freeze C6; it embeds the 250 stripped texts, whose SHA-256 are recorded
+in the C6 entry afterwards (the jobs check them).
 """
 import argparse
 import io
@@ -34,15 +36,20 @@ ap.add_argument("config")
 ap.add_argument("--allow-dirty", action="store_true")
 ap.add_argument("--confirm-freeze-b", action="store_true")
 ap.add_argument("--confirm-freeze-b-prime", action="store_true")
+ap.add_argument("--confirm-freeze-c6", action="store_true")
 args = ap.parse_args()
 cfg, cfg_files = admission.load_filter_config(*load_run_config(args.config))
 freeze = None
 if freeze_guard.uses_final(cfg):
     rq3 = freeze_guard.uses_rq3(cfg)
-    if not (args.confirm_freeze_b_prime if rq3 else args.confirm_freeze_b):
+    if freeze_guard.uses_stripped(cfg):                     # C6, deviation 30 Dec: its own freeze
+        if not args.confirm_freeze_c6:
+            raise SystemExit("this config embeds the FINAL questions: allowed only after its freeze is signed (pass "
+                             "--confirm-freeze-c6)")
+    elif not (args.confirm_freeze_b_prime if rq3 else args.confirm_freeze_b):
         raise SystemExit("this config embeds the FINAL questions: allowed only after its freeze is signed (pass "
                          f"{'--confirm-freeze-b-prime' if rq3 else '--confirm-freeze-b'})")
-    freeze = freeze_guard.require_final(args.config, cfg, args.allow_dirty)
+    freeze = freeze_guard.require_final(args.config, cfg, args.allow_dirty, build=True)
 dirty_code = freeze_guard.require_clean(args.allow_dirty)
 record_name = f"build_layout_{Path(args.config).stem}.run.json"     # one record per config (review 29 Nov, MINOR 4)
 inp, ecfg, lcfg = cfg["inputs"], cfg["embedding"], cfg["layout"]

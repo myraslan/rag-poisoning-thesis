@@ -48,5 +48,14 @@
    "data/emb/contriever_filter_calibration.npy": "1bdad5b3478b1831b14697c08ad62e2c06c95a97337c058a45116b9cb9fa85f7",
    "data/emb/contriever_filter_calibration_ids.json": "eb4126b7939aa4b02c292864f95594a973de16d474897e86eaae901991aa6501"
   }
+ },
+ "C6": {
+  "scope": "C6: prefix-stripped poison, retrieval only (deviation 23 Dec; configs/final_c06.yaml)",
+  "commit": null,
+  "signed": false,
+  "signed_by": null,
+  "date": null,
+  "prepared": "2026-12-30",
+  "data_sha256": {}
  }
 }

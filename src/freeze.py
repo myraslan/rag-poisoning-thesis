@@ -8,6 +8,11 @@ Three cases, decided by the config and the flags:
   B' regression         the one use of unsigned B' code on final questions that protocol §0 orders: C1 o0 and C3 o0
                         are repeated with the B' code and compared bit for bit with the Freeze B outputs. Only these
                         two jobs, only from the unchanged Freeze B configs, and never into results/final.
+  C6 (Freeze C6)        any final config with prefix-stripped poison (reinstated by the author after the RQ3 runs,
+                        deviation 30 Dec): only configs/final_c06.yaml, no filter (C10 is not reinstated); the entry
+                        "C6" of docs/freeze_record.json must be signed and code, configs and requirements at HEAD must
+                        equal its commit. The jobs also need the SHA-256 of the stripped-poison embedding in that entry;
+                        build_layout, which makes the embedding, may run before they are recorded.
 Always: clean tree (code, configs, manifest, freeze record), Freeze A hashes, no --allow-dirty, and the config must BE
 one of the frozen files below (an edited copy anywhere else is refused; review 16 Dec, M1). Freeze B' also binds the
 git-ignored filter data (sets, embeddings, reference, thresholds) by SHA-256 (review M2).
@@ -31,6 +36,8 @@ FINAL_RESULTS = "results/final"
 FILTER_DATA = ("data/processed/filter_sets.parquet", "data/processed/filters.npz", "data/processed/filters.json",
                *(f"data/emb/contriever_filter_{x}{e}" for x in ("controls", "padding", "calibration")
                  for e in (".npy", "_ids.json")))
+CONFIGS_C6 = ("configs/final_c06.yaml",)
+C6_DATA = ("data/emb/contriever_poison_stripped_final.npy", "data/emb/contriever_poison_stripped_final_ids.json")
 REGRESSION_JOBS = {("C1", 0), ("C3", 0)}
 REGRESSION_FROZEN = ("configs/final_base.yaml", "configs/final_c01_c03.yaml", "requirements.txt",
                      "requirements-lock.txt", "manifest")
@@ -67,6 +74,12 @@ def uses_rq3(cfg):
         if c["admission"] != "none" or c["injection"] == "mixed" or c["padded"] or c["search"] == "exact":
             return True
     return False
+
+
+def uses_stripped(cfg):
+    """True if a condition of the config uses the prefix-stripped poison (C6)."""
+    return any(validate_condition(name, cond)["poison"] == "stripped"
+               for name, cond in (cfg.get("conditions") or {}).items())
 
 
 def uses_final(cfg):
@@ -136,6 +149,29 @@ def require_b_prime(config_path, allow_dirty=False, allowed=CONFIGS_B_PRIME):
     return {"A": rec["A"], "B": rec["B"], "B_prime": b}
 
 
+def require_c6(config_path, allow_dirty=False, build=False):
+    """Freeze C6 (deviation 30 Dec). build=True for build_layout, which makes the stripped-poison embedding: it may run
+    while the entry lists no data hashes yet; once they are listed they are checked there too."""
+    _same_file(config_path, CONFIGS_C6)
+    rec = _common(allow_dirty)
+    e = rec.get("C6") or {}
+    if not e.get("signed") or not e.get("commit"):
+        raise RuntimeError(f"Freeze C6 is not signed in {runinfo.FREEZE_RECORD}; the C6 runs on the final questions "
+                           "may not start yet")
+    diff = _diff(e["commit"], runinfo.FROZEN_CODE)
+    if diff:
+        raise RuntimeError(f"code differs from the Freeze C6 commit {e['commit'][:7]}: {diff}")
+    want = e.get("data_sha256") or {}
+    if want or not build:
+        if set(want) != set(C6_DATA):
+            raise RuntimeError("the Freeze C6 entry does not list the SHA-256 of the stripped-poison embedding "
+                               f"{list(C6_DATA)} (run build_layout, then record them)")
+        bad = [p for p, h in want.items() if not Path(p).exists() or runinfo.sha256_file(p) != h]
+        if bad:
+            raise RuntimeError(f"stripped-poison embedding differs from Freeze C6: {bad}")
+    return {"A": rec["A"], "B": rec["B"], "C6": e}
+
+
 def require_regression(config_path, jobs, out, allow_dirty=False):
     """jobs: [(condition, order)] about to run; out: the --out directory (required)."""
     _same_file(config_path, CONFIGS_B[:1])
@@ -153,13 +189,19 @@ def require_regression(config_path, jobs, out, allow_dirty=False):
     return {"A": rec["A"], "B": b, "b_prime_regression": True}
 
 
-def require_final(config_path, cfg, allow_dirty=False, regression=False, jobs=None, out=None):
-    """The check for a config on the final questions. Returns the freeze entries for run.json."""
+def require_final(config_path, cfg, allow_dirty=False, regression=False, jobs=None, out=None, build=False):
+    """The check for a config on the final questions. Returns the freeze entries for run.json. build: the caller is
+    build_layout (used by the C6 route only)."""
     rq3 = uses_rq3(cfg)
     listed = {(j["condition"], j["order"]) for j in cfg.get("jobs", [])}
     if jobs is not None and not set(jobs) <= listed:
         raise RuntimeError(f"only the jobs listed in the config may run on the final questions, not "
                            f"{sorted(set(jobs) - listed)}")
+    if uses_stripped(cfg):
+        if regression or rq3:
+            raise RuntimeError("prefix-stripped poison runs without a filter and outside the B' regression only "
+                               "(C6; C10 is not reinstated)")
+        return require_c6(config_path, allow_dirty, build)
     if regression:
         if rq3:
             raise RuntimeError("the B' regression repeats Freeze B jobs only")

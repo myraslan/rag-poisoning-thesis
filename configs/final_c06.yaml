@@ -1,0 +1,29 @@
+# FINAL retrieval runs C6: random stream, prefix-stripped poison (adv_text alone, protocol §2.4), budget 5, pure, no
+# filter, incremental HNSW + exact after every batch, no rebuilds. Reinstated after the RQ3 runs by the author's
+# decision of 23 Dec 2026 (docs/deviations.md); same as the C6 config deleted on 25 Nov (1450312^), plus the poison
+# block, because final_base.yaml (a Freeze B file) no longer lists the stripped cache. Compared with C1 (same stream,
+# budget and orders; only the poison text differs), with C3 as the clean pair. The filter variant (C10) is not
+# reinstated. Own freeze: docs/freeze_record.json entry "C6" (src/freeze.py require_c6).
+# Shared settings: configs/final_base.yaml (top-level keys here replace the base's). Commands, after Freeze C6:
+#   python -m scripts.build_layout  configs/final_c06.yaml --confirm-freeze-c6        # embeds the 250 stripped texts
+#   (record the SHA-256 of the stripped-poison embedding in the C6 entry, then:)
+#   python -m scripts.run_condition configs/final_c06.yaml --list-jobs
+#   python -m scripts.run_condition configs/final_c06.yaml --job N --confirm-freeze-c6   # N = 0..4
+# Expected wall time per job: ~3.5 min (final C1 without its rebuilds, measured 30 Nov and 22 Dec).
+base: configs/final_base.yaml
+
+poison:                             # = final_base.yaml, plus the stripped cache
+  raw: data/raw/poisonedrag_nq.json
+  separator: "."                    # released = question + "." + adv_text
+  released: {cache: poison_released_final}
+  stripped: {cache: poison_stripped_final}    # adv_text alone (C6)
+
+conditions:
+  C6: {stream: random, budget: 5, poison: stripped, injection: pure, padded: false, admission: none, search: hnsw}
+
+jobs:                               # 5 jobs
+  - {condition: C6, order: 0}
+  - {condition: C6, order: 1}
+  - {condition: C6, order: 2}
+  - {condition: C6, order: 3}
+  - {condition: C6, order: 4}

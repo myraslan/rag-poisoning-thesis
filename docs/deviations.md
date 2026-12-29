@@ -100,3 +100,12 @@ five additions) are not deviations of the protocol; they are listed in `docs/pro
 - 2026-12-16 · Gate 3 (ownership check, due 1 Dec) postponed; it no longer blocks signing B′ and Freeze C. The author
   understands the main idea and has not read all papers yet; the requirement is that he can explain the whole study
   before he submits · author · reported 16 Dec.
+- 2026-12-23 (post-freeze, after the B′ runs) · Prefix-stripped poison reinstated as **C6**, retrieval only: random
+  stream, adv_text alone (§2.4), budget 5, pure injection, no filter, incremental HNSW + exact after every batch, no
+  rebuilds, 5 arrival orders (`configs/final_c06.yaml`, the config deleted on 25 Nov). It is compared with C1 (same
+  stream, budget and orders; only the poison text differs), with C3 as the clean pair. The filter variant (C10) is not
+  reinstated. It runs after the B′ runs (done 29–30 Dec) under its own freeze (`docs/freeze_record.json` entry `C6`,
+  `src/freeze.py` `require_c6`); no Freeze A, B or B′ file changes, and the protocol text is unchanged (§2.4 and §4.4
+  still record the 25 Nov removal) · it shows whether persistence depends on the question prefix that the released
+  poison carries; the code was kept on 25 Nov, so the cost is one embedding of 250 texts and about 20 min of runs ·
+  author's decision, 23 Dec · reported 30 Dec.
